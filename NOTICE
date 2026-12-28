@@ -1,0 +1,35 @@
+Nihonic
+Copyright (C) 2026 Manuel Herrador Muñoz
+
+SPDX-License-Identifier: AGPL-3.0-only
+
+This program is free software: you can redistribute it and/or modify it under the terms of version 3 of the
+GNU Affero General Public License, as published by the Free Software Foundation. The whole licence is in the
+file LICENSE.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the licence for more details.
+
+
+THE NAME AND THE LOGO
+
+The licence covers the code, the drawings and the texts. Under its section 7(e), it gives no right to use the
+name "Nihonic" or its logo as a name or a logo of your own. They belong to Manuel Herrador Muñoz. If you publish
+a changed version, give it another name and another logo. You may always say that it is based on Nihonic.
+
+
+OTHER TERMS
+
+There is a commercial licence for schools and companies that can't or don't want to follow the AGPL: COMMERCIAL.md.
+
+
+PARTS BY OTHER PEOPLE (Android voice engine)
+
+sherpa-onnx 2.0.4, with ONNX Runtime inside    Copyright Xiaomi Corporation    Apache-2.0
+    https://github.com/k2-fsa/sherpa-onnx
+ReazonSpeech Zipformer, 2024-08-01             Reazon Human Interaction Lab    Apache-2.0
+    https://github.com/reazon-research/ReazonSpeech
+vosk-model-small-ja-0.22                       Alpha Cephei Inc.               Apache-2.0
+    https://alphacephei.com/vosk/models
+Silero VAD                                     Silero Team                     MIT
+    https://github.com/snakers4/silero-vad

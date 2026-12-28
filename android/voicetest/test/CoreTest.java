@@ -1,0 +1,142 @@
+/*
+ * Nihonic
+ * Copyright (C) 2026 Manuel Herrador Muñoz
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+package io.github.pacifaist.nihonic.voice;
+
+import com.k2fsa.sherpa.onnx.WaveReader;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Runs the engine of the app on a PC: java ... CoreTest [models] [folder with 1.wav, 2.wav... at 16 kHz]. */
+public final class CoreTest {
+
+    static int checks;
+
+    static void check(boolean ok, String what) {
+        checks++;
+        if (!ok) throw new AssertionError(what);
+    }
+
+    public static void main(String[] a) {
+        gate();
+        notes();
+        manual();
+        if (a.length == 2) for (String model : new String[]{Speech.ACCURATE, Speech.SMALL}) real(new File(a[0]), new File(a[1]), model);
+        System.out.println(checks + " checks passed");
+    }
+
+    static void gate() {
+        KeyGate.Act none = KeyGate.Act.NONE, start = KeyGate.Act.START, stop = KeyGate.Act.STOP;
+        KeyGate g = new KeyGate(true);
+        check(g.press(0) == start, "hold starts");
+        for (int t = 500; t < 3000; t += 50) check(g.press(t) == none, "repeats are ignored");
+        check(g.release(3000) == stop, "letting go stops");
+        check(g.release(3100) == none, "a second release does nothing");
+        check(g.press(4000) == start && g.release(4100) == none && g.press(6000) == stop && g.release(6100) == none, "a tap stays on until the next press");
+        g = new KeyGate(true);
+        check(g.press(0) == start && g.press(5000) == stop && g.press(9000) == start, "works on phones that never report the release");
+        g.ended();
+        check(g.press(20000) == start, "starts again after the longest recording");
+        g = new KeyGate(false);
+        check(g.press(0) == start && g.release(2000) == none && g.press(3000) == stop && g.release(3050) == none && g.press(4000) == start, "tap mode");
+    }
+
+    static Notes last(List<String> l) {
+        List<Notes> all = Notes.all(l);
+        return all.get(all.size() - 1);
+    }
+
+    static void notes() {
+        List<String> l = new ArrayList<>();
+        l.add(Notes.line("t", 0, "k", "start"));
+        l.add(Notes.line("t", 5, "k", "beat", "screen", "off", "heard", 100, "zeros", 0, "mb", 999));
+        l.add(Notes.line("t", 1000, "k", "start"));
+        for (int i = 1; i <= 70; i++) l.add(Notes.line("t", 1000 + i * 10000, "k", "beat", "screen", i < 3 ? "on" : "off", "heard", 100, "zeros", 1, "mb", 200 + i));
+        l.add(Notes.line("t", 702000, "k", "turn", "model", "small", "decode", 300, "text", "a\tb=c"));
+        l.add(Notes.line("t", 702500, "k", "voice", "model", "small", "after", 450));
+        l.add(Notes.line("t", 703000, "k", "key", "from", "A", "what", "press", "screen", "off"));
+        check(Notes.all(l).size() == 2 && Notes.all(new ArrayList<>()).isEmpty(), "two sessions");
+        check(Notes.brief(l).size() == 2 + 12 + 3, "a short log: " + Notes.brief(l).size());
+        Notes n = last(l);
+        check(n.passed() && n.lockedBest == 670000 && n.peakMb == 270 && !n.ended && n.key("A", "press", "off"), "a good session: " + n.text(false));
+        check(n.text(false).contains("ENDED BY ANDROID"), "a session with no goodbye");
+        l.set(40, Notes.line("t", 381000, "k", "beat", "screen", "off", "heard", 100, "zeros", 100, "mb", 1));
+        n = last(l);
+        check(!n.passed() && n.deafBeats == 1, "a dead microphone breaks the run");
+        l.remove(40); l.remove(40); l.remove(40);
+        check(!last(l).passed() && last(l).longestGap == 40000, "so does sleep");
+    }
+
+    static final class Heard implements Ear.Listener {
+        final List<float[]> all = new ArrayList<>();
+        int started, brief;
+        public void speechStarted() { started++; }
+        public void utterance(float[] pcm) { all.add(pcm); }
+        public void tooShort() { brief++; }
+    }
+
+    static float[] frame(float v) {
+        float[] f = new float[512];
+        Arrays.fill(f, v);
+        return f;
+    }
+
+    static void manual() {
+        Heard h = new Heard();
+        Ear e = new Ear(null, false, h);
+        for (int i = 0; i < 100; i++) e.feed(frame(i));
+        e.start();
+        for (int i = 100; i < 200; i++) e.feed(frame(i));
+        e.stop();
+        float[] pcm = h.all.get(0);
+        check(h.started == 1 && pcm.length == Ear.KEY_PRE_ROLL + 100 * 512, "half a second from before the press is kept");
+        for (int i = 1; i < pcm.length; i++) check(pcm[i] - pcm[i - 1] == 0 || pcm[i] - pcm[i - 1] == 1, "in the right order");
+        e.start();
+        e.feed(frame(1));
+        e.stop();
+        check(h.brief == 1 && h.all.size() == 1, "a slip of the finger is not a sentence");
+        e.start();
+        for (int i = 0; i < 1000; i++) e.feed(frame(0));
+        check(h.all.size() == 2 && !e.isRecording() && h.all.get(1).length >= Ear.LONGEST, "ends by itself after 30 seconds");
+    }
+
+    static void real(File models, File wavs, String model) {
+        System.out.println("== " + model);
+        Speech speech = new Speech(models, model, 2, 0.7f);
+        final Heard h = new Heard();
+        Ear ear = new Ear(speech, true, h);
+        int n = 0;
+        java.util.Random r = new java.util.Random(1);
+        for (int i = 1; new File(wavs, i + ".wav").exists(); i++) {
+            float[] w = new WaveReader(new File(wavs, i + ".wav").getPath()).getSamples();
+            float[] s = new float[w.length + 3 * Ear.RATE];
+            System.arraycopy(w, 0, s, Ear.RATE, w.length);
+            for (int j = 0; j < s.length; j++) s[j] += (float) r.nextGaussian() * 0.002f;
+            int before = h.all.size();
+            for (int j = 0; j + 512 <= s.length; j += 512) {
+                ear.feed(Arrays.copyOfRange(s, j, j + 512));
+                if (h.all.size() > n) {
+                    long t = System.nanoTime();
+                    String text = speech.write(h.all.get(n));
+                    System.out.printf("%d  %.1f s  %4d ms  %s%n", i, h.all.get(n).length / 16000f, (System.nanoTime() - t) / 1000000, text);
+                    check(!text.isEmpty(), "words in sentence " + i);
+                    n++;
+                    for (int k = 0; k < 20; k++) ear.feed(frame(0.5f));
+                    ear.setOpen(true);
+                }
+            }
+            check(h.all.size() > before, "heard sentence " + i);
+        }
+        float[] noise = new float[3 * Ear.RATE];
+        for (int j = 0; j < noise.length; j++) noise[j] = (float) r.nextGaussian() * 0.01f;
+        System.out.println("noise alone would give: " + speech.write(noise));
+        check(!speech.speechIn(noise) && !speech.speechIn(new float[Ear.RATE]), "noise is not a sentence");
+        check(speech.speechIn(new WaveReader(new File(wavs, "1.wav").getPath()).getSamples()), "a voice is");
+        speech.release();
+    }
+}

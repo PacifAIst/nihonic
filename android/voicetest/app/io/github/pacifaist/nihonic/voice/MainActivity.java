@@ -1,0 +1,333 @@
+/*
+ * Nihonic
+ * Copyright (C) 2026 Manuel Herrador Muñoz
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+package io.github.pacifaist.nihonic.voice;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.speech.tts.TextToSpeech;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** One screen: start, watch, share what happened. Black on white, nothing else. */
+public final class MainActivity extends Activity {
+
+    private static final String DONATE = "https://whydonate.com/fundraising/support-100-free-open-source-github-repositories";
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private SharedPreferences prefs;
+    private LinearLayout page;
+    private TextView state, facts, heard, start, talk, getVoice, tries;
+    private final List<View> choices = new ArrayList<>();
+    private long notesAt;
+    private List<Notes> notes;
+    private boolean overLock;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = getSharedPreferences("test", MODE_PRIVATE);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.WHITE);
+        scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
+        page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(20), dp(20), dp(20), dp(32));
+        scroll.addView(page);
+        scroll.setOnApplyWindowInsetsListener((v, in) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+            }
+            return in;
+        });
+        setContentView(scroll);
+
+        text("Nihonic", 30, true);
+        text("Voice test " + VoiceService.VERSION + ". Works without internet: nothing you say leaves this phone.", 15, false);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16), dp(14), dp(16), dp(16));
+        box.setBackground(shape(Color.WHITE));
+        add(box, 18);
+        state = in(box, 24, true);
+        state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        facts = in(box, 15, false);
+        heard = in(box, 22, false);
+        heard.setTextLocale(java.util.Locale.JAPAN);
+        heard.setTextIsSelectable(true);
+
+        start = button("", true, v -> toggle());
+        talk = button("", false, null);
+        talk.setMinHeight(dp(88));
+        talk.setOnTouchListener((v, e) -> {
+            VoiceService s = VoiceService.live;
+            if (s == null) return false;
+            if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                v.getParent().requestDisallowInterceptTouchEvent(true);
+                s.key("screen button", true);
+            } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
+                s.key("screen button", false);
+            }
+            return true;
+        });
+        getVoice = button("Download the Japanese voice", false, v -> open(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)));
+
+        choice("How to talk", VoiceService.MODE, new String[]{VoiceService.FREE, VoiceService.TAP, VoiceService.HOLD},
+                new String[]{"Hands-free", "Tap", "Hold"});
+        choice("Recognizer", VoiceService.MODEL, new String[]{Speech.ACCURATE, Speech.SMALL}, new String[]{"Accurate", "Small"});
+        choice("Volume key with the screen off", VoiceService.METHOD_B, new String[]{"A", "B"}, new String[]{"Method A", "Method B"});
+
+        text("What to try", 20, true);
+        tries = text("", 16, false);
+        button("Share the report", true, v -> share());
+        text("It contains the sentences that the app heard. Read it before you send it.", 14, false);
+        button("♥  Donate", false, v -> open(new Intent(Intent.ACTION_VIEW, Uri.parse(DONATE))));
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        notesAt = 0;
+        refresh();
+    }
+
+    @Override protected void onPause() {
+        ui.removeCallbacksAndMessages(null);
+        super.onPause();
+    }
+
+    private void toggle() {
+        if (VoiceService.live != null) {
+            startService(new Intent(this, VoiceService.class).setAction(VoiceService.STOP));
+            return;
+        }
+        List<String> ask = new ArrayList<>();
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.RECORD_AUDIO);
+        if (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked", false)
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ask.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (!ask.isEmpty()) {
+            requestPermissions(ask.toArray(new String[0]), 1);
+            return;
+        }
+        VoiceService.lastText = "";
+        startForegroundService(VoiceService.intent(this, pref(VoiceService.MODE), pref(VoiceService.MODEL), "B".equals(pref(VoiceService.METHOD_B))));
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        // Without the notification it still works. Without the microphone it can't.
+        prefs.edit().putBoolean("asked", true).apply();
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) toggle();
+        else Toast.makeText(this, "Nihonic needs the microphone. Allow it in Settings > Apps > Nihonic test.", Toast.LENGTH_LONG).show();
+    }
+
+    /** With this screen in front, even over the lock screen, the volume key comes here first. */
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        VoiceService s = VoiceService.live;
+        if (e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN && s != null && s.usesKeys()) {
+            if (e.getRepeatCount() == 0) s.key("window", e.getAction() == KeyEvent.ACTION_DOWN);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    private void refresh() {
+        VoiceService s = VoiceService.live;
+        boolean on = s != null;
+        boolean keys = on && s.usesKeys();
+        if (Build.VERSION.SDK_INT >= 27 && overLock != on) setShowWhenLocked(overLock = on);
+        if (SystemClock.elapsedRealtime() - notesAt > 5000) {
+            notesAt = SystemClock.elapsedRealtime();
+            notes = Notes.all(Journal.read(this));
+            set(tries, tries());
+        }
+        if (!on) set(state, VoiceService.problem.isEmpty() ? "Off" : "Something went wrong");
+        else if (s.micSilenced) set(state, "Android muted the microphone");
+        else switch (s.state) {
+            case LOADING: set(state, "Loading…"); break;
+            case HEARING: set(state, keys ? "Recording…" : "I hear you…"); break;
+            case WRITING: set(state, "Writing it down…"); break;
+            case SPEAKING: set(state, "Speaking…"); break;
+            default: set(state, keys ? (VoiceService.HOLD.equals(s.mode) ? "Hold the key and talk" : "Press the key and talk") : "Listening. Say something in Japanese.");
+        }
+        set(facts, !on ? VoiceService.problem.isEmpty() ? "Choose below, then start. The first start takes a little longer." : VoiceService.problem
+                : Notes.clock(SystemClock.elapsedRealtime() - s.startedAt) + (s.memoryMb > 0 ? "  ·  " + s.memoryMb + " MB" : "")
+                + (VoiceService.voiceInfo.isEmpty() ? "" : "\nVoice: " + VoiceService.voiceInfo));
+        set(heard, VoiceService.lastText);
+        heard.setVisibility(VoiceService.lastText.isEmpty() ? View.GONE : View.VISIBLE);
+        set(start, on ? "Stop" : "Start");
+        talk.setVisibility(keys ? View.VISIBLE : View.GONE);
+        if (keys) set(talk, VoiceService.HOLD.equals(s.mode) ? "Hold to talk\nor hold volume down" : "Tap to talk\nor press volume down");
+        getVoice.setVisibility(on && VoiceService.voiceMissing ? View.VISIBLE : View.GONE);
+        for (View c : choices) {
+            c.setAlpha(on ? 0.45f : 1);
+            c.setEnabled(!on);
+        }
+        ui.postDelayed(this::refresh, 300);
+    }
+
+    private String tries() {
+        boolean spoke = false, pressed = false, passed = false;
+        long best = 0;
+        for (Notes n : notes) {
+            spoke |= n.turns > 0;
+            passed |= n.passed();
+            best = Math.max(best, n.lockedBest);
+            pressed |= n.key("method A", "press", "off") || n.key("method B", "press", "off");
+        }
+        return tick(spoke) + "Hands-free: say a sentence. The app says it back.\n\n"
+                + tick(passed) + "Lock the phone for 10 minutes and talk to it now and then. Best so far: " + Notes.clock(best) + ".\n\n"
+                + tick(pressed) + "Choose Hold and start. Lock the phone, then hold volume down and talk. If nothing happens, stop and try method B.";
+    }
+
+    private static String tick(boolean done) {
+        return done ? "☑  " : "☐  ";
+    }
+
+    private void share() {
+        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "Nihonic voice test")
+                .putExtra(Intent.EXTRA_TEXT, Journal.report(this));
+        open(Intent.createChooser(i, "Share the report"));
+    }
+
+    private void open(Intent i) {
+        try {
+            startActivity(i);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "No app on this phone can open that.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // ---- Building blocks ----
+
+    private String pref(String key) {
+        return prefs.getString(key, key.equals(VoiceService.MODE) ? VoiceService.FREE : key.equals(VoiceService.MODEL) ? Speech.ACCURATE : "A");
+    }
+
+    private void choice(String title, String key, String[] values, String[] names) {
+        text(title, 16, true);
+        LinearLayout row = new LinearLayout(this);
+        TextView[] cells = new TextView[values.length];
+        Runnable paint = () -> {
+            for (int i = 0; i < cells.length; i++) {
+                boolean mine = values[i].equals(pref(key));
+                cells[i].setSelected(mine);
+                cells[i].setTextColor(mine ? Color.WHITE : Color.BLACK);
+                cells[i].setBackground(shape(mine ? Color.BLACK : Color.WHITE));
+            }
+        };
+        for (int i = 0; i < values.length; i++) {
+            String value = values[i];
+            TextView t = cells[i] = new TextView(this);
+            t.setText(names[i]);
+            t.setTextSize(16);
+            t.setGravity(Gravity.CENTER);
+            t.setMinHeight(dp(48));
+            t.setPadding(dp(6), dp(6), dp(6), dp(6));
+            t.setFocusable(true);
+            t.setOnClickListener(v -> {
+                prefs.edit().putString(key, value).apply();
+                paint.run();
+            });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+            // Neighbours share a border.
+            if (i > 0) p.setMarginStart(-dp(2));
+            row.addView(t, p);
+            choices.add(t);
+        }
+        paint.run();
+        add(row, 6);
+    }
+
+    private TextView button(String label, boolean solid, View.OnClickListener onClick) {
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(18);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setMinHeight(dp(56));
+        t.setPadding(dp(12), dp(8), dp(12), dp(8));
+        t.setTextColor(solid ? Color.WHITE : Color.BLACK);
+        t.setBackground(shape(solid ? Color.BLACK : Color.WHITE));
+        t.setFocusable(true);
+        t.setOnClickListener(onClick);
+        add(t, 14);
+        return t;
+    }
+
+    private TextView text(String s, int size, boolean bold) {
+        TextView t = new TextView(this);
+        style(t, size, bold);
+        t.setText(s);
+        add(t, bold ? 20 : 6);
+        return t;
+    }
+
+    private TextView in(LinearLayout box, int size, boolean bold) {
+        TextView t = new TextView(this);
+        style(t, size, bold);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = box.getChildCount() == 0 ? 0 : dp(6);
+        box.addView(t, p);
+        return t;
+    }
+
+    private void style(TextView t, int size, boolean bold) {
+        t.setTextSize(size);
+        t.setTextColor(Color.BLACK);
+        t.setLineSpacing(0, 1.15f);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+    }
+
+    private void add(View v, int above) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = dp(above);
+        page.addView(v, p);
+    }
+
+    /** Setting the same text again would make screen readers repeat it. */
+    private static void set(TextView t, String s) {
+        if (!s.contentEquals(t.getText())) t.setText(s);
+    }
+
+    private GradientDrawable shape(int fill) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setStroke(dp(2), Color.BLACK);
+        d.setCornerRadius(dp(4));
+        return d;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}
