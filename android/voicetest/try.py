@@ -4,13 +4,13 @@
 
     try.py <apk> <folder for the results> [--by-hand]
 
---by-hand opens the APK from the Files app and taps through Android's own installer, instead of `adb install`.
+--by-hand downloads the APK in Chrome and taps through Android's own installer, instead of `adb install`.
 """
-import os, re, subprocess, sys, time
+import http.server, os, re, subprocess, sys, threading, time
 import xml.etree.ElementTree as xml
 
 APK, OUT, BY_HAND = sys.argv[1], sys.argv[2], "--by-hand" in sys.argv
-APP = "io.github.pacifaist.nihonic.voice"
+APP, SCREEN = "io.github.pacifaist.nihonic.voicetest", "io.github.pacifaist.nihonic.voice.MainActivity"
 os.makedirs(OUT, exist_ok=True)
 report = open(OUT + "/report.txt", "w")
 bad = []
@@ -94,34 +94,25 @@ def volume_down(seconds):
     sh("sendevent {0} 1 114 1; sendevent {0} 0 0 0; sleep {1}; sendevent {0} 1 114 0; sendevent {0} 0 0 0".format(VOLUME, seconds))
 
 def install_by_hand():
-    name = os.path.basename(APK)
-    adb("push", APK, "/sdcard/Download/" + name)
-    sh("content call --method scan_volume --uri content://media --arg external_primary")
-    for files in ("com.google.android.documentsui", "com.android.documentsui"):
-        sh("appops set %s REQUEST_INSTALL_PACKAGES allow" % files)
-    sh("am start -a android.intent.action.VIEW_DOWNLOADS"); time.sleep(5)
-    shot("files")
-    if not tap(re.escape(name.split(".")[0]), scroll=2, wait=6): return say("the file is not in the list:", [s[0] for s in screen()])
-    say("in front:", front())
-    if "documentsui" in front():
-        # The Files app only selected it. Ask the installer directly, with the same kind of address that a browser uses.
-        shot("only-selected")
-        row = sh("content query --uri content://media/external/downloads --projection _id:_display_name | grep " + name)
-        id = re.search(r"_id=(\d+)", row)
-        say(sh("am start -a android.intent.action.VIEW -t application/vnd.android.package-archive -d content://media/external/downloads/%s --grant-read-uri-permission" % (id.group(1) if id else "?")))
-        time.sleep(5); say("in front:", front())
-    seen = None
-    for _ in range(60):
+    class Files(http.server.SimpleHTTPRequestHandler):
+        extensions_map = {"": "application/octet-stream", ".apk": "application/vnd.android.package-archive"}
+        def __init__(self, *a): super().__init__(*a, directory=os.path.dirname(os.path.abspath(APK)))
+    threading.Thread(target=http.server.ThreadingHTTPServer(("", 8000), Files).serve_forever, daemon=True).start()
+    sh('echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line')
+    sh("am set-debug-app --persistent com.android.chrome; pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")
+    sh("appops set com.android.chrome REQUEST_INSTALL_PACKAGES allow")
+    sh("am start -a android.intent.action.VIEW -n com.android.chrome/com.google.android.apps.chrome.Main -d http://10.0.2.2:8000/" + os.path.basename(APK))
+    seen, end = None, time.time() + 420
+    while time.time() < end:
         s = screen(); words = [x[0] for x in s]
-        if words != seen:
-            say("installer says:", words); shot("installer"); seen = words
-        if find(r"app installed|app (was)?n.t installed|app not installed|can.t install|couldn.t", s): break
-        for button in (r"^install$", r"^more details$", r"^install anyway$", r"^don.t send$", r"^update$", r"^continue$"):
+        if words != seen: say("screen:", words); shot("by-hand"); seen = words
+        if find(r"app installed|n.t installed|not installed|can.t (be )?install|couldn.t|problem parsing", s): break
+        for button in (r"^install$", r"^more details$", r"^install (anyway|without scanning)$", r"^don.t send$", r"^download anyway$",
+                       r"accept . continue|use without|no thanks|^got it$", r"^open$"):
             f = find(button, s)
             if f:
                 say("tap", f[0]); sh("input tap %d %d" % f[1:]); break
         time.sleep(3)
-        if installed() and not find("installing", s): break
 
 def log(): return [dict(p.split("=", 1) for p in l.split("\t") if "=" in p) for l in sh("cat /data/data/%s/files/test.log" % APP).splitlines() if l.startswith("t=")]
 
@@ -139,7 +130,11 @@ def session(mode):
 say(sh("getprop ro.product.model"), "Android", sh("getprop ro.build.version.release"), sh("getprop ro.product.cpu.abilist"), sh("grep MemTotal /proc/meminfo"))
 adb("logcat", "-c")
 if BY_HAND: install_by_hand()
-else: say(adb("install", APK))
+else:
+    for _ in range(3):  # `adb install` sometimes hangs on the oldest emulators
+        try: say(adb("install", "-r", APK, timeout=150))
+        except subprocess.TimeoutExpired: say("adb install hangs")
+        if installed(): break
 if not check(installed(), "installed"):
     open(OUT + "/logcat.txt", "w").write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search("Package|Install|install|verif|nihonic|ActivityTaskManager|START", l))[-60000:])
     sys.exit(1)
@@ -151,7 +146,7 @@ for _ in range(4):
 say("can read the log of the app:", root)
 for p in ("RECORD_AUDIO", "POST_NOTIFICATIONS"): sh("pm grant %s android.permission.%s" % (APP, p))
 sh("input keyevent 82; wm dismiss-keyguard")
-sh("am start -W -n %s/.MainActivity" % APP); time.sleep(3)
+sh("am start -W -n %s/%s" % (APP, SCREEN)); time.sleep(3)
 shot("home")
 check(find("^Nihonic$"), "the app opens")
 if find("small check"):
@@ -166,7 +161,7 @@ tap("donate", 4, 3); shot("donate"); check(APP not in front(), "donate: " + fron
 for p in ("com.android.chrome", "org.chromium.webview_shell"): sh("am force-stop " + p)
 sh("input keyevent 4"); time.sleep(1)
 if find("has stopped|keeps stopping|isn.t responding"): say("the emulator itself crashed:", [x[0] for x in screen()]); tap("close app|^ok$|^wait$")
-sh("am start -n %s/.MainActivity" % APP); time.sleep(2)
+sh("am start -n %s/%s" % (APP, SCREEN)); time.sleep(2)
 
 if session("Hands-free"):
     sh("input keyevent 223"); say("screen off for 65 seconds"); time.sleep(65)
@@ -177,7 +172,7 @@ if session("Hands-free"):
         beats = [b for b in log() if b.get("k") == "beat" and b.get("screen") == "off"]
         check(len(beats) >= 5 and all(int(b["heard"]) > 90 for b in beats), "microphone kept going: heard %s %%, zeros %s %%, %s MB" % tuple([b[k] for b in beats] for k in ("heard", "zeros", "mb")))
     sh("wm dismiss-keyguard; input keyevent 82"); time.sleep(1)
-    sh("am start -n %s/.MainActivity" % APP); time.sleep(2); top(); tap("^stop$", 1, 2)
+    sh("am start -n %s/%s" % (APP, SCREEN)); time.sleep(2); top(); tap("^stop$", 1, 2)
 
 if session("Hold"):
     sh("input keyevent 25"); time.sleep(1); sh("input keyevent 25"); time.sleep(2)
@@ -190,7 +185,7 @@ if session("Hold"):
         turns = [t for t in log() if t.get("k") == "turn" and t["screen"] == "off"]
         check(turns, "and each press makes a recording: %s ms" % [t["audio"] for t in turns])
     sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1)
-    sh("am start -n %s/.MainActivity" % APP); time.sleep(2); top(); tap("^stop$", 1, 2)
+    sh("am start -n %s/%s" % (APP, SCREEN)); time.sleep(2); top(); tap("^stop$", 1, 2)
 
 if root:
     open(OUT + "/test.log", "w").write(sh("cat /data/data/%s/files/test.log" % APP))

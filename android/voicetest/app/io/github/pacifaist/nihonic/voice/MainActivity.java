@@ -206,8 +206,11 @@ public final class MainActivity extends Activity {
         boolean keys = on && s.usesKeys();
         if (overLock != on) {
             overLock = on;
+            // Android 8.0 has a bug: on phones without navigation buttons on the screen, any app that shows over the lock
+            // screen makes the System UI crash again and again. There, the volume key and the notification have to do.
             int flag = android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED;
             if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(on);
+            else if (Build.VERSION.SDK_INT == 26) { }
             else if (on) getWindow().addFlags(flag);
             else getWindow().clearFlags(flag);
         }

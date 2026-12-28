@@ -36,12 +36,12 @@ jobs:
           export SHERPA=$PWD/parts/sherpa JNILIBS=$PWD/parts/jniLibs MODELS=$PWD/parts/models
           android/voicetest/build.sh
           ABIS=x86_64 OUT=out/emulator.apk android/voicetest/build.sh
-          ABIS="" PACK="" OUT=out/nihonic-check.apk android/voicetest/build.sh
+          ID=io.github.pacifaist.nihonic.check ABIS="" PACK="" OUT=out/nihonic-check.apk android/voicetest/build.sh
           for a in android/voicetest/out/*.apk; do apksigner verify -v "$a"; aapt2 dump badging "$a" | grep -E "^package|native-code"; done
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: "android/voicetest/out/*.apk", compression-level: 0 }
 
-  # Real Android, old and new. Android 13 gets the APK the way a person does: from the Files app, with Play Protect on.
+  # Real Android, old and new. One Android 13 gets the APK the way a person does: a download in Chrome.
   android:
     needs: apk
     runs-on: ubuntu-latest

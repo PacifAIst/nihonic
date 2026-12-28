@@ -9,11 +9,13 @@
 #   MODELS        folder with vad.onnx, accurate/ and small/
 #   ABIS          default: "arm64-v8a armeabi-v7a", because some phones run 32-bit Android on a 64-bit chip
 #   PACK          default: accurate. "accurate small" adds the second recognizer.
+#   ID            the app's identity on the phone. Builds with different ones live side by side.
 #   OUT           default: out/nihonic-voicetest.apk
 set -eu
 cd "$(dirname "$0")"
 ABIS=${ABIS-arm64-v8a armeabi-v7a}
 PACK=${PACK-accurate}
+ID=${ID:-io.github.pacifaist.nihonic.voicetest}
 OUT=${OUT:-out/nihonic-voicetest.apk}
 W=out/work
 MIN=24  # Android 7, the oldest that Capacitor 8 supports
@@ -21,7 +23,7 @@ rm -rf $W; mkdir -p $W/gen $W/classes $W/dex $W/apk/assets/models "$(dirname "$O
 
 aapt2 compile --dir res -o $W/res.zip
 aapt2 link -I "${RES_JAR:-$ANDROID_JAR}" --manifest AndroidManifest.xml --min-sdk-version $MIN --target-sdk-version 36 \
-    --version-code 5 --version-name 0.5 --java $W/gen -o $W/base.apk $W/res.zip
+    --version-code 6 --version-name 0.6 --rename-manifest-package $ID --java $W/gen -o $W/base.apk $W/res.zip
 
 # javac wants to see this method before it compiles a lambda, but android.jar hides it. d8 removes every trace of it.
 mkdir -p $W/stub/java/lang/invoke $W/stubs
@@ -56,8 +58,7 @@ zipalign -f 4 $W/unaligned.apk $W/aligned.apk
 
 # The key for tests is public on purpose, so that every test build can replace the one before. Releases need their own.
 KS=${KEYSTORE:-test.jks}
-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -alias test -storepass nihonic -keyalg RSA -keysize 2048 \
-    -validity 10000 -dname "CN=Nihonic test" 2>/dev/null
+[ -f "$KS" ] || { echo "No key at $KS. A new one would make phones refuse the update." >&2; exit 1; }
 apksigner sign --ks "$KS" --ks-key-alias "${KEY_ALIAS:-test}" --ks-pass "pass:${STORE_PASS:-nihonic}" \
     --min-sdk-version $MIN --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out "$OUT" $W/aligned.apk
 rm -f "$OUT.idsig"
