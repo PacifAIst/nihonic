@@ -25,7 +25,7 @@ Japanese with noise added; no learner has spoken to it yet.
 | On disk | 160 MB | 87 MB |
 | Memory, short sentences | about 290 MB | about 250 MB |
 | Time for a 3-second sentence | about 0.13 s | 0.25 to 0.9 s, up to 1.9 s at first |
-| 40 noisy beginner sentences written perfectly | 38 | 22 |
+| 40 noisy beginner sentences written perfectly | 40 | 22 |
 
 So the small model saves disk space, but hardly any memory. ReazonSpeech is the default. Neither is likely to fit on a
 phone with 1 GB of RAM next to a web view: there, the app has to use the recognizer of the phone, with the screen on.
@@ -34,8 +34,11 @@ Two lessons that are now in the code:
 
 - The speech detector cuts off the start of a sentence, and first words went missing ("mainichi gakkou e" became
   "gakkou e"). `Ear` keeps one second of sound from before the detector reacts.
-- ReazonSpeech sometimes drops half of a sentence with a pause in it. With a blank penalty of 3, broken sentences went
-  from 5 of 46 to none in the test. It can still happen: "ohayou gozaimasu, kyou wa ii tenki desu ne" can lose its end.
+- After a pause inside a sentence, ReazonSpeech sometimes drops the other half. A blank penalty of 3 made that rare: 5 of
+  46 test sentences before, none after. If a sentence still comes back suspiciously short, `Speech` cuts it at the pause
+  and writes both halves.
+- In almost perfect silence, the detector took the last bit of noise for speech and never stopped listening to it. Sound
+  now has to be louder than any voice's minimum, and a sentence ends after 20 seconds at the latest.
 
 **Volume key.** With our screen in front, also over the lock screen, the key arrives like any other. With the screen
 off there are two workarounds, explained in `Keys`. The test app has both, to find out which one works on which phone.

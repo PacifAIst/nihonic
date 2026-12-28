@@ -21,13 +21,14 @@ import android.os.Handler;
 import android.view.KeyEvent;
 
 /**
- * Hears the volume key when the screen is off, when no window gets it. Android has no proper way, so there are two:
+ * Hears the volume key when the screen is off, when no window gets it. Android has no proper way, so we use two at once:
  *
- * A: we pose as a media player on another device, whose volume we claim to control. Reports press and release, but
- *    Android 12 broke it and some makers never fixed it.
- * B: we play silence and watch the volume change, then put it back. Works nearly everywhere, but knows no release.
+ * A: we pose as a media player on another device, whose volume we claim to control. Reports press and release. Works
+ *    on Android 7 to 11 and again on 16.
+ * B: we play silence and watch the volume change, then put it back. Where A works, the volume never changes, so B stays
+ *    quiet. Where it doesn't, B hears the press but not the release: then one press starts and the next one stops.
  *
- * The button of a headset works with both.
+ * The button of a headset works everywhere.
  */
 final class Keys {
 
@@ -46,7 +47,7 @@ final class Keys {
     private int home;
 
     /** talkKey: volume down belongs to us. Otherwise both keys set the volume, as always. */
-    Keys(Context c, boolean methodB, boolean talkKey, Handler handler, Listener listener) {
+    Keys(Context c, boolean talkKey, Handler handler, Listener listener) {
         context = c;
         this.listener = listener;
         audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
@@ -70,7 +71,7 @@ final class Keys {
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE)
                 .setState(PlaybackState.STATE_PLAYING, 0, 1).build());
-        if (talkKey && !methodB) {
+        if (talkKey) {
             session.setPlaybackToRemote(new VolumeProvider(VolumeProvider.VOLUME_CONTROL_RELATIVE, 100, 50) {
                 @Override public void onAdjustVolume(int direction) {
                     // 1: up, -1: down, 0: the key came up again, whichever it was.
@@ -80,13 +81,12 @@ final class Keys {
             });
         }
         session.setActive(true);
-        if (talkKey && methodB) watch(handler);
+        if (talkKey) watch(handler);
     }
 
     private void watch(Handler handler) {
         AudioAttributes media = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
-        session.setPlaybackToLocal(media);
         // There must be room below, or a press changes nothing.
         home = Math.max(2, audio.getStreamVolume(AudioManager.STREAM_MUSIC));
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, home, 0);

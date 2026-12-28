@@ -81,7 +81,7 @@ public final class Notes {
             boolean off = "off".equals(m.get("screen"));
             switch (k) {
                 case "start":
-                    title = m.get("mode") + ", " + m.get("model") + ", method " + m.get("method");
+                    title = m.get("mode") + ", " + m.get("model");
                     break;
                 case "beat":
                     beats++;

@@ -71,6 +71,8 @@ def top():
 def until(pattern, seconds):
     end = time.time() + seconds
     while time.time() < end:
+        broken = find("(system ui|webview|launcher|process system).*(stopped|stopping|responding)")
+        if broken: say("the emulator itself crashed:", broken[0]); tap("close app|^ok$|^wait$")
         f = find(pattern)
         if f: return f[0]
         time.sleep(1)
@@ -123,15 +125,14 @@ def install_by_hand():
 
 def log(): return [dict(p.split("=", 1) for p in l.split("\t") if "=" in p) for l in sh("cat /data/data/%s/files/test.log" % APP).splitlines() if l.startswith("t=")]
 
-def session(mode, method=None):
+def session(mode):
     top()
     check(tap("^%s$" % mode, 4), "choose " + mode)
-    if method: check(tap("^%s$" % method, 4), "choose " + method)
     top()
     tap("^start$", 1)
     got = until("listening|key and talk|went wrong|refused", 90)
-    shot(mode + (" " + method if method else ""))
-    ok = check(got and re.search("listening|key and talk", got, re.I), "%s %s starts: %s" % (mode, method or "", got))
+    shot(mode)
+    ok = check(got and re.search("listening|key and talk", got, re.I), "%s starts: %s" % (mode, got))
     if not ok: top(); tap("^stop$", 1, 2)
     return ok
 
@@ -143,7 +144,11 @@ if not check(installed(), "installed"):
     open(OUT + "/logcat.txt", "w").write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search("Package|Install|install|verif|nihonic|ActivityTaskManager|START", l))[-60000:])
     sys.exit(1)
 
-root = "root" in adb("root"); time.sleep(4); adb("wait-for-device")
+for _ in range(4):
+    adb("root"); time.sleep(4); adb("wait-for-device")
+    root = sh("id -u") == "0"
+    if root or "playstore" in sh("getprop ro.product.name"): break
+say("can read the log of the app:", root)
 for p in ("RECORD_AUDIO", "POST_NOTIFICATIONS"): sh("pm grant %s android.permission.%s" % (APP, p))
 sh("input keyevent 82; wm dismiss-keyguard")
 sh("am start -W -n %s/.MainActivity" % APP); time.sleep(3)
@@ -157,7 +162,10 @@ got = until("works:|different:|failed:", 180)
 shot("self-test")
 check(got and "works" in got.lower(), "self-test: " + str(got))
 t = [s[0] for s in screen()]
-tap("donate", 4, 3); shot("donate"); check(APP not in front(), "donate: " + front()); sh("input keyevent 4"); time.sleep(1)
+tap("donate", 4, 3); shot("donate"); check(APP not in front(), "donate: " + front()); 
+for p in ("com.android.chrome", "org.chromium.webview_shell"): sh("am force-stop " + p)
+sh("input keyevent 4"); time.sleep(1)
+if find("has stopped|keeps stopping|isn.t responding"): say("the emulator itself crashed:", [x[0] for x in screen()]); tap("close app|^ok$|^wait$")
 sh("am start -n %s/.MainActivity" % APP); time.sleep(2)
 
 if session("Hands-free"):
@@ -171,23 +179,23 @@ if session("Hands-free"):
     sh("wm dismiss-keyguard; input keyevent 82"); time.sleep(1)
     sh("am start -n %s/.MainActivity" % APP); time.sleep(2); top(); tap("^stop$", 1, 2)
 
-for method in ("Method A", "Method B"):
-    if session("Hold", method):
-        sh("input keyevent 25"); time.sleep(1); sh("input keyevent 25"); time.sleep(2)
-        shot("window key"); before = len(log()) if root else 0
-        sh("input keyevent 223"); time.sleep(4)
-        if root:
-            for _ in range(2): volume_down(1.5); time.sleep(3)
-            keys = [(k["from"], k["what"], k["screen"]) for k in log() if k.get("k") == "key"]
-            say("keys so far:", keys)
-            off = [k[1] for k in keys if k[0] == method.lower() and k[2] == "off"]
-            check("press" in off, "volume key with the screen off, %s: %s" % (method, off))
-        sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1)
-        sh("am start -n %s/.MainActivity" % APP); time.sleep(2); top(); tap("^stop$", 1, 2)
+if session("Hold"):
+    sh("input keyevent 25"); time.sleep(1); sh("input keyevent 25"); time.sleep(2)
+    shot("window key")
+    sh("input keyevent 223"); time.sleep(4)
+    if root:
+        for _ in range(2): volume_down(1.5); time.sleep(3)
+        off = [k["from"] + " " + k["what"] for k in log() if k.get("k") == "key" and k["screen"] == "off"]
+        check(any("press" in k for k in off), "volume key with the screen off: %s" % off)
+        turns = [t for t in log() if t.get("k") == "turn" and t["screen"] == "off"]
+        check(turns, "and each press makes a recording: %s ms" % [t["audio"] for t in turns])
+    sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1)
+    sh("am start -n %s/.MainActivity" % APP); time.sleep(2); top(); tap("^stop$", 1, 2)
 
 if root:
     open(OUT + "/test.log", "w").write(sh("cat /data/data/%s/files/test.log" % APP))
 crash = [l for l in adb("logcat", "-d", "-b", "crash").splitlines() if l and not l.startswith("---")]
-if check(not any(APP in l for l in crash), "no crash") is False: open(OUT + "/crash.txt", "w").write("\n".join(crash[-200:]))
+if crash: open(OUT + "/crash.txt", "w").write("\n".join(crash[-300:]))
+check(not any(APP in l for l in crash), "no crash of ours")
 say("PROBLEMS: %s" % bad if bad else "ALL GOOD")
 sys.exit(len(bad))

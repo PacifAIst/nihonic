@@ -45,8 +45,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class VoiceService extends Service implements Ear.Listener, Voice.Listener {
 
-    static final String VERSION = "0.4";
-    static final String STOP = "stop", MODE = "mode", MODEL = "model", METHOD_B = "methodB";
+    static final String VERSION = "0.5";
+    static final String STOP = "stop", MODE = "mode", MODEL = "model";
     static final String FREE = "free", TAP = "tap", HOLD = "hold";
 
     enum State { LOADING, WAITING, HEARING, WRITING, SPEAKING }
@@ -84,8 +84,8 @@ public final class VoiceService extends Service implements Ear.Listener, Voice.L
     private ToneGenerator tone;
     private long lastBeat;
 
-    static Intent intent(Context c, String mode, String model, boolean methodB) {
-        return new Intent(c, VoiceService.class).putExtra(MODE, mode).putExtra(MODEL, model).putExtra(METHOD_B, methodB);
+    static Intent intent(Context c, String mode, String model) {
+        return new Intent(c, VoiceService.class).putExtra(MODE, mode).putExtra(MODEL, model);
     }
 
     @Override public IBinder onBind(Intent intent) {
@@ -114,11 +114,11 @@ public final class VoiceService extends Service implements Ear.Listener, Voice.L
             stopSelf();
             return START_NOT_STICKY;
         }
-        begin(i.getStringExtra(MODE), i.getStringExtra(MODEL), i.getBooleanExtra(METHOD_B, false));
+        begin(i.getStringExtra(MODE), i.getStringExtra(MODEL));
         return START_NOT_STICKY;
     }
 
-    private void begin(String mode, String model, boolean methodB) {
+    private void begin(String mode, String model) {
         this.mode = mode;
         this.model = model;
         running = true;
@@ -132,10 +132,10 @@ public final class VoiceService extends Service implements Ear.Listener, Voice.L
         thread.start();
         handler = new Handler(thread.getLooper());
         gate = new KeyGate(HOLD.equals(mode));
-        Journal.add(this, "k", "start", "version", VERSION, "mode", mode, "model", model, "method", methodB ? "B" : "A",
+        Journal.add(this, "k", "start", "version", VERSION, "mode", mode, "model", model,
                 "battery", battery());
         voice = new Voice(this, this);
-        keys = new Keys(this, methodB, !FREE.equals(mode), handler, this::key);
+        keys = new Keys(this, !FREE.equals(mode), handler, this::key);
         writer.execute(this::load);
         handler.postDelayed(() -> finish("the one-hour limit"), LIMIT_MS);
     }

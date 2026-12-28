@@ -119,7 +119,6 @@ public final class MainActivity extends Activity {
         } else {
             prefs.edit().remove(VoiceService.MODEL).apply();
         }
-        choice("Volume key with the screen off", VoiceService.METHOD_B, new String[]{"A", "B"}, new String[]{"Method A", "Method B"});
 
         selfTest = button("Self-test, without the microphone", false, v -> {
             v.setEnabled(false);
@@ -180,7 +179,7 @@ public final class MainActivity extends Activity {
             return;
         }
         VoiceService.lastText = "";
-        Intent i = VoiceService.intent(this, pref(VoiceService.MODE), pref(VoiceService.MODEL), "B".equals(pref(VoiceService.METHOD_B)));
+        Intent i = VoiceService.intent(this, pref(VoiceService.MODE), pref(VoiceService.MODEL));
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
     }
 
@@ -253,7 +252,7 @@ public final class MainActivity extends Activity {
         }
         return tick(spoke) + "Hands-free: say a sentence. The app says it back.\n\n"
                 + tick(passed) + "Lock the phone for 10 minutes and talk to it now and then. Best so far: " + Notes.clock(best) + ".\n\n"
-                + tick(pressed) + "Choose Hold and start. Lock the phone, then hold volume down and talk. If nothing happens, stop and try method B.";
+                + tick(pressed) + "Choose Hold and start. Lock the phone, then hold volume down and talk. If it doesn't stop when you let go, press once more.";
     }
 
     private static String tick(boolean done) {
@@ -277,7 +276,7 @@ public final class MainActivity extends Activity {
     // ---- Building blocks ----
 
     private String pref(String key) {
-        return prefs.getString(key, key.equals(VoiceService.MODE) ? VoiceService.FREE : key.equals(VoiceService.MODEL) ? Speech.ACCURATE : "A");
+        return prefs.getString(key, key.equals(VoiceService.MODE) ? VoiceService.FREE : Speech.ACCURATE);
     }
 
     private void choice(String title, String key, String[] values, String[] names) {

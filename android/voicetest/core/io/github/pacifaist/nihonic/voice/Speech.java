@@ -62,20 +62,47 @@ public final class Speech implements Ear.Detector {
 
     /** Sound in, Japanese out. */
     public String write(float[] pcm) {
-        String text = write(pcm, 0);
-        // Few words for so much sound: half of the sentence may be missing. Shifted a little, it usually comes out whole.
+        String text = decode(pcm);
+        // Few words for so much sound: after a pause, the model sometimes drops the rest. The halves come out well.
         float seconds = pcm.length / (float) Ear.RATE - 1.7f;
-        if (text.length() < seconds * 5 && seconds > 1) {
-            String again = write(pcm, Ear.RATE / 5);
-            if (again.length() > text.length()) return again;
+        if (seconds > 1 && text.length() < seconds * 5) {
+            int cut = pause(pcm);
+            if (cut > 0) {
+                String halves = decode(Arrays.copyOfRange(pcm, 0, cut)) + decode(Arrays.copyOfRange(pcm, cut, pcm.length));
+                if (halves.length() > text.length()) return halves;
+            }
         }
         return text;
     }
 
-    private String write(float[] pcm, int before) {
+    /** The middle of the longest pause inside the sentence, or 0 if there is none of a fifth of a second. */
+    static int pause(float[] pcm) {
+        int step = Ear.RATE / 50, n = pcm.length / step;
+        float[] loud = new float[n];
+        float top = 0;
+        for (int i = 0; i < n; i++) {
+            float sum = 0;
+            for (int j = i * step; j < (i + 1) * step; j++) sum += pcm[j] * pcm[j];
+            loud[i] = (float) Math.sqrt(sum / step);
+            top = Math.max(top, loud[i]);
+        }
+        int first = 0, last = n - 1;
+        while (first < n && loud[first] < top / 10) first++;
+        while (last > first && loud[last] < top / 10) last--;
+        int best = 0, at = 0, run = 0;
+        for (int i = first; i <= last; i++) {
+            run = loud[i] < top / 10 ? run + 1 : 0;
+            if (run > best) {
+                best = run;
+                at = i - run / 2;
+            }
+        }
+        return best >= 10 ? at * step : 0;
+    }
+
+    private String decode(float[] pcm) {
         // The last word gets lost if the sound stops right behind it.
-        float[] padded = new float[before + pcm.length + Ear.RATE * 2 / 5];
-        System.arraycopy(pcm, 0, padded, before, pcm.length);
+        float[] padded = Arrays.copyOf(pcm, pcm.length + Ear.RATE * 2 / 5);
         OfflineStream s = recognizer.createStream();
         try {
             s.acceptWaveform(padded, Ear.RATE);
