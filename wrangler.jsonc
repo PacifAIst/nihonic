@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nihonic",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Logs would hold what people write.
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "CHAT", "class_name": "Chat" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Chat"] }],
+  // Only for voice messages: Whisper, inside Cloudflare's free daily allowance.
+  "ai": { "binding": "AI" },
+  "vars": {
+    "BRAIN_URL": "https://openrouter.ai/api/v1",
+    "BRAIN_MODEL": "openrouter/free",
+    "DAILY_PER_CHAT": "20",
+    "DONATE_URL": "https://whydonate.com/fundraising/support-100-free-open-source-github-repositories"
+  }
+  // Secrets, never in here: TELEGRAM_TOKEN and OPENROUTER_KEY
+}

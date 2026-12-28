@@ -51,6 +51,52 @@ off there are two workarounds, explained in `Keys`. The test app has both, to fi
   > get the Android app or the offline package and use your own key or a local model. Your messages go to OpenRouter
   > and the model's provider, and are not saved here.
 
+## Telegram and WhatsApp
+
+Checked on 28 December 2026.
+
+**Telegram: one public bot.** People open a link and press Start. There is nothing to paste and nothing to set up, so
+the settings of the app only need an "Open in Telegram" button. The first idea, a bot token from every user, would have
+been work for them, and a pile of other people's tokens for us.
+
+    Telegram -> worker/index.ts -> Chat (one Durable Object per chat) -> worker/chat.ts -> brain/ -> OpenRouter
+
+- `Chat` stores the message, answers Telegram at once, and its alarm does the slow part. `waitUntil()` would get 30
+  seconds, too little for a slow free model with a second attempt. An alarm gets 15 minutes and survives a restart.
+- Durable Objects instead of KV: free KV allows 1,000 writes a day and may read old data back; this has neither problem.
+- The secret for the webhook is made from the bot token, so there are two secrets to set up, not three.
+- The translation is a Telegram spoiler: hidden until tapped, without a button or a second message.
+- Voice messages are written down by Whisper on Workers AI, in the free allowance. There is no spoken reply yet:
+  Cloudflare retired its only Japanese voice, MeloTTS, on 20 November 2026.
+- Private chats only. Last 12 messages, deleted after 30 days of silence or with /delete.
+
+**WhatsApp: through the Android app, not through a bot.** In the app (step 5), Nihonic appears in Android's menu for
+selected text. Write Japanese in WhatsApp, select it, tap *Nihonic*: it corrects the text in place before you send it.
+Messages from others can be shared to Nihonic for readings and a translation. That works in WhatsApp, Telegram and
+any other app, costs nothing, and nobody can be banned for it.
+
+The official bot is possible later, as one more file next to `telegram.ts`, but not now:
+
+- Since 15 January 2026, Meta's terms keep AI services off WhatsApp where the AI is the main thing on offer. The
+  exceptions are forced by regulators: the European Economic Area, Brazil and Türkiye. Learners with other phone numbers
+  would be shut out.
+- "1,000 free conversations a month" is history. Ordinary businesses pay for every reply since 1 October 2026. For AI
+  providers, replies to European numbers have been free since 13 May 2026, for as long as that lasts.
+- Baileys and other clients that imitate WhatsApp Web are out: they break the terms, and numbers get banned.
+
+## The AI call
+
+`brain/` is one module for the website, the apps and the bot. One request returns the reply, its translation and a
+correction of what the learner said. Readings are written `{漢字|かんじ}`; plain text, kana and ruby are made from that.
+
+1. The request carries a JSON schema. `openrouter/free` then picks only models that support it.
+2. The answer is checked here: valid JSON, Japanese, a reading for every kanji, the right tone. Small slips are repaired
+   on the spot, such as full-width braces or 漢字(かんじ).
+3. If it is useless, it goes back once with the reason. With a key of your own, wrong tone and missing readings go back
+   too. On the free quota they don't, because each request counts.
+
+Still open: which model writes the best keigo. That comparison needs a key.
+
 ## Own key, own limit
 
 In the apps, people can use their own key or a local model. A monthly cap ($1, $5, $10, another amount or no limit,

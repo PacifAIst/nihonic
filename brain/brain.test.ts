@@ -1,0 +1,118 @@
+// Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ask, BrainError, type Provider } from './client.ts';
+import { audit, dropEmptyFix, inline, kana, plain, read, ruby, segments, tidy, type Settings } from './contract.ts';
+import { messages, system } from './prompt.ts';
+
+const JA = '{毎日|まいにち}{学校|がっこう}へ{行|い}きます。';
+const good = (o: object = {}) => JSON.stringify({ ja: JA, tr: 'I go to school every day.', fix_ja: '', fix_why: '', ...o });
+
+test('one string gives all the others', () => {
+  assert.equal(plain(JA), '毎日学校へ行きます。');
+  assert.equal(kana(JA), 'まいにちがっこうへいきます。');
+  assert.equal(inline(JA), '毎日(まいにち)学校(がっこう)へ行(い)きます。');
+  assert.equal(ruby('{行|い}く<b>'), '<ruby>行<rt>い</rt></ruby>く&lt;b&gt;');
+  assert.equal(segments(JA).map(s => s.text).join(''), plain(JA));
+});
+
+test('small slips are repaired without asking again', () => {
+  assert.equal(tidy('｛今日｜きょう｝は {食べます|たべます}'), '{今日|きょう}は{食|た}べます');
+  assert.equal(tidy('{お母さん|おかあさん}'), 'お{母|かあ}さん');
+  assert.equal(tidy('{食べ物|たべもの}'), '{食べ物|たべもの}');
+  assert.equal(tidy('{学校|ガッコウ}'), '{学校|がっこう}');
+  assert.equal(tidy('{です|です}'), 'です');
+  assert.equal(tidy('{3月|さんがつ}'), '{3月|さんがつ}');
+  assert.equal(tidy('はい、漢字(かんじ)です'), 'はい、{漢字|かんじ}です');
+  assert.equal(tidy('{行き|いき}'), '{行|い}き');
+});
+
+test('the audit finds what a learner would trip over', () => {
+  assert.deepEqual(audit(JA, 'formal'), []);
+  assert.match(audit('{今日|きょう}は天気がいいです。')[0]!.text, /天気/);
+  assert.equal(audit('Hello!')[0]!.hard, true);
+  assert.equal(audit('{今日|きょうです。')[0]!.hard, true);
+  assert.match(audit('{今日|kyou}です。')[0]!.text, /not kana/);
+  assert.match(audit('{元気|げんき}だよ。{何|なに}してるの？', 'formal')[0]!.text, /polite/);
+  assert.match(audit('{元気|げんき}ですか。', 'informal')[0]?.text ?? '', /informal/);
+  assert.match(audit('{何|なに}を{食|た}べますか。', 'keigo')[0]!.text, /keigo/);
+  assert.deepEqual(audit('{何|なに}を{召|め}し{上|あ}がりますか。', 'keigo'), []);
+  assert.deepEqual(audit('すぐに{部屋|へや}へご{案内|あんない}いたします。', 'keigo'), []);
+});
+
+test('reads JSON through all the usual wrapping', () => {
+  for (const raw of [good(), '```json\n' + good() + '\n```', '<think>{"ja": hmm {x|y}</think>Sure! ' + good() + ' Enjoy!', 'a {b} c ' + good()]) {
+    assert.equal(read(raw, 'formal').reply?.ja, JA, raw);
+  }
+  for (const raw of ['', 'こんにちは', '{"ja":"あ"', '{"ja":"あ","tr":""}', '{"ja":5,"tr":"x"}']) assert.equal(read(raw).reply, null, raw);
+  assert.deepEqual(read(good({ fix_ja: 'きのう{行|い}きました。', fix_why: 'past' })).reply?.fix, { ja: 'きのう{行|い}きました。', why: 'past' });
+  assert.equal(read(good({ fix_ja: 'none needed' })).reply?.fix, null);
+});
+
+test('a correction that corrects nothing is dropped', () => {
+  const r = read(good({ fix_ja: '{学校|がっこう}に{行|い}きます', fix_why: 'x' })).reply!;
+  assert.equal(dropEmptyFix(r, '学校に行きます。').fix, null);
+  assert.ok(dropEmptyFix(r, '学校を行きます').fix);
+});
+
+const S: Settings = { level: 'beginner', tone: 'formal', language: 'es' };
+
+test('the prompt knows level, tone and language, and only recent turns are sent', () => {
+  assert.match(system(S), /Spanish[\s\S]*N5 and N4/);
+  assert.match(system({ ...S, tone: 'keigo' }), /謙譲語/);
+  const m = messages(S, Array.from({ length: 40 }, (_, i) => ({ role: i % 2 ? 'assistant' as const : 'user' as const, text: `${i}` })));
+  assert.equal(m.length, 13);
+  assert.equal(m.at(-1)!.content, '39');
+});
+
+function fake(...answers: (string | [number, string])[]): Provider & { sent: { messages: { content: string }[]; temperature: number }[] } {
+  const sent: never[] = [];
+  return {
+    url: 'https://ai.test/v1/', key: 'k', model: 'm', sent,
+    fetch: (async (url: string, init: RequestInit) => {
+      assert.equal(url, 'https://ai.test/v1/chat/completions');
+      (sent as unknown[]).push(JSON.parse(init.body as string));
+      const a = answers.shift();
+      if (a === undefined) throw new Error('no more answers');
+      return Array.isArray(a) ? new Response(a[1], { status: a[0] }) : Response.json({ model: 'real', choices: [{ message: { content: a } }] });
+    }) as typeof fetch,
+  };
+}
+const say = [{ role: 'user' as const, text: '学校を行きます' }];
+const kind = (k: string) => (e: unknown) => e instanceof BrainError && e.kind === k;
+
+test('a good answer takes one request', async () => {
+  const p = fake(good());
+  const a = await ask(p, S, say);
+  assert.equal(p.sent.length, 1);
+  assert.deepEqual([a.ja, a.model, a.flaws], [JA, 'real', []]);
+});
+
+test('nonsense is sent back once, with the reason', async () => {
+  const p = fake('わかりません', good());
+  assert.equal((await ask(p, S, say)).ja, JA);
+  assert.match(p.sent[1]!.messages.at(-1)!.content, /not a JSON object/);
+  assert.equal(p.sent[1]!.temperature, 0);
+  await assert.rejects(ask(fake('a', 'b'), S, say), kind('nonsense'));
+});
+
+test('small flaws cost a second request only when we can afford it', async () => {
+  const flawed = good({ ja: '毎日{学校|がっこう}へ{行|い}きます。' });
+  const p = fake(flawed);
+  assert.match((await ask(p, S, say)).flaws[0]!, /毎日/);
+  const strict = { ...fake(flawed, good()), strict: true };
+  assert.deepEqual((await ask(strict, S, say)).flaws, []);
+  const worse = { ...fake(flawed, 'oops'), strict: true };
+  assert.match((await ask(worse, S, say)).flaws[0]!, /毎日/, 'keeps the better one');
+  const gone = { ...fake(flawed, [429, 'per-day']), strict: true };
+  assert.ok(await ask(gone, S, say), 'a flawed answer beats an error');
+});
+
+test('troubles are told apart', async () => {
+  await assert.rejects(ask(fake([429, 'Rate limit exceeded: free-models-per-day']), S, say), kind('quota'));
+  await assert.rejects(ask(fake([401, 'no']), S, say), kind('auth'));
+  await assert.rejects(ask(fake([503, ''], [502, '']), S, say), kind('busy'));
+  assert.ok(await ask(fake([503, ''], good()), S, say), 'tries again when busy');
+  assert.ok(await ask(fake([429, 'free-models-per-min'], good()), S, say));
+});
