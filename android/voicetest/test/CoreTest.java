@@ -26,6 +26,7 @@ public final class CoreTest {
         gate();
         notes();
         manual();
+        free();
         if (a.length == 2) for (String model : new String[]{Speech.ACCURATE, Speech.SMALL}) real(new File(a[0]), new File(a[1]), model);
         System.out.println(checks + " checks passed");
     }
@@ -103,6 +104,39 @@ public final class CoreTest {
         e.start();
         for (int i = 0; i < 1000; i++) e.feed(frame(0));
         check(h.all.size() == 2 && !e.isRecording() && h.all.get(1).length >= Ear.LONGEST, "ends by itself after 30 seconds");
+    }
+
+    /** A detector that can be told what to think. */
+    static final class Puppet implements Ear.Detector {
+        boolean speech, ended;
+        public void accept(float[] frame) { }
+        public boolean hearsSpeech() { return speech; }
+        public boolean sentenceEnded() { boolean e = ended; ended = false; return e; }
+        public void reset() { speech = ended = false; }
+    }
+
+    static void free() {
+        Puppet d = new Puppet();
+        Heard h = new Heard();
+        Ear e = new Ear(d, true, h);
+        d.speech = true;
+        for (int i = 0; i < 2000; i++) e.feed(frame(0.001f));
+        check(h.started == 0 && h.all.isEmpty(), "almost silence is never speech");
+        for (int i = 0; i < 40; i++) e.feed(frame(0.2f));
+        d.ended = true;
+        e.feed(frame(0.2f));
+        check(h.started == 1 && h.all.size() == 1 && h.all.get(0).length >= Ear.FREE_PRE_ROLL + 40 * 512, "a voice after it is, from its beginning");
+        e.feed(frame(0.2f));
+        check(h.started == 1, "closed until the reply is over");
+        e.setOpen(true);
+        d.speech = true;
+        for (int i = 0; i < 700; i++) e.feed(frame(0.2f));
+        check(h.all.size() == 2 && h.all.get(1).length < Ear.FREE_LONGEST + 1024, "music can't keep it busy forever");
+        e.setOpen(true);
+        d.speech = true;
+        for (int i = 0; i < 20; i++) e.feed(frame(0.2f));
+        for (int i = 0; i < 60; i++) e.feed(frame(0));
+        check(h.all.size() == 3, "silence ends a sentence even if the detector misses it");
     }
 
     static void real(File models, File wavs, String model) {

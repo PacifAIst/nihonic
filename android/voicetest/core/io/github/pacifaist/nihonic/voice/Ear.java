@@ -16,6 +16,11 @@ public final class Ear {
     /** Longer without a key: the detector needs a moment to be sure that this is speech. */
     static final int FREE_PRE_ROLL = RATE;
     static final int LONGEST = 30 * RATE;
+    /** Hands-free, in a room with music or a television, a sentence would never end by itself. */
+    static final int FREE_LONGEST = 20 * RATE;
+    /** Quieter than any voice. In almost perfect silence, the detector sometimes takes the last bit of noise for speech. */
+    static final float FLOOR = 0.004f;
+    static final int QUIET = RATE * 3 / 2;
     static final int SHORTEST = RATE / 4;
 
     /** Finds speech in a stream of sound. */
@@ -42,6 +47,8 @@ public final class Ear {
     private int ringAt, ringFill;
     private float[] take = new float[4 * RATE];
     private int taken, fresh;
+    /** Samples since the last sound above the floor. */
+    private int quiet = QUIET;
 
     public Ear(Detector detector, boolean handsFree, Listener listener) {
         this.detector = detector;
@@ -58,13 +65,15 @@ public final class Ear {
             if (handsFree) {
                 if (!open) return;
                 detector.accept(frame);
-                if (!speaking && detector.hearsSpeech()) {
+                quiet = loud(frame) ? 0 : Math.min(QUIET, quiet + frame.length);
+                if (!speaking && quiet < QUIET && detector.hearsSpeech()) {
                     speaking = started = true;
                     begin();
                 }
                 if (speaking) add(frame); else remember(frame);
                 // Asked every time, because a very short sound can end before it counts as speech.
-                if (detector.sentenceEnded() && speaking) {
+                boolean ended = detector.sentenceEnded();
+                if (speaking && (ended || quiet >= QUIET || taken >= FREE_LONGEST)) {
                     speaking = false;
                     done = finish();
                     // The reply to this one comes before the next one.
@@ -113,6 +122,11 @@ public final class Ear {
 
     public synchronized boolean isRecording() {
         return recording;
+    }
+
+    private static boolean loud(float[] frame) {
+        for (float v : frame) if (v > FLOOR || v < -FLOOR) return true;
+        return false;
     }
 
     private void remember(float[] frame) {
