@@ -28,22 +28,31 @@ def follow(what):
             if f: say('tap',f[0][0]); sh('input tap %d %d'%f[0][1:]); break
         time.sleep(3)
 say(sh('getprop ro.build.fingerprint'),'root?',adb('root'))
-sh('settings put global verifier_verify_adb_installs 1')
-for f,label in (('old.apk','check-0.2-that-failed'),('new.apk','check-0.4')):
-    adb('logcat','-c'); adb('push',f,'/data/local/tmp/'+f); adb('push',f,'/sdcard/Download/'+f)
-    sh('content call --method scan_volume --uri content://media --arg external_primary'); time.sleep(2)
-    for p in ('com.google.android.documentsui','com.android.documentsui','com.android.shell'): sh('appops set %s REQUEST_INSTALL_PACKAGES allow'%p)
-    say('installer:',sh('cmd package resolve-activity --brief -a android.intent.action.VIEW -t application/vnd.android.package-archive -d content://media/external/downloads/1'))
-    sh('am force-stop com.google.android.documentsui'); sh('am start -a android.intent.action.VIEW_DOWNLOADS'); time.sleep(6); shot(label+'-files')
-    f1=[x for x in nodes() if f.split('.')[0] in x[0]]; say('files:',f1)
-    if f1:
-        sh('input tap %d %d'%(f1[0][1],f1[0][2]-160)); time.sleep(5); say('front',front())
-        if 'documentsui' in front(): sh('input tap %d %d'%f1[0][1:]); time.sleep(5); say('front',front())
-    if 'documentsui' in front():
-        row=sh('content query --uri content://media/external/downloads --projection _id:_display_name'); say(row)
-        i=re.search(r'_id=(\d+), _display_name='+f,row)
-        if i: say(sh('am start -W -a android.intent.action.INSTALL_PACKAGE -t application/vnd.android.package-archive -d content://media/external/downloads/%s --grant-read-uri-permission'%i[1])); time.sleep(5); say('front',front())
-    follow(label)
+import threading,http.server
+class H(http.server.SimpleHTTPRequestHandler):
+    extensions_map={**http.server.SimpleHTTPRequestHandler.extensions_map,'.apk':'application/vnd.android.package-archive'}
+threading.Thread(target=http.server.HTTPServer(('',8000),H).serve_forever,daemon=True).start()
+sh('echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome')
+sh('appops set com.android.chrome REQUEST_INSTALL_PACKAGES allow; pm grant com.android.chrome android.permission.POST_NOTIFICATIONS')
+def drive(what,done,secs,buttons):
+    seen=None; end=time.time()+secs
+    while time.time()<end:
+        s=nodes(); w=[x[0] for x in s]
+        if w!=seen: say(what,front(),w); shot(what); seen=w
+        if any(re.search(done,x,re.I) for x in w): return True
+        for b in buttons:
+            f=[x for x in s if re.search(b,x[0],re.I)]
+            if f: say('tap',f[0][0]); sh('input tap %d %d'%f[0][1:]); break
+        time.sleep(2)
+for f,label in (('old.apk','check02'),('new.apk','check04')):
+    adb('logcat','-c')
+    sh('am start -a android.intent.action.VIEW -n com.android.chrome/com.google.android.apps.chrome.Main -d http://10.0.2.2:8000/'+f); time.sleep(12)
+    ok=drive(label+'-chrome',r'do you want to install|install this app',70,(r'accept & continue',r'no thanks',r'use without',r'^got it$',r'^more$',r'download anyway',r'^continue$',r'^keep$',r'^download$',r'^open$'))
+    if not ok:
+        sh('am start -a android.intent.action.VIEW_DOWNLOADS'); time.sleep(5)
+        x=[y for y in nodes() if f.split('.')[0] in y[0]]; say('files',x)
+        if x: sh('input tap %d %d'%x[-1][1:]); time.sleep(5)
+    drive(label+'-install',r"app installed|n.t installed|not installed|can.t be installed|couldn.t|can.t install",120,(r'^install$',r'^more details$',r'^install anyway$',r'^install without scanning$',r'^don.t send$'))
     say('RESULT',label,sh('pm path io.github.pacifaist.nihonic.voice') or 'NOT INSTALLED')
-    open('out/log-%s.txt'%label,'w').write('\n'.join(l for l in adb('logcat','-d').splitlines() if re.search(r'START u0|nstall|erif|nihonic|Finsky.*(PSIC|Protect|erify)',l))[-90000:])
+    open('out/log-%s.txt'%label,'w').write('\n'.join(l for l in adb('logcat','-d').splitlines() if re.search(r'START u0|nstall|erif|nihonic',l))[-90000:])
     sh('pm uninstall io.github.pacifaist.nihonic.voice; input keyevent 3')
