@@ -16,11 +16,12 @@ ABIS=${ABIS-arm64-v8a armeabi-v7a}
 PACK=${PACK-accurate}
 OUT=${OUT:-out/nihonic-voicetest.apk}
 W=out/work
+MIN=24  # Android 7, the oldest that Capacitor 8 supports
 rm -rf $W; mkdir -p $W/gen $W/classes $W/dex $W/apk/assets/models "$(dirname "$OUT")"
 
 aapt2 compile --dir res -o $W/res.zip
-aapt2 link -I "${RES_JAR:-$ANDROID_JAR}" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 36 \
-    --version-code 3 --version-name 0.3 --java $W/gen -o $W/base.apk $W/res.zip
+aapt2 link -I "${RES_JAR:-$ANDROID_JAR}" --manifest AndroidManifest.xml --min-sdk-version $MIN --target-sdk-version 36 \
+    --version-code 4 --version-name 0.4 --java $W/gen -o $W/base.apk $W/res.zip
 
 # javac wants to see this method before it compiles a lambda, but android.jar hides it. d8 removes every trace of it.
 mkdir -p $W/stub/java/lang/invoke $W/stubs
@@ -42,7 +43,7 @@ javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath
 javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath "$BOOT" -d $W/classes \
     $(find "$SH" -name '*.java')
 find $W/classes -name '*.class' > $W/compiled
-java -Xmx2g -cp "$R8_JAR" com.android.tools.r8.D8 --release --min-api 26 --lib "$ANDROID_JAR" --output $W/dex @$W/compiled
+java -Xmx2g -cp "$R8_JAR" com.android.tools.r8.D8 --release --min-api $MIN --lib "$ANDROID_JAR" --output $W/dex @$W/compiled
 
 cp $W/base.apk $W/unaligned.apk
 cp $W/dex/*.dex $W/apk/
@@ -58,6 +59,6 @@ KS=${KEYSTORE:-test.jks}
 [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -alias test -storepass nihonic -keyalg RSA -keysize 2048 \
     -validity 10000 -dname "CN=Nihonic test" 2>/dev/null
 apksigner sign --ks "$KS" --ks-key-alias "${KEY_ALIAS:-test}" --ks-pass "pass:${STORE_PASS:-nihonic}" \
-    --min-sdk-version 26 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out "$OUT" $W/aligned.apk
+    --min-sdk-version $MIN --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out "$OUT" $W/aligned.apk
 rm -f "$OUT.idsig"
 ls -l "$OUT"

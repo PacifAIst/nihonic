@@ -45,7 +45,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class VoiceService extends Service implements Ear.Listener, Voice.Listener {
 
-    static final String VERSION = "0.3";
+    static final String VERSION = "0.4";
     static final String STOP = "stop", MODE = "mode", MODEL = "model", METHOD_B = "methodB";
     static final String FREE = "free", TAP = "tap", HOLD = "hold";
 
@@ -365,7 +365,9 @@ public final class VoiceService extends Service implements Ear.Listener, Voice.L
 
     private void buzz(int ms) {
         Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
-        if (v != null) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+        if (v == null) return;
+        if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+        else v.vibrate(ms);
     }
 
     // ---- The end ----
@@ -411,10 +413,16 @@ public final class VoiceService extends Service implements Ear.Listener, Voice.L
 
     private Notification notification() {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        nm.createNotificationChannel(new NotificationChannel("voice", "Conversation", NotificationManager.IMPORTANCE_LOW));
+        Notification.Builder n;
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel("voice", "Conversation", NotificationManager.IMPORTANCE_LOW));
+            n = new Notification.Builder(this, "voice");
+        } else {
+            n = new Notification.Builder(this).setPriority(Notification.PRIORITY_LOW);
+        }
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, VoiceService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this, "voice").setSmallIcon(R.drawable.ic_stat)
+        return n.setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle("Nihonic is listening").setContentText("The microphone is on until you stop it.")
                 .setContentIntent(open).setOngoing(true).setVisibility(Notification.VISIBILITY_PUBLIC)
                 .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stat), "Stop", stop).build())

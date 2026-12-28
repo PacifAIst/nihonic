@@ -1,3 +1,5 @@
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg"><img src="brand/logo.svg" width="120" alt="Nihonic"></picture></p>
+
 # Nihonic
 
 A light Japanese conversation trainer that corrects you: a website, an Android app that also works with the screen
@@ -20,6 +22,11 @@ locked, and a fully offline package for PCs.
 ## Test
 
 `npm install`, then `npm test` and `npm run check`. Node 22 or newer.
+
+## Android versions
+
+Android 7 and newer, 64-bit and 32-bit. Every change is installed and used by a script on emulators from Android 7 to 16;
+the newest pictures and reports are in the branch `results`.
 
 ## Build the voice test
 

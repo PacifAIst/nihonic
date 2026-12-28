@@ -19,6 +19,7 @@ export interface Env {
   DONATE_URL: string;
 }
 
+const LOGO = '<svg width="72" xmlns="http://www.w3.org/2000/svg" viewBox="24 20 66 68" role="img" aria-label="Nihonic"><g fill="none" stroke="#111" stroke-width="10.5" stroke-linecap="round"><path d="M33.5 29.5C29.5 45 29.5 63 33.5 78.5"/><path d="M51.5 33.5C60.5 36 70.5 36 79.5 33"/><path d="M50 63.5C49.5 77 65 81 80.5 75.5"/></g><circle cx="66" cy="54.5" r="9.2" fill="#D7002A"/></svg>';
 const MONTH = 30 * 24 * 3600_000;
 
 /**
@@ -106,6 +107,6 @@ async function connectPage(origin: string, env: Env): Promise<Response> {
 function page(title: string, body: string, env: Env, status = 200): Response {
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>
 <style>body{font:18px/1.5 system-ui,sans-serif;max-width:34em;margin:3em auto;padding:0 1em;color:#000;background:#fff}a{color:#000}.b{display:inline-block;border:2px solid;border-radius:4px;padding:.6em 1em;font-weight:700;text-decoration:none}</style>
-<h1>${title}</h1>${body}<p><a class="b" href="${escapeHtml(env.DONATE_URL)}">♥ Donate</a></p></html>`,
+${LOGO}<h1>${title}</h1>${body}<p><a class="b" href="${escapeHtml(env.DONATE_URL)}">♥ Donate</a></p></html>`,
   { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" } });
 }

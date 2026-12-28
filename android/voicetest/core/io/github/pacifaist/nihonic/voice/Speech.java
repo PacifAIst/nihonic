@@ -26,6 +26,14 @@ public final class Speech implements Ear.Detector {
     /** Vosk small, 87 MB on disk. */
     public static final String SMALL = "small";
 
+    static {
+        // Its own loader touches java.nio.file, which Android 7 doesn't have.
+        if (System.getProperty("java.vm.name", "").toLowerCase(java.util.Locale.ROOT).contains("dalvik")) {
+            System.loadLibrary("sherpa-onnx-jni");
+            com.k2fsa.sherpa.onnx.LibraryLoader.setAutoLoadEnabled(false);
+        }
+    }
+
     private final OfflineRecognizer recognizer;
     private final Vad vad;
 

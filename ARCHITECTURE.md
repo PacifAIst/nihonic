@@ -9,6 +9,10 @@ call and the voice. The web view only shows it. With the screen off, Android slo
 that must go on may live there. Android also lets an app open the microphone from the background only if it started
 while the app was on the screen. That is why a session starts with a tap, before the phone is locked.
 
+**Any phone from Android 7 on.** That is the oldest version that Capacitor 8 supports. The APK carries 64-bit and 32-bit
+code, because some phones run a 32-bit Android on a 64-bit chip. No phone model gets special treatment; what differs
+between makers is handled by trying a second way, as with the volume key.
+
 **Recognizer: sherpa-onnx, on the device.** ML Kit needs Android 12, and may refuse to work from a service. It can
 become an option later (step 8).
 

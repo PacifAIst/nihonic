@@ -50,10 +50,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { api: 24, target: default, ram: 2048M, name: "7" }
           - { api: 26, target: default, ram: 1024M, name: "8 with 1 GB" }
+          - { api: 28, target: default, ram: 2048M, name: "9" }
           - { api: 30, target: google_apis, ram: 2048M, name: "11" }
+          - { api: 31, target: google_apis, ram: 3072M, name: "12" }
           - { api: 33, target: google_apis_playstore, ram: 4096M, name: "13 by hand", how: --by-hand }
           - { api: 33, target: google_apis, ram: 4096M, name: "13" }
+          - { api: 34, target: google_apis, ram: 4096M, name: "14" }
           - { api: 36, target: google_apis, ram: 4096M, name: "16" }
     name: "Android ${{ matrix.name }}"
     steps:

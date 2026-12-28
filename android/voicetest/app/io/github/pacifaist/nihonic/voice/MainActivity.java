@@ -180,7 +180,8 @@ public final class MainActivity extends Activity {
             return;
         }
         VoiceService.lastText = "";
-        startForegroundService(VoiceService.intent(this, pref(VoiceService.MODE), pref(VoiceService.MODEL), "B".equals(pref(VoiceService.METHOD_B))));
+        Intent i = VoiceService.intent(this, pref(VoiceService.MODE), pref(VoiceService.MODEL), "B".equals(pref(VoiceService.METHOD_B)));
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
@@ -204,7 +205,13 @@ public final class MainActivity extends Activity {
         VoiceService s = VoiceService.live;
         boolean on = s != null;
         boolean keys = on && s.usesKeys();
-        if (Build.VERSION.SDK_INT >= 27 && overLock != on) setShowWhenLocked(overLock = on);
+        if (overLock != on) {
+            overLock = on;
+            int flag = android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED;
+            if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(on);
+            else if (on) getWindow().addFlags(flag);
+            else getWindow().clearFlags(flag);
+        }
         if (SystemClock.elapsedRealtime() - notesAt > 5000) {
             notesAt = SystemClock.elapsedRealtime();
             notes = Notes.all(Journal.read(this));
