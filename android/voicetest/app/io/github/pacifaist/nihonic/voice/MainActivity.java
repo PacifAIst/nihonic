@@ -71,6 +71,10 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
 
         text("Nihonic", 30, true);
+        if (!Models.has(this, Speech.ACCURATE)) {
+            check();
+            return;
+        }
         text("Voice test " + VoiceService.VERSION + ". Works without internet: nothing you say leaves this phone.", 15, false);
 
         LinearLayout box = new LinearLayout(this);
@@ -103,7 +107,11 @@ public final class MainActivity extends Activity {
 
         choice("How to talk", VoiceService.MODE, new String[]{VoiceService.FREE, VoiceService.TAP, VoiceService.HOLD},
                 new String[]{"Hands-free", "Tap", "Hold"});
-        choice("Recognizer", VoiceService.MODEL, new String[]{Speech.ACCURATE, Speech.SMALL}, new String[]{"Accurate", "Small"});
+        if (Models.has(this, Speech.SMALL)) {
+            choice("Recognizer", VoiceService.MODEL, new String[]{Speech.ACCURATE, Speech.SMALL}, new String[]{"Accurate", "Small"});
+        } else {
+            prefs.edit().remove(VoiceService.MODEL).apply();
+        }
         choice("Volume key with the screen off", VoiceService.METHOD_B, new String[]{"A", "B"}, new String[]{"Method A", "Method B"});
 
         text("What to try", 20, true);
@@ -115,6 +123,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (state == null) return;
         notesAt = 0;
         refresh();
     }
@@ -122,6 +131,18 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         ui.removeCallbacksAndMessages(null);
         super.onPause();
+    }
+
+    /** The tiny build has no recognizer. It only shows what the big one needs to know. */
+    private void check() {
+        text("This small check works on your phone. Please send me these lines:", 18, false);
+        android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo();
+        ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m);
+        TextView t = text(Build.MANUFACTURER + " " + Build.MODEL + "\nAndroid " + Build.VERSION.RELEASE + " (" + Build.VERSION.SDK_INT + ")\nProcessor: "
+                + android.text.TextUtils.join(", ", Build.SUPPORTED_ABIS) + "\nMemory: " + m.totalMem / 1_000_000 + " MB\nFree storage: "
+                + getFilesDir().getUsableSpace() / 1_000_000 + " MB", 20, true);
+        t.setTextIsSelectable(true);
+        button("♥  Donate", false, v -> open(new Intent(Intent.ACTION_VIEW, Uri.parse(DONATE))));
     }
 
     private void toggle() {

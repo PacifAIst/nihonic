@@ -63,7 +63,7 @@ final class Journal {
         List<String> lines = read(c);
         StringBuilder s = new StringBuilder("NIHONIC VOICE TEST ").append(VoiceService.VERSION).append('\n');
         s.append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(", Android ").append(Build.VERSION.RELEASE)
-                .append(" (").append(Build.VERSION.SDK_INT).append("), ").append(Build.SUPPORTED_ABIS[0]).append(", ")
+                .append(" (").append(Build.VERSION.SDK_INT).append("), ").append(java.util.Arrays.toString(Build.SUPPORTED_ABIS)).append(", ")
                 .append(mem.totalMem / 1_000_000).append(" MB of RAM\n\n");
         List<Notes> all = Notes.all(lines);
         for (int i = Math.max(0, all.size() - 8); i < all.size(); i++) {

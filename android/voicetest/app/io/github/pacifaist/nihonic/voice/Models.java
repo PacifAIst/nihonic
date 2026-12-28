@@ -21,6 +21,15 @@ final class Models {
         return new File(c.getNoBackupFilesDir(), "models");
     }
 
+    static boolean has(Context c, String which) {
+        try {
+            String[] inside = c.getAssets().list("models/" + which);
+            return inside != null && inside.length > 0;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     /** Unpacks what is missing. Takes a few seconds, once. One at a time, for whoever starts twice. */
     static synchronized void unpack(Context c, String which) throws IOException {
         File ready = new File(dir(c), which + "." + VoiceService.VERSION);
