@@ -62,8 +62,20 @@ public final class Speech implements Ear.Detector {
 
     /** Sound in, Japanese out. */
     public String write(float[] pcm) {
+        String text = write(pcm, 0);
+        // Few words for so much sound: half of the sentence may be missing. Shifted a little, it usually comes out whole.
+        float seconds = pcm.length / (float) Ear.RATE - 1.7f;
+        if (text.length() < seconds * 5 && seconds > 1) {
+            String again = write(pcm, Ear.RATE / 5);
+            if (again.length() > text.length()) return again;
+        }
+        return text;
+    }
+
+    private String write(float[] pcm, int before) {
         // The last word gets lost if the sound stops right behind it.
-        float[] padded = Arrays.copyOf(pcm, pcm.length + Ear.RATE * 2 / 5);
+        float[] padded = new float[before + pcm.length + Ear.RATE * 2 / 5];
+        System.arraycopy(pcm, 0, padded, before, pcm.length);
         OfflineStream s = recognizer.createStream();
         try {
             s.acceptWaveform(padded, Ear.RATE);

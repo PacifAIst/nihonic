@@ -77,6 +77,20 @@ def until(pattern, seconds):
 
 def installed(): return "package:" in sh("pm path " + APP)
 
+def front(): return sh("dumpsys window | grep mCurrentFocus | head -1").split("{")[-1].strip("}")
+
+VOLUME = None
+def volume_down(seconds):
+    """The real key, as the hardware reports it. `input keyevent` takes another way when the screen is off."""
+    global VOLUME
+    if not VOLUME:
+        dev = None
+        for l in sh("getevent -pl").splitlines():
+            if l.startswith("add device"): dev = l.split()[-1]
+            if "KEY_VOLUMEDOWN" in l: VOLUME = dev; break
+        say("volume key on", VOLUME)
+    sh("sendevent {0} 1 114 1; sendevent {0} 0 0 0; sleep {1}; sendevent {0} 1 114 0; sendevent {0} 0 0 0".format(VOLUME, seconds))
+
 def install_by_hand():
     name = os.path.basename(APK)
     adb("push", APK, "/sdcard/Download/" + name)
@@ -85,7 +99,15 @@ def install_by_hand():
         sh("appops set %s REQUEST_INSTALL_PACKAGES allow" % files)
     sh("am start -a android.intent.action.VIEW_DOWNLOADS"); time.sleep(5)
     shot("files")
-    if not tap(re.escape(name.split(".")[0]), scroll=2, wait=4): return say("the file is not in the list:", [s[0] for s in screen()])
+    if not tap(re.escape(name.split(".")[0]), scroll=2, wait=6): return say("the file is not in the list:", [s[0] for s in screen()])
+    say("in front:", front())
+    if "documentsui" in front():
+        # The Files app only selected it. Ask the installer directly, with the same kind of address that a browser uses.
+        shot("only-selected")
+        row = sh("content query --uri content://media/external/downloads --projection _id:_display_name | grep " + name)
+        id = re.search(r"_id=(\d+)", row)
+        say(sh("am start -a android.intent.action.VIEW -t application/vnd.android.package-archive -d content://media/external/downloads/%s --grant-read-uri-permission" % (id.group(1) if id else "?")))
+        time.sleep(5); say("in front:", front())
     seen = None
     for _ in range(60):
         s = screen(); words = [x[0] for x in s]
@@ -109,14 +131,16 @@ def session(mode, method=None):
     tap("^start$", 1)
     got = until("listening|key and talk|went wrong|refused", 90)
     shot(mode + (" " + method if method else ""))
-    return check(got and re.search("listening|key and talk", got, re.I), "%s %s starts: %s" % (mode, method or "", got))
+    ok = check(got and re.search("listening|key and talk", got, re.I), "%s %s starts: %s" % (mode, method or "", got))
+    if not ok: top(); tap("^stop$", 1, 2)
+    return ok
 
 say(sh("getprop ro.product.model"), "Android", sh("getprop ro.build.version.release"), sh("getprop ro.product.cpu.abilist"), sh("grep MemTotal /proc/meminfo"))
 adb("logcat", "-c")
 if BY_HAND: install_by_hand()
 else: say(adb("install", APK))
 if not check(installed(), "installed"):
-    open(OUT + "/logcat.txt", "w").write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search("Package|Install|install|verif|nihonic", l))[-60000:])
+    open(OUT + "/logcat.txt", "w").write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search("Package|Install|install|verif|nihonic|ActivityTaskManager|START", l))[-60000:])
     sys.exit(1)
 
 root = "root" in adb("root"); time.sleep(4); adb("wait-for-device")
@@ -133,7 +157,7 @@ got = until("works:|different:|failed:", 180)
 shot("self-test")
 check(got and "works" in got.lower(), "self-test: " + str(got))
 t = [s[0] for s in screen()]
-tap("donate", 4, 3); shot("donate"); check("mCurrentFocus" in sh("dumpsys window | grep mCurrentFocus"), "donate: " + sh("dumpsys window | grep mCurrentFocus | head -1")); sh("input keyevent 4"); time.sleep(1)
+tap("donate", 4, 3); shot("donate"); check(APP not in front(), "donate: " + front()); sh("input keyevent 4"); time.sleep(1)
 sh("am start -n %s/.MainActivity" % APP); time.sleep(2)
 
 if session("Hands-free"):
@@ -152,11 +176,12 @@ for method in ("Method A", "Method B"):
         sh("input keyevent 25"); time.sleep(1); sh("input keyevent 25"); time.sleep(2)
         shot("window key"); before = len(log()) if root else 0
         sh("input keyevent 223"); time.sleep(4)
-        for _ in range(2): sh("input keyevent 25"); time.sleep(2)
         if root:
+            for _ in range(2): volume_down(1.5); time.sleep(3)
             keys = [(k["from"], k["what"], k["screen"]) for k in log() if k.get("k") == "key"]
             say("keys so far:", keys)
-            check(any(k[0] == method.lower() and k[2] == "off" for k in keys), "volume key with the screen off, " + method)
+            off = [k[1] for k in keys if k[0] == method.lower() and k[2] == "off"]
+            check("press" in off, "volume key with the screen off, %s: %s" % (method, off))
         sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1)
         sh("am start -n %s/.MainActivity" % APP); time.sleep(2); top(); tap("^stop$", 1, 2)
 
