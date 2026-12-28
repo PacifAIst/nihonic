@@ -12,7 +12,8 @@ while the app was on the screen. That is why a session starts with a tap, before
 **Recognizer: sherpa-onnx, on the device.** ML Kit needs Android 12, and may refuse to work from a service. It can
 become an option later (step 8).
 
-Measured on 28 December 2026 on a PC (2 cores), through the app's own code. The sentences are synthetic beginner
+Measured on 28 December 2026 on a PC (2 cores): memory with the same engine called from Python, the rest through the
+app's own code. The sentences are synthetic beginner
 Japanese with noise added; no learner has spoken to it yet.
 
 | | ReazonSpeech ("accurate") | Vosk small ("small") |
