@@ -43,7 +43,7 @@ public final class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private SharedPreferences prefs;
     private LinearLayout page;
-    private TextView state, facts, heard, start, talk, getVoice, tries;
+    private TextView state, facts, heard, start, talk, getVoice, tries, selfTest;
     private final List<View> choices = new ArrayList<>();
     private long notesAt;
     private List<Notes> notes;
@@ -70,7 +70,14 @@ public final class MainActivity extends Activity {
         });
         setContentView(scroll);
 
-        text("Nihonic", 30, true);
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        logo.setImageResource(R.drawable.logo);
+        logo.setAdjustViewBounds(true);
+        logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(72), dp(72));
+        page.addView(logo, lp);
+        TextView name = text("Nihonic", 30, true);
+        ((LinearLayout.LayoutParams) name.getLayoutParams()).topMargin = dp(6);
         if (!Models.has(this, Speech.ACCURATE)) {
             check();
             return;
@@ -114,6 +121,18 @@ public final class MainActivity extends Activity {
         }
         choice("Volume key with the screen off", VoiceService.METHOD_B, new String[]{"A", "B"}, new String[]{"Method A", "Method B"});
 
+        selfTest = button("Self-test, without the microphone", false, v -> {
+            v.setEnabled(false);
+            selfTest.setText("Testing\u2026");
+            new Thread(() -> {
+                String result = SelfTest.run(this);
+                ui.post(() -> {
+                    selfTest.setText(result);
+                    selfTest.setEnabled(true);
+                });
+            }, "self-test").start();
+        });
+        choices.add(selfTest);
         text("What to try", 20, true);
         tries = text("", 16, false);
         button("Share the report", true, v -> share());

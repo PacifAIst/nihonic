@@ -1,0 +1,94 @@
+name: check
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+permissions: { contents: read }
+concurrency: { group: "check-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v4
+        with: { path: parts, key: "parts-${{ hashFiles('android/voicetest/fetch.sh') }}" }
+      - run: android/voicetest/fetch.sh "$PWD/parts"
+      - name: Build with Google's own tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' > /dev/null
+          T=$ANDROID_HOME/build-tools/36.0.0; export PATH="$T:$PATH"
+          export ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar R8_JAR=$T/lib/d8.jar
+          export SHERPA=$PWD/parts/sherpa JNILIBS=$PWD/parts/jniLibs MODELS=$PWD/parts/models
+          android/voicetest/build.sh
+          ABIS=x86_64 OUT=out/emulator.apk android/voicetest/build.sh
+          ABIS="" PACK="" OUT=out/nihonic-check.apk android/voicetest/build.sh
+          for a in android/voicetest/out/*.apk; do apksigner verify -v "$a"; aapt2 dump badging "$a" | grep -E "^package|native-code"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: "android/voicetest/out/*.apk", compression-level: 0 }
+
+  # Real Android, old and new. Android 13 gets the APK the way a person does: from the Files app, with Play Protect on.
+  android:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 26, target: default, ram: 1024M, name: "8 with 1 GB" }
+          - { api: 30, target: google_apis, ram: 2048M, name: "11" }
+          - { api: 33, target: google_apis_playstore, ram: 4096M, name: "13 by hand", how: --by-hand }
+          - { api: 33, target: google_apis, ram: 4096M, name: "13" }
+          - { api: 36, target: google_apis, ram: 4096M, name: "16" }
+    name: "Android ${{ matrix.name }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk }
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          ram-size: ${{ matrix.ram }}
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: python3 android/voicetest/try.py apk/emulator.apk "shots/${{ matrix.name }}" ${{ matrix.how }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.name }}", path: shots, if-no-files-found: ignore }
+
+  # The newest results, in a branch of their own.
+  results:
+    needs: android
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: shots-*, path: shots, merge-multiple: true }
+      - run: |
+          cd shots; git init -q -b results; git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Results for ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results

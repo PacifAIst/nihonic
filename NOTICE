@@ -33,3 +33,8 @@ vosk-model-small-ja-0.22                       Alpha Cephei Inc.               A
     https://alphacephei.com/vosk/models
 Silero VAD                                     Silero Team                     MIT
     https://github.com/snakers4/silero-vad
+
+
+SAMPLE RECORDING (android/voicetest/sample.wav)
+
+Synthetic speech, made with Open JTalk and the voice "NIT ATR503 M001", Nagoya Institute of Technology, CC BY 3.0.

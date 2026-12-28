@@ -36,6 +36,7 @@ final class Models {
         if (ready.exists()) return;
         AssetManager am = c.getAssets();
         copy(am, "models/vad.onnx", new File(dir(c), "vad.onnx"));
+        copy(am, "models/sample.wav", new File(dir(c), "sample.wav"));
         tree(am, "models/" + which, new File(dir(c), which));
         if (!ready.createNewFile()) throw new IOException("Can't write to " + ready);
     }
