@@ -107,7 +107,7 @@ def install_by_hand():
         s = screen(); words = [x[0] for x in s]
         if words != seen: say("screen:", words); shot("by-hand"); seen = words
         if find(r"app installed|n.t installed|not installed|can.t (be )?install|couldn.t|problem parsing", s): break
-        for button in (r"^install$", r"^more details$", r"^install (anyway|without scanning)$", r"^don.t send$", r"^download anyway$",
+        for button in (r"^install$", r"^more details$", r"^install (anyway|without scanning)$", r"^don.t send$", r"^download( anyway)?$",
                        r"accept . continue|use without|no thanks|^got it$", r"^open$"):
             f = find(button, s)
             if f:

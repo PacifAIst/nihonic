@@ -43,6 +43,9 @@ Two lessons that are now in the code:
 **Volume key.** With our screen in front, also over the lock screen, the key arrives like any other. With the screen
 off there are two workarounds, explained in `Keys`. The test app has both, to find out which one works on which phone.
 
+**Android 8.0.** On phones of that version without navigation buttons on the screen, any app that shows over the lock screen
+makes the System UI crash again and again. Nihonic does not do it there. The volume key and the notification still work.
+
 **Voice.** Android's `TextToSpeech`, and only a Japanese voice that works offline.
 
 ## Public website
