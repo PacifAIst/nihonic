@@ -4,14 +4,33 @@ permissions: { contents: write }
 jobs:
   hand:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: "7", api: 24, target: default, apk: small.apk, want: "^Installed" }
+          - { n: "13 play", api: 33, target: google_apis_playstore, apk: small.apk, want: "^Installed" }
+          - { n: "13 refused", api: 33, target: google_apis, apk: armonly.apk, want: "INCOMPATIBLE.*ABI" }
+          - { n: "14 play", api: 34, target: google_apis_playstore, apk: small.apk, want: "^Installed" }
+          - { n: "16", api: 36, target: google_apis, apk: small.apk, want: "^Installed" }
     steps:
       - uses: actions/checkout@v4
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 33, target: google_apis_playstore, arch: x86_64, ram-size: 4096M, emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim", disable-animations: true, script: python3 hand.py }
+        with: { api-level: "${{ matrix.api }}", target: "${{ matrix.target }}", arch: x86_64, ram-size: 4096M, emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim", disable-animations: true, script: 'python3 try.py nihonic-installer.apk ${{ matrix.apk }} "${{ matrix.want }}" "out/${{ matrix.n }}"' }
       - if: always()
-        run: |
-          git checkout -q --orphan byhand-results; git rm -rqf --cached .; git add -f out; git -c user.name=ci -c user.email=ci@localhost commit -qm results; git push -qf origin byhand-results
+        uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.n }}", path: out }
+  results:
+    needs: hand
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: out, merge-multiple: true }
+      - run: |
+          cd out; git init -q -b byhand-results; git add .; git -c user.name=ci -c user.email=ci@localhost commit -qm "Installer ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" byhand-results
