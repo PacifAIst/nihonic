@@ -7,8 +7,8 @@
   "send_metrics": false,
   "vars": {
     "BRAIN_URL": "https://openrouter.ai/api/v1",
-    // Picks a free model at random. People see that this means low quality.
-    "BRAIN_MODEL": "openrouter/free",
+    // Free models that know Japanese and answer at once. If they are busy: openrouter/free, any free model.
+    "BRAIN_MODEL": "google/gemma-4-31b-it:free, google/gemma-4-26b-a4b-it:free",
     "DAILY_PER_VISITOR": "20"
   }
   // Secret, never in here: OPENROUTER_KEY

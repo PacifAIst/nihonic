@@ -19,6 +19,21 @@ export interface Provider {
   signal?: AbortSignal;
   /** More for the body of the request, such as which company behind OpenRouter should answer. */
   extra?: Record<string, unknown>;
+  /** What is different the second time, such as the model. */
+  again?: Pick<Provider, 'model' | 'extra'>;
+}
+
+/**
+ * The free models of OpenRouter. First those that BRAIN_MODEL names, separated by commas: OpenRouter takes the next one if the
+ * first is overloaded. Then whichever is free (openrouter/free). A strict schema would leave only a few models, and those
+ * think for a minute before they answer. Plain JSON is enough, because the prompt says what belongs in it.
+ */
+export function freeModels(env: { BRAIN_URL?: string; BRAIN_MODEL?: string; OPENROUTER_KEY?: string }): Provider {
+  const [model, ...more] = (env.BRAIN_MODEL ?? 'openrouter/free').split(',').map(s => s.trim()), json = { response_format: { type: 'json_object' } };
+  return {
+    url: env.BRAIN_URL ?? 'https://openrouter.ai/api/v1', model: model!, timeoutMs: [20_000, 35_000], ...(env.OPENROUTER_KEY ? { key: env.OPENROUTER_KEY } : {}),
+    extra: more.length ? { ...json, models: more } : json, again: { model: 'openrouter/free', extra: { ...json, reasoning: { effort: 'low' } } },
+  };
 }
 
 export type Trouble = 'quota' | 'busy' | 'auth' | 'nonsense';
@@ -46,7 +61,7 @@ export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answ
   for (let attempt = 0; attempt < 2; attempt++) {
     let got: { text: string; model: string };
     try {
-      got = await call(p, sent, attempt === 0 ? 0.7 : 0, plain, (p.timeoutMs ?? [40_000, 40_000])[attempt]!);
+      got = await call(attempt ? { ...p, ...p.again } : p, sent, attempt === 0 ? 0.7 : 0, plain, (p.timeoutMs ?? [40_000, 40_000])[attempt]!);
     } catch (e) {
       // A reply with a small flaw beats an error message.
       if (best) break;

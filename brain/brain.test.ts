@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ask, BrainError, type Provider } from './client.ts';
+import { ask, BrainError, type Provider, freeModels } from './client.ts';
 import { audit, dropEmptyFix, inline, kana, plain, read, ruby, segments, tidy, type Settings } from './contract.ts';
 import { messages, system } from './prompt.ts';
 
@@ -146,4 +146,11 @@ test('a model that says 200 and then nothing is slow, not a wrong key, and anoth
   assert.equal((await ask(p, S, say)).ja, JA);
   await assert.rejects(ask(p, S, say), kind('busy'));
   clearInterval(awake);
+});
+
+test('free models: the good ones first, then any, and never a paid one', async () => {
+  const sent: Record<string, any>[] = [], p = freeModels({ BRAIN_MODEL: 'a/x:free, b/y:free', OPENROUTER_KEY: 'k' });
+  p.fetch = (async (_u: string, init: RequestInit) => (sent.push(JSON.parse(init.body as string)), sent.length === 1 ? new Response('{}', { status: 429 }) : Response.json({ choices: [{ message: { content: good() } }] }))) as typeof fetch;
+  assert.equal((await ask(p, S, say)).ja, JA);
+  assert.deepEqual(sent.map(x => [x.model, x.models, x.response_format.type, x.reasoning?.effort]), [['a/x:free', ['b/y:free'], 'json_object', undefined], ['openrouter/free', undefined, 'json_object', 'low']]);
 });
