@@ -10,7 +10,8 @@ import { LEVELS, TONES } from './chat.ts';
 
 /** you: this visitor's share of today. day: everybody's. slow: too fast. */
 export type Refusal = 'you' | 'day' | 'slow';
-export type Failure = Refusal | 'bad' | 'busy' | 'broken';
+/** setup: the owner has not put in a key yet. key: OpenRouter doesn't take it. */
+export type Failure = Refusal | 'bad' | 'busy' | 'setup' | 'key';
 export interface Gate {
   enter(visitor: string): Promise<{ left: number } | { no: Refusal }>;
   /** Nothing came of it, so it does not count for the visitor. */
@@ -19,7 +20,7 @@ export interface Gate {
   closeDay(): Promise<void>;
 }
 
-const STATUS: Record<Failure, number> = { bad: 400, you: 429, day: 429, slow: 429, busy: 503, broken: 500 };
+const STATUS: Record<Failure, number> = { bad: 400, you: 429, day: 429, slow: 429, busy: 503, setup: 503, key: 503 };
 const MOST_TURNS = 12, LONGEST = 500, BIGGEST = 24_000;
 
 export function parse(text: string): { settings: Settings; turns: Turn[] } | null {
@@ -48,7 +49,7 @@ export async function talk(req: Request, brain: Provider | null, gate: Gate): Pr
   const text = await req.text();
   const wish = text.length <= BIGGEST ? parse(text) : null;
   if (!wish) return no('bad');
-  if (!brain) return no('broken');
+  if (!brain) return no('setup');
   const visitor = network(req.headers.get('cf-connecting-ip') ?? '');
   const pass = await gate.enter(visitor);
   if ('no' in pass) return no(pass.no);
@@ -63,7 +64,7 @@ export async function talk(req: Request, brain: Provider | null, gate: Gate): Pr
       await gate.closeDay();
       return no('day');
     }
-    return no(kind === 'auth' ? 'broken' : 'busy');
+    return no(kind === 'auth' ? 'key' : 'busy');
   }
 }
 

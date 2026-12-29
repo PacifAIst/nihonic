@@ -196,8 +196,8 @@ async function reply() {
   if (failed || !got) {
     stop();
     if (inApp) call('sorry');
-    const again = failed === 'errYou' || failed === 'errDay' || failed === 'errBad' ? null : button(null, t.again, () => { trouble.remove(); void reply(); });
-    const set = failed === 'errAuth' || failed === 'errCredit' || failed === 'errLimit' || failed === 'errLocal' ? button('gear', t.settings, openSettings) : null;
+    const again = failed === 'errYou' || failed === 'errDay' || failed === 'errBad' || inApp && failed === 'errSetup' && prefs.brain !== 'free' ? null : button(null, t.again, () => { trouble.remove(); void reply(); });
+    const set = failed === 'errAuth' || failed === 'errCredit' || failed === 'errLimit' || failed === 'errLocal' || inApp && (failed === 'errSetup' || failed === 'errKey') ? button('gear', t.settings, openSettings) : null;
     const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, t[failed ?? 'errBusy']), again, set);
     added(trouble);
     return face();
@@ -235,6 +235,7 @@ const talk = talker({
     note({ nothing: t.heardNothing, silence: t.stopped, blocked: t.noMic, service: t.noService }[w]);
     face();
   },
+  mute() { note(t.mute); },
   spoken() {
     speaking = false;
     face();
@@ -576,7 +577,18 @@ brainButton.addEventListener('click', () => {
 // ---- Settings ----
 
 let onDevice: 'yes' | 'download' | 'no' = 'no';
-function openSettings() { if (drawer.classList.contains('open')) openDrawer(false); panel.dataset.is = 'settings'; drawSettings(); }
+function openSettings() {
+  if (drawer.classList.contains('open')) openDrawer(false);
+  panel.dataset.is = 'settings';
+  drawSettings();
+  // Asked only now, because this question has made some browsers crash.
+  void local().then(s => {
+    if (s === onDevice) return;
+    onDevice = s;
+    if (s !== 'yes' && prefs.local) save({ local: false });
+    if (panel.open && panel.dataset.is === 'settings') drawSettings();
+  });
+}
 const TEST = 'こんにちは。今日はいい天気ですね。';
 
 function voiceList() {
@@ -694,9 +706,5 @@ void words(prefs.language).then(w => {
   t = w;
   everything();
   if (inApp) { call('ready'); call('arm', prefs.mode); }
-});
-void local().then(s => {
-  onDevice = s;
-  if (s !== 'yes' && prefs.local) save({ local: false });
 });
 if (!inApp && 'serviceWorker' in navigator && location.protocol === 'https:') void navigator.serviceWorker.register('/sw.js').catch(() => {});

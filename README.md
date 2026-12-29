@@ -9,13 +9,13 @@ locked, and a fully offline package for PCs.
 
 | Step | What | State |
 | --- | --- | --- |
-| 1 | Android voice test: locked screen, volume key, memory | runs on a real phone since 29 December 2026 |
+| 1 | Android voice test: locked screen, volume key, memory | done, now part of the app |
 | 2 | Prompt, schema, parser | done, except for the model comparison |
-| + | Telegram bot: [docs/TELEGRAM.md](docs/TELEGRAM.md) | built and tested, not online yet |
 | 3 | Website and proxy: [docs/WEBSITE.md](docs/WEBSITE.md) | online |
 | 4 | Dictionary, 12 languages | done |
-| 5 | Full voice loop on Android, and Nihonic inside WhatsApp and other apps | |
-| 6 | Export, accessibility, documentation, release | |
+| 5 | Android app, also from the text menu of WhatsApp and other apps | first version |
+| + | Telegram bot: [docs/TELEGRAM.md](docs/TELEGRAM.md) | built and tested, not online yet |
+| 6 | MP3 and Markdown export | done in the app; MP3 on the website is optional |
 | 7 | Offline package for Windows, macOS and Linux | |
 | 8 | Optional ML Kit and Edge TTS voices | |
 
@@ -23,18 +23,15 @@ locked, and a fully offline package for PCs.
 
 `npm install`, then `npm test`, `npm run check` and `npm run smoke` (uses the website in a real Chrome). Node 22 or newer.
 
-## Android versions
+## Android
 
-Android 7 and newer, 64-bit and 32-bit. A script installs and uses every change of the app on
-emulators with Android 7, 13 and 14, and on request on all from 7 to 16. The newest pictures and reports are in the
-branch `results`.
+Android 7 and newer, 64-bit and 32-bit. A script installs and uses every change of the app on emulators with Android 11, 13 and 14,
+and on request on all from 7 to 16. The newest pictures and reports are in the branch `results`.
 
-## Build the voice test
+To build it: `npm install`, `node web/build.mjs --app`, `android/fetch.sh parts` (the speech engine, 750 MB once), then
+`android/build.sh`, which needs javac, aapt2, d8, apksigner and the files named at its top. No Gradle.
 
-`android/voicetest/build.sh` needs javac, aapt2, d8, apksigner and the files named at its top. No Gradle.
-
-The core has no Android in it and is tested on a PC, with real audio:
-`java ... CoreTest <models> <folder with 1.wav, 2.wav...>`
+`android/core` has no Android in it and is tested on a PC, with real audio: `java ... CoreTest <models> <folder with 1.wav, 2.wav...>`
 
 ## Support
 

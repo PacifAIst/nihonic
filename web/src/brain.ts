@@ -3,13 +3,13 @@
 /** Who answers: the free models through the website, or in the app also an own key or an own server. */
 import { ask, BrainError, type Provider } from '../../brain/client.ts';
 import type { Settings, Turn } from '../../brain/contract.ts';
-import { inApp, nativeFetch } from './native.ts';
+import { call, inApp, nativeFetch } from './native.ts';
 import type { Words } from './words.ts';
 
 export const SITE = 'https://nihonic.pages.dev';
 export type Kind = 'free' | 'own' | 'server';
 export interface Choice { brain: Kind; model: string; /** Dollars in a month, or null for no limit. */ limit: number | null; url: string; serverModel: string }
-export type Failure = 'errYou' | 'errDay' | 'errSlow' | 'errBusy' | 'errBroken' | 'errBad' | 'errOffline' | 'errAuth' | 'errCredit' | 'errLimit' | 'errLocal';
+export type Failure = 'errYou' | 'errDay' | 'errSlow' | 'errBusy' | 'errBroken' | 'errSetup' | 'errKey' | 'errBad' | 'errOffline' | 'errAuth' | 'errCredit' | 'errLimit' | 'errLocal';
 export interface Answer { ja: string; translation: string; fix: { ja: string; why: string } | null; model?: string }
 
 const month = () => new Date().toISOString().slice(0, 7);
@@ -29,7 +29,7 @@ export const dollars = (x: number) => `$${x && x < 0.1 ? x.toFixed(4) : x.toFixe
 /** http://192.168.1.5:1234 is what people copy. The interface begins at /v1. */
 export const address = (s: string) => { s = s.trim().replace(/\/+$/, ''); if (s && !/^https?:/.test(s)) s = 'http://' + s; return !s || /\/v\d+$/.test(s) ? s : s + '/v1'; };
 
-const FREE: Record<string, Failure> = { you: 'errYou', day: 'errDay', slow: 'errSlow', busy: 'errBusy', broken: 'errBroken', bad: 'errBad' };
+const FREE: Record<string, Failure> = { you: 'errYou', day: 'errDay', slow: 'errSlow', busy: 'errBusy', setup: 'errSetup', key: 'errKey', bad: 'errBad' };
 
 export class Refused extends Error {
   readonly why: Failure;
@@ -50,6 +50,7 @@ export async function answer(c: Choice, s: Settings, turns: Turn[], signal: Abor
     return o;
   }
   const own = c.brain === 'own';
+  if (own ? !call<boolean>('hasSecret', 'openrouter') : !c.url) throw new Refused('errSetup');
   if (own && c.limit !== null && spent() >= c.limit) throw new Refused('errLimit');
   const p: Provider = own
     ? { url: 'https://openrouter.ai/api/v1', key: '{{openrouter}}', model: c.model, strict: true, cost: pay, fetch: nativeFetch, signal }

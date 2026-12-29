@@ -35,6 +35,8 @@ final class Voice {
         /** It has finished, or can't speak. */
         void spoken();
         void recorded(int id, boolean ok);
+        /** There is no Japanese voice at all. */
+        void mute();
     }
 
     private static final Pattern GOOGLE = Pattern.compile("ja-jp-x-([a-z0-9]+)-(local|network)");
@@ -137,7 +139,7 @@ final class Voice {
         if (ready) choose(voice, rate);
         if (!ready || tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id) != TextToSpeech.SUCCESS) {
             // The engine may have died or been updated. The next sentence gets a new one.
-            if (ready) create();
+            if (ready) create(); else listener.mute();
             ui.post(() -> ended(id, false));
             return;
         }

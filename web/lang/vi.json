@@ -133,5 +133,8 @@
 "oldWebView": "Hãy cập nhật “Android System WebView” trong Play Store. Nihonic cần phiên bản mới hơn.",
 "mp3": "Lưu thành MP3",
 "mp3Web": "Trình duyệt không thể ghi lại giọng nói của chính nó. Trong ứng dụng Android, nút này lưu câu trả lời thành MP3.",
-"saved": "Đã lưu vào mục Tải xuống: {name}"
+"saved": "Đã lưu vào mục Tải xuống: {name}",
+"errSetup": "Chưa thiết lập AI nào: chưa có khóa API hay mô hình cục bộ.",
+"errKey": "OpenRouter không chấp nhận khóa API của trang web này.",
+"mute": "Giọng nói không chạy. Bạn đã bật âm lượng chưa, và thiết bị này có giọng tiếng Nhật không?"
 }

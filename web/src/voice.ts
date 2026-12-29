@@ -16,6 +16,8 @@ export interface Events {
   trouble(why: Trouble): void;
   /** The voice has finished, or could not speak. */
   spoken(): void;
+  /** There is no Japanese voice, or it doesn't start. */
+  mute(): void;
   /** How loud it is, 0 to 1. */
   level(x: number): void;
   voices(): void;
@@ -51,7 +53,10 @@ const JAPANESE: Where = { langs: ['ja-JP'], processLocally: true };
 
 /** Whether this browser can write down Japanese without sending the sound away: yes, after a download, or no. */
 export async function local(): Promise<'yes' | 'download' | 'no'> {
-  if (inApp) return 'no';
+  // Only the two browsers that have it. In others, and in those made from Android's WebView, the mere question can end the page:
+  // nobody answers it, and Chromium takes that for an attack.
+  const brands = (navigator as { userAgentData?: { mobile: boolean; brands: { brand: string }[] } }).userAgentData;
+  if (inApp || !brands || brands.mobile || !brands.brands.some(b => /Google Chrome|Microsoft Edge/.test(b.brand))) return 'no';
   try {
     const s = await Class?.available?.(JAPANESE);
     return s === 'available' ? 'yes' : s === 'downloadable' || s === 'downloading' ? 'download' : 'no';
@@ -137,22 +142,39 @@ class Browser implements Talker {
   }
 
   private speaking = 0;
+  /** Kept, because Chrome forgets sentences that nobody holds on to, and then never says that they are over. */
+  private now: SpeechSynthesisUtterance | null = null;
+
   say(text: string, voice: string, rate: number) {
-    const turn = ++this.speaking, all = (mouth?.getVoices() ?? []).filter(v => /^ja([-_]|$)/i.test(v.lang));
+    const turn = ++this.speaking;
     let late = 0;
-    const end = () => { clearTimeout(late); if (turn === this.speaking) { this.speaking++; this.to.spoken(); } };
-    // Some voices never say that they are done.
-    late = setTimeout(end, 4000 + text.length * 450 / rate) as unknown as number;
-    if (!mouth || !all.length) return void setTimeout(end);
-    mouth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ja-JP';
-    u.voice = all.find(v => (v.voiceURI || v.name) === voice) ?? all.find(v => v.localService) ?? all[0]!;
-    u.rate = rate;
-    u.onend = u.onerror = end;
-    mouth.speak(u);
+    const end = () => { clearTimeout(late); if (turn === this.speaking) { this.speaking++; this.now = null; this.to.spoken(); } };
+    const mute = () => { if (turn === this.speaking) { mouth?.cancel(); end(); this.to.mute(); } };
+    if (!mouth) return void setTimeout(mute);
+    const speak = (again: boolean) => {
+      if (turn !== this.speaking) return;
+      const all = mouth.getVoices().filter(v => /^ja([-_]|$)/i.test(v.lang)), u = this.now = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      u.rate = rate;
+      // The second time without a voice of our choice. Android may know the language, although it lists no voice for it.
+      const chosen = again ? null : all.find(v => (v.voiceURI || v.name) === voice) ?? all.find(v => v.localService) ?? all[0];
+      if (chosen) u.voice = chosen;
+      let begun = false;
+      const failed = () => { if (again) mute(); else { mouth.cancel(); setTimeout(() => speak(true), 150); } };
+      const patience = setTimeout(() => { if (!begun && turn === this.speaking && this.now === u) failed(); }, 3500);
+      u.onstart = () => {
+        begun = true;
+        // Some voices never say that they are done.
+        late = setTimeout(end, 4000 + text.length * 450 / rate) as unknown as number;
+      };
+      u.onend = () => { clearTimeout(patience); if (this.now === u) end(); };
+      u.onerror = e => { clearTimeout(patience); if (this.now !== u || turn !== this.speaking) return; if (begun || e.error === 'interrupted' || e.error === 'canceled') end(); else failed(); };
+      mouth.speak(u);
+    };
+    // On Android, Chrome swallows what is said right after cancel(). So only if there is something to cancel, and with a pause.
+    if (mouth.speaking || mouth.pending) { mouth.cancel(); setTimeout(() => speak(false), 150); } else speak(false);
   }
-  hush() { this.speaking++; mouth?.cancel(); }
+  hush() { this.speaking++; this.now = null; if (mouth?.speaking || mouth?.pending) mouth.cancel(); }
 }
 
 // ---- The app ----
@@ -175,6 +197,7 @@ class App implements Talker {
     on('heard', (s: string) => to.heard(s));
     on('trouble', (s: Trouble) => to.trouble(s));
     on('spoken', () => to.spoken());
+    on('mute', () => to.mute());
     on('level', (x: number) => to.level(x));
     on('voices', (l: VoiceInfo[]) => { this.list = l; to.voices(); });
     call('voices');

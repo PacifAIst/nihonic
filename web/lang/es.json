@@ -133,5 +133,8 @@
 "oldWebView": "Actualiza «Android System WebView» en Play Store. Nihonic necesita una versión más nueva.",
 "mp3": "Guardar como MP3",
 "mp3Web": "Un navegador no puede grabar su propia voz. En la app de Android, este botón guarda la respuesta en MP3.",
-"saved": "Guardado en Descargas: {name}"
+"saved": "Guardado en Descargas: {name}",
+"errSetup": "Aún no hay ninguna IA configurada: ni clave de API ni modelo local.",
+"errKey": "OpenRouter no aceptó la clave de API de esta web.",
+"mute": "La voz no arranca. ¿Está subido el volumen y tiene este dispositivo una voz japonesa?"
 }

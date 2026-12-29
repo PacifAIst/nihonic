@@ -109,6 +109,10 @@ public final class App extends Application implements Voice.Listener {
         emit("spoken", null);
     }
 
+    @Override public void mute() {
+        emit("mute", null);
+    }
+
     @Override public void recorded(int id, boolean ok) {
         emit("wav" + id, ok);
     }

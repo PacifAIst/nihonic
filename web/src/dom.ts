@@ -63,7 +63,7 @@ export function box(at: Element | DOMRect, seconds: number, ...children: Child[]
   pop.style.left = `${Math.max(8, Math.min(innerWidth - b.width - 8, r.left + r.width / 2 - b.width / 2))}px`;
   pop.style.top = `${r.bottom + 6 + b.height < innerHeight && (r.top < innerHeight / 2 || above < 8) ? r.bottom + 6 : Math.max(8, above)}px`;
   // Dialogs lie above everything else, so the box has to be inside.
-  const inside = at instanceof Element ? at.closest('dialog') : null;
+  const inside = document.querySelector('dialog[open]');
   (inside ?? document.body).append(pop);
   clearTimeout(shut);
   owner = at instanceof Element ? at : null;

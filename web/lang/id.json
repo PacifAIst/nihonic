@@ -133,5 +133,8 @@
 "oldWebView": "Perbarui \"Android System WebView\" di Play Store. Nihonic memerlukan versi yang lebih baru.",
 "mp3": "Simpan sebagai MP3",
 "mp3Web": "Browser tidak bisa merekam suaranya sendiri. Di aplikasi Android, tombol ini menyimpan jawaban sebagai MP3.",
-"saved": "Disimpan di Unduhan: {name}"
+"saved": "Disimpan di Unduhan: {name}",
+"errSetup": "Belum ada AI yang diatur: belum ada kunci API maupun model lokal.",
+"errKey": "OpenRouter tidak menerima kunci API situs ini.",
+"mute": "Suara tidak mulai. Apakah volumenya menyala, dan apakah perangkat ini punya suara Jepang?"
 }

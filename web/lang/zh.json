@@ -133,5 +133,8 @@
 "oldWebView": "请在 Play 商店更新“Android System WebView”。Nihonic 需要更新的版本。",
 "mp3": "保存为 MP3",
 "mp3Web": "浏览器无法录下自己的语音。在 Android 应用里，这个按钮可以把回答保存为 MP3。",
-"saved": "已保存到“下载”：{name}"
+"saved": "已保存到“下载”：{name}",
+"errSetup": "还没有设置 AI：既没有 API 密钥，也没有本地模型。",
+"errKey": "OpenRouter 没有接受本网站的 API 密钥。",
+"mute": "语音没有启动。音量打开了吗？这台设备有日语语音吗？"
 }

@@ -4,14 +4,26 @@ What we build, and why it differs from the first specification.
 
 ## Voice on Android
 
-The whole conversation runs in one foreground service in plain Java: microphone, speech detection, recognition, the AI
-call and the voice. The web view only shows it. With the screen off, Android slows down or stops web pages, so nothing
-that must go on may live there. Android also lets an app open the microphone from the background only if it started
-while the app was on the screen. That is why a session starts with a tap, before the phone is locked.
+    page (web/src, inside the APK) <-> Bridge <-> VoiceService (microphone, Ear, Engine)
+                                              <-> Voice (Android's text to speech)
+                                              <-> Net -> nihonic.pages.dev, OpenRouter or your own server
 
-**Any phone from Android 7 on.** That is the oldest version that Capacitor 8 supports. The APK carries 64-bit and 32-bit
-code, because some phones run a 32-bit Android on a 64-bit chip. No phone model gets special treatment; what differs
-between makers is handled by trying a second way, as with the volume key.
+The app is a small shell in plain Java around the same page as the website. What must not stop with the screen off lives outside
+the page: a foreground service hears and writes down, and `Net` talks to the AI. The page only decides what comes next. Android
+puts pages to sleep that nobody sees, so `Page` tells it that somebody does, but only while a conversation runs. The page belongs
+to the app and not to the window, so it survives when Android throws the window away.
+
+Android lets an app open the microphone from the background only if its service started while the app was on the screen. That is
+why hold and tap get ready as soon as the app is open. The microphone itself is off until the button or the key is pressed; it
+stays on for a minute afterwards, or as long as the screen is off, so that no first syllable is lost. Left alone, everything
+ends by itself: hands-free after 5 minutes of silence, the volume key after 10.
+
+**Any phone from Android 7 on**, 64-bit and 32-bit, because some phones run a 32-bit Android on a 64-bit chip. The page needs a
+WebView of 2020 (version 80), which the Play Store updates even on old phones; without one, the app says so. No phone model gets
+special treatment; what differs between makers is handled by trying a second way, as with the volume key.
+
+**No Capacitor.** The plan was a Capacitor app. Its bridge would only have wrapped the plugins that had to be written anyway, and
+it brings Gradle and AndroidX along. The shell is about 1,500 lines, and the APK builds in half a minute.
 
 **Recognizer: sherpa-onnx, on the device.** ML Kit needs Android 12, and may refuse to work from a service. It can
 become an option later (step 8).
@@ -45,21 +57,25 @@ Two lessons that are now in the code:
   room, not what passes a fixed value. The screen shows how loud it is.
 
 **Volume key.** With our screen in front, also over the lock screen, the key arrives like any other. With the screen
-off there are two workarounds, explained in `Keys`. The test app has both, to find out which one works on which phone.
+off there are two workarounds, both used at once and explained in `Keys`. In another app, the key sets the volume as always.
 
 **Android 8.0.** On phones of that version without navigation buttons on the screen, any app that shows over the lock screen
 makes the System UI crash again and again. Nihonic does not do it there. The volume key and the notification still work.
 
-**Size.** The APK has 22 MB: the engine for 32-bit and 64-bit phones and the small models. The big one (155 MB) is
-downloaded once, on the first start, from the pages of its makers. `Fetch` goes on where a bad connection stopped, and
-the file only counts once its SHA-256 is right. Before, everything was inside: 145 MB.
+**Size.** The APK has 163 MB, because everything is inside: the model that understands Japanese (155 MB), the engine for 32-bit and
+64-bit phones, and the whole dictionary. Nothing is downloaded later. An earlier version had 22 MB and fetched the model on the
+first start; one file that simply works was worth more.
+
+**Keys and money.** Keys are encrypted with Android's own key store. The page can write them, but never read them: it sends
+`{{openrouter}}`, and `Net` puts the key in, only for openrouter.ai. Connections without encryption are only allowed to servers in
+your own network, and `Net` checks that too.
 
 **Play Protect.** Google's scanner stops APKs from a developer it has never seen: "Aplicación bloqueada". The big button
 cancels, and the small line above it, *Install anyway*, installs. Only a release under a key that Google knows ends that.
-Test builds are signed with a public key, so they will always get the warning. On the phone they are called Kaiwa, with
-an identity of their own, so that the real Nihonic can be installed next to them later.
+Builds from here are signed with a public test key, so they always get the warning. Their identity is `io.github.pacifaist.kaiwa`,
+so that a release with a real key can be installed next to them later.
 
-**Voice.** Android's `TextToSpeech`, and only a Japanese voice that works offline.
+**Voice.** Android's `TextToSpeech`, with a list of all Japanese voices. Those that work offline come first.
 
 ## Public website
 
@@ -122,10 +138,9 @@ been work for them, and a pile of other people's tokens for us.
   Cloudflare retired its only Japanese voice, MeloTTS, on 20 November 2026.
 - Private chats only. Last 12 messages, deleted after 30 days of silence or with /delete.
 
-**WhatsApp: through the Android app, not through a bot.** In the app (step 5), Nihonic appears in Android's menu for
-selected text. Write Japanese in WhatsApp, select it, tap *Nihonic*: it corrects the text in place before you send it.
-Messages from others can be shared to Nihonic for readings and a translation. That works in WhatsApp, Telegram and
-any other app, costs nothing, and nobody can be banned for it.
+**WhatsApp: through the Android app, not through a bot.** Nihonic is in Android's menu for selected text. Write Japanese in
+WhatsApp, select it, tap *Nihonic*: it opens with the correction, and one button copies the corrected sentence. That works in
+WhatsApp, Telegram and any other app, costs nothing, and nobody can be banned for it.
 
 The official bot is possible later, as one more file next to `telegram.ts`, but not now:
 
@@ -157,5 +172,4 @@ at their provider. Local models need no cap.
 
 ## Donate
 
-The donation button is on every screen that has a menu: the website, the Android app, the offline package, and the voice
-test. Google Play has rules for links to payments, so its edition gets checked against them before we publish it.
+The donation button is in every menu: the website, the Android app and the offline package. Google Play has rules for links to payments, so its edition gets checked against them before we publish it.

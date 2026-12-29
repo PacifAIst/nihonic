@@ -133,5 +133,8 @@
 "oldWebView": "Sila kemas kini \"Android System WebView\" di Play Store. Nihonic memerlukan versi yang lebih baharu.",
 "mp3": "Simpan sebagai MP3",
 "mp3Web": "Pelayar tidak boleh merakam suaranya sendiri. Dalam apl Android, butang ini menyimpan jawapan sebagai MP3.",
-"saved": "Disimpan dalam Muat Turun: {name}"
+"saved": "Disimpan dalam Muat Turun: {name}",
+"errSetup": "Belum ada AI yang disediakan: tiada kunci API dan tiada model tempatan.",
+"errKey": "OpenRouter tidak menerima kunci API laman web ini.",
+"mute": "Suara tidak bermula. Adakah bunyi dihidupkan, dan adakah peranti ini mempunyai suara Jepun?"
 }

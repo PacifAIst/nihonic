@@ -55,8 +55,8 @@ test('says why there is no answer, and gives the turn back', async () => {
   assert.deepEqual(await of(brain(200, answer), 'you'), [429, 'you']);
   assert.deepEqual(await of(brain(429, 'Rate limit exceeded: free-models-per-day')), [429, 'day', 'back 1.2.3.4', 'closed']);
   assert.deepEqual(await of(brain(503, 'x')), [503, 'busy', 'back 1.2.3.4']);
-  assert.deepEqual(await of(brain(401, 'x')), [500, 'broken', 'back 1.2.3.4']);
-  assert.deepEqual(await of(null), [500, 'broken']);
+  assert.deepEqual(await of(brain(401, 'x')), [503, 'key', 'back 1.2.3.4']);
+  assert.deepEqual(await of(null), [503, 'setup']);
 });
 
 test('nobody is faster than the free models allow', () => {

@@ -41,6 +41,8 @@ const pretend = () => {
   const w = window as any;
   w.said = [];
   class Ears {
+    /** In browsers made from Android's WebView, this question ends the page. */
+    static available() { throw new Error('asked too early'); }
     continuous = false; onresult: any; onend: any; onspeechstart: any;
     start() { w.ears = this; w.starts = (w.starts ?? 0) + 1; }
     hear(...s: string[]) { this.onspeechstart?.(); this.onresult?.({ results: s.map(x => ({ isFinal: true, 0: { transcript: x } })) }); if (!this.continuous) this.end(); }
@@ -49,7 +51,9 @@ const pretend = () => {
     abort() { this.end(); }
   }
   w.SpeechRecognition = w.webkitSpeechRecognition = Ears;
-  Object.defineProperty(w, 'speechSynthesis', { value: { getVoices: () => [{ name: 'Kyoko', lang: 'ja-JP', localService: true }], cancel() {}, addEventListener() {}, speak(u: any) { w.said.push(u.text); setTimeout(() => u.onend?.(), 150); } } });
+  Object.defineProperty(w, 'speechSynthesis', { value: { speaking: false, getVoices: () => [{ name: 'Kyoko', lang: 'ja-JP', localService: true }], cancel() { this.speaking = false; w.cancelled = performance.now(); }, addEventListener() {},
+    // Like Chrome on Android: what comes right after cancel() is lost.
+    speak(u: any) { if (performance.now() - (w.cancelled ?? -999) < 100 || w.dumb) return; w.said.push(u.text); this.speaking = true; setTimeout(() => u.onstart?.(), 5); setTimeout(() => { this.speaking = false; u.onend?.(); }, 150); } } });
   w.SpeechSynthesisUtterance = class { text: string; constructor(t: string) { this.text = t; } };
 };
 async function open(width: number, height: number, more: object = {}, ears = true): Promise<Page> {
@@ -203,6 +207,15 @@ await p.getByRole('button', { name: /^Test/ }).first().click();
 assert.match(await p.evaluate(() => (window as any).said.at(-1)), /いい天気/);
 await fits(p, 'phone, settings');
 await shot(p, 'phone-settings');
+// Pressed twice, it still speaks. And without a voice, it says so.
+await p.getByRole('button', { name: /^Test/ }).first().click();
+await p.waitForFunction(() => (window as any).said.length >= 2);
+await p.evaluate(() => { (window as any).dumb = true; });
+await p.waitForTimeout(400);
+await p.getByRole('button', { name: /^Test/ }).first().click();
+await p.waitForFunction(() => /Japanese voice/.test(document.getElementById('pop')!.innerText));
+await shot(p, 'phone-mute');
+await p.evaluate(() => { (window as any).dumb = false; });
 await p.getByText('Keep chats until I close this tab').click();
 await p.getByRole('button', { name: 'Close', exact: true }).click();
 await p.locator('#theme').click();

@@ -133,5 +133,8 @@
 "oldWebView": "I-update ang \"Android System WebView\" sa Play Store. Kailangan ng Nihonic ng mas bagong bersyon.",
 "mp3": "I-save bilang MP3",
 "mp3Web": "Hindi kayang i-record ng browser ang sarili nitong boses. Sa Android app, sine-save ng button na ito ang sagot bilang MP3.",
-"saved": "Na-save sa Downloads: {name}"
+"saved": "Na-save sa Downloads: {name}",
+"errSetup": "Wala pang naka-set up na AI: walang API key at walang lokal na modelo.",
+"errKey": "Hindi tinanggap ng OpenRouter ang API key ng website na ito.",
+"mute": "Hindi nagsisimula ang boses. Malakas ba ang volume, at may boses na Hapones ba ang device na ito?"
 }
