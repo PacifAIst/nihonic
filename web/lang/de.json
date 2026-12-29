@@ -161,5 +161,8 @@
 "sayApiHelp": "Jeder Dienst mit der Sprachschnittstelle von OpenAI (/v1/audio/speech).",
 "sayLocalHelp": "VOICEVOX, AivisSpeech, Kokoro-FastAPI oder jeder Server mit der Sprachschnittstelle von OpenAI. Er muss Websites erlauben (CORS).",
 "sayMcpHelp": "Ein MCP-Server mit einem Werkzeug, das einen Text bekommt und Ton zurückgibt.",
-"noSound": "Es kam kein Ton zurück."
+"noSound": "Es kam kein Ton zurück.",
+  "report": "Melden",
+  "reportAsk": "Diese Antwort als anstößig melden? Ihr Text wird an uns gesendet.",
+  "reported": "Gemeldet. Danke."
 }

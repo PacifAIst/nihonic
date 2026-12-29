@@ -11,9 +11,19 @@ interface Env {
 }
 let gate: Gate | null = null;
 
+/** An answer somebody found offensive: the text and the time, nothing about who sent it. At most 200 a day. */
+async function report(req: Request, db: Db): Promise<Response> {
+  const body = await req.json().catch(() => null) as { text?: unknown } | null, text = typeof body?.text === 'string' ? body.text.trim().slice(0, 1000) : '';
+  if (!text) return new Response('Bad request', { status: 400 });
+  await db.prepare('INSERT INTO reports (at, text) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM reports WHERE at > ?1 - 86400000) < 200').bind(Date.now(), text).run();
+  return new Response(null, { status: 204 });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
-    if (new URL(req.url).pathname !== '/api/talk') return env.ASSETS.fetch(req);
+    const path = new URL(req.url).pathname;
+    if (path === '/api/report' && req.method === 'POST' && env.DB) return report(req, env.DB);
+    if (path !== '/api/talk') return env.ASSETS.fetch(req);
     if (req.method !== 'POST') return new Response('Not found', { status: 404 });
     const most = Number(env.DAILY_PER_VISITOR) || 8;
     if (env.DB && env.OPENROUTER_KEY) gate = new DbGate(env.DB, env.OPENROUTER_KEY, most, Number(env.DAILY_FOR_ALL) || 2000);

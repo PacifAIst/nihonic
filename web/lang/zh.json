@@ -161,5 +161,8 @@
 "sayApiHelp": "任何使用 OpenAI 语音接口（/v1/audio/speech）的服务。",
 "sayLocalHelp": "VOICEVOX、AivisSpeech、Kokoro-FastAPI，或任何使用 OpenAI 语音接口的服务器。它必须允许网站访问（CORS）。",
 "sayMcpHelp": "带有一个工具的 MCP 服务器，该工具接收文字并返回声音。",
-"noSound": "没有收到声音。"
+"noSound": "没有收到声音。",
+  "report": "举报",
+  "reportAsk": "将这条回答作为冒犯性内容举报？其文字会发送给我们。",
+  "reported": "已举报，谢谢。"
 }

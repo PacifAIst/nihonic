@@ -161,5 +161,8 @@
 "sayApiHelp": "Layanan apa pun dengan antarmuka suara OpenAI (/v1/audio/speech).",
 "sayLocalHelp": "VOICEVOX, AivisSpeech, Kokoro-FastAPI, atau server apa pun dengan antarmuka suara OpenAI. Server harus mengizinkan situs web (CORS).",
 "sayMcpHelp": "Server MCP dengan alat yang menerima teks dan mengembalikan suara.",
-"noSound": "Tidak ada suara yang diterima."
+"noSound": "Tidak ada suara yang diterima.",
+  "report": "Laporkan",
+  "reportAsk": "Laporkan jawaban ini sebagai menyinggung? Teksnya dikirim kepada kami.",
+  "reported": "Dilaporkan. Terima kasih."
 }

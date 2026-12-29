@@ -1,12 +1,12 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
 import { inline, plain, ruby as asHtml, type Level, type Tone } from '../../brain/contract.ts';
-import { answer, dollars, hasKey, HOUSE, KINDS, mcpAt, models, OPENROUTER, place, providers, Refused, setKey, spent, type Choice, type Kind } from './brain.ts';
+import { answer, dollars, hasKey, HOUSE, KINDS, mcpAt, models, OPENROUTER, place, providers, Refused, setKey, spent, SITE, type Choice, type Kind } from './brain.ts';
 import { filename, fresh, markdown, ordered, soundname, turns, type Chat, type Line } from './chats.ts';
 import { Dictionary, kind, type Entry } from './dict.ts';
 import { $, box, button, h, icon, japanese, label, pop, put, ruby, tool, unpop, why } from './dom.ts';
 import type { Icon } from './icons.ts';
-import { call, inApp, on, onPc } from './native.ts';
+import { call, inApp, nativeFetch, on, onPc } from './native.ts';
 import { isMp3, play, quiet, SPEAKERS, speechModels, synth, unlock, voicesOf, type Speaker, type SpeakerChoice } from './speaker.ts';
 import { arm, install, local, record, talker, type Mode, type State, type Trouble } from './voice.ts';
 import { fill, LANGUAGES, STARTERS, words, type Words } from './words.ts';
@@ -91,7 +91,16 @@ function lineOf(l: Line, i: number): HTMLElement {
     return h('section', { class: 'said' }, h('div', { class: 'acts' }, (l.translation || JAPANESE.test(l.text)) && show, h('p', { class: 'mine' }, l.text)), tr, l.fix && h('div', { class: 'fix' }, icon('pen'), japanese(l.fix.ja), fixed(l.fix.ja)), l.fix?.why ? h('p', { class: 'why' }, l.fix.why) : null);
   }
   return h('section', { class: 'answer' }, japanese(l.text, { class: 'ja', onclick: touch }), tr,
-    h('div', { class: 'acts' }, show, tool('speak', t.speak, () => { stop(); say(l.text); }), copier(l.text), recorder(l, i)));
+    h('div', { class: 'acts' }, show, tool('speak', t.speak, () => { stop(); say(l.text); }), copier(l.text), recorder(l, i), globalThis.PLAY && reporter(l.text)));
+}
+
+/** Google Play wants a way to report what an AI says without leaving the app. Only that answer is sent, and only on request. */
+function reporter(text: string) {
+  const b: HTMLButtonElement = tool('flag', t.report, () => box(b, 0, h('p', {}, t.reportAsk), button('flag', t.report, async () => {
+    const ok = await nativeFetch(`${SITE}/api/report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }).then(r => r.ok, () => false);
+    note(ok ? t.reported : t.failed, b);
+  })));
+  return b;
 }
 
 async function copy(s: string, done: string, at: Element) {
@@ -644,7 +653,7 @@ function drawDrawer() {
     list,
     h('div', { class: 'foot' },
     button('gear', t.settings, openSettings, 'full'),
-    link(DONATE, h('span', { class: 'heart' }, icon('heart')), document.createTextNode(t.donate)),
+    !globalThis.PLAY && link(DONATE, h('span', { class: 'heart' }, icon('heart')), document.createTextNode(t.donate)),
     h('p', { class: 'links' }, h('a', { href: inApp || onPc ? 'https://nihonic.pages.dev/privacy' : '/privacy', onclick: (e: Event) => { if (inApp) { e.preventDefault(); call('open', 'https://nihonic.pages.dev/privacy'); } } }, t.privacy), link(CODE, document.createTextNode(t.code)), !inApp && !onPc && link(`${DOWNLOAD}/nihonic.apk`, document.createTextNode(t.getApp)), !inApp && !onPc && forPc())));
   drawChats();
 }

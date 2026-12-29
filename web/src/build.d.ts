@@ -3,3 +3,4 @@
 /** True or false in every page, set by web/build.mjs. Written out as globalThis.PC in a condition, the build leaves the other side out. */
 declare var APP: boolean;
 declare var PC: boolean;
+declare var PLAY: boolean;

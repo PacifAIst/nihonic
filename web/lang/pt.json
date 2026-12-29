@@ -161,5 +161,8 @@
 "sayApiHelp": "Qualquer serviço com a interface de voz da OpenAI (/v1/audio/speech).",
 "sayLocalHelp": "VOICEVOX, AivisSpeech, Kokoro-FastAPI ou qualquer servidor com a interface de voz da OpenAI. Tem de permitir sites (CORS).",
 "sayMcpHelp": "Um servidor MCP com uma ferramenta que recebe um texto e devolve som.",
-"noSound": "Não chegou nenhum som."
+"noSound": "Não chegou nenhum som.",
+  "report": "Denunciar",
+  "reportAsk": "Denunciar esta resposta como ofensiva? O texto é enviado para nós.",
+  "reported": "Denunciada. Obrigado."
 }

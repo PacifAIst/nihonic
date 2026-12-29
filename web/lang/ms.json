@@ -161,5 +161,8 @@
 "sayApiHelp": "Mana-mana perkhidmatan dengan antara muka pertuturan OpenAI (/v1/audio/speech).",
 "sayLocalHelp": "VOICEVOX, AivisSpeech, Kokoro-FastAPI atau mana-mana pelayan dengan antara muka pertuturan OpenAI. Ia mesti membenarkan laman web (CORS).",
 "sayMcpHelp": "Pelayan MCP dengan alat yang menerima teks dan memulangkan bunyi.",
-"noSound": "Tiada bunyi diterima."
+"noSound": "Tiada bunyi diterima.",
+  "report": "Lapor",
+  "reportAsk": "Laporkan jawapan ini sebagai menyinggung? Teksnya dihantar kepada kami.",
+  "reported": "Dilaporkan. Terima kasih."
 }

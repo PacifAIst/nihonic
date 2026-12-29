@@ -12,11 +12,13 @@ import { build } from 'esbuild';
 import { buildDict } from '../dict/build.mjs';
 
 const app = process.argv.includes('--app'), pc = process.argv.includes('--pc');
+/** The app as Google Play gets it: no donation link (Play's payment rules), and a button to report an answer (its AI rules). */
+const play = process.argv.includes('--play');
 const at = p => fileURLToPath(new URL(p, import.meta.url)), out = p => at((app ? '../android/out/www/' : pc ? '../pc/out/www/' : 'dist/') + p);
 const SCRIPT = 34_000, PAGE = 40_000;
 /** Browsers of about 2020. Android updates its browser even on old phones. */
 const target = ['chrome80', 'firefox78', 'safari15'];
-const common = { bundle: true, minify: true, format: 'esm', target, legalComments: 'none', define: { 'globalThis.APP': String(app), 'globalThis.PC': String(pc) } };
+const common = { bundle: true, minify: true, format: 'esm', target, legalComments: 'none', define: { 'globalThis.APP': String(app), 'globalThis.PC': String(pc), 'globalThis.PLAY': String(play) } };
 
 await rm(out(''), { recursive: true, force: true });
 await mkdir(out('dict'), { recursive: true });

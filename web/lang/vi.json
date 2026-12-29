@@ -161,5 +161,8 @@
 "sayApiHelp": "Bất kỳ dịch vụ nào có giao diện giọng nói của OpenAI (/v1/audio/speech).",
 "sayLocalHelp": "VOICEVOX, AivisSpeech, Kokoro-FastAPI hoặc bất kỳ máy chủ nào có giao diện giọng nói của OpenAI. Máy chủ phải cho phép trang web (CORS).",
 "sayMcpHelp": "Máy chủ MCP có công cụ nhận văn bản và trả về âm thanh.",
-"noSound": "Không nhận được âm thanh nào."
+"noSound": "Không nhận được âm thanh nào.",
+  "report": "Báo cáo",
+  "reportAsk": "Báo cáo câu trả lời này là xúc phạm? Nội dung sẽ được gửi cho chúng tôi.",
+  "reported": "Đã báo cáo. Cảm ơn bạn."
 }
