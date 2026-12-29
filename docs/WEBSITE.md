@@ -3,8 +3,8 @@
 The website is the Cloudflare Pages project `nihonic`, https://nihonic.pages.dev. It is connected to this repository: every
 change on GitHub goes live by itself. What is missing in a new account is the key:
 
-1. **OpenRouter:** create an API key at https://openrouter.ai/settings/keys and copy it. If the account has credit, give the
-   key a low limit there. The website only uses free models, so it should never spend any.
+1. **OpenRouter:** create an API key at https://openrouter.ai/settings/keys and copy it. The account needs a
+   little credit, because the answers come from a paid model. Give the key a limit there, such as $5: then it can never spend more.
 2. **Cloudflare:** Workers & Pages > `nihonic` > Settings > Variables and Secrets > Add. Type *Secret*, name `OPENROUTER_KEY`,
    and your key as the value. Save.
 3. Deployments > the newest one > Retry deployment. Secrets only reach new deployments.
@@ -16,9 +16,10 @@ A project from scratch: Workers & Pages > Create > Pages > import the repository
 
 ## What it costs
 
-Nothing. OpenRouter allows 50 free answers a day for the whole account, or 1,000 after buying $10 of credit once. All visitors
-and the Telegram bot share them, and failed attempts count too. `DAILY_PER_VISITOR` in `wrangler.jsonc` limits how many one
-visitor gets (20). When the day is used up, the website says so until midnight UTC.
+Very little. The website uses the cheapest DeepSeek, at the end of 2026 $0.015 for a million tokens in and $0.06 out. That is
+roughly 20,000 answers for a dollar. Every visitor gets 8 answers in 24 hours (`DAILY_PER_VISITOR` in `wrangler.jsonc`), and all
+together 2,000 (`DAILY_FOR_ALL`), counted in the D1 database `nihonic` (table: `web/schema.sql`). Another number per visitor also
+has to change in the page: `HOUSE` in `web/src/brain.ts`. If DeepSeek doesn't answer, the free models in `BRAIN_MODEL` are asked.
 
 **Keys of visitors.** In the settings, everybody can use an own key at OpenRouter, another API, a local server or an MCP server,
 for the answers and for the voice. Those requests go straight from the browser to that service and never touch yours.

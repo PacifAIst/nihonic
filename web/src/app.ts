@@ -1,7 +1,7 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
 import { inline, plain, ruby as asHtml, type Level, type Tone } from '../../brain/contract.ts';
-import { answer, dollars, hasKey, KINDS, mcpAt, models, OPENROUTER, place, providers, Refused, setKey, spent, type Choice, type Kind } from './brain.ts';
+import { answer, dollars, hasKey, HOUSE, KINDS, mcpAt, models, OPENROUTER, place, providers, Refused, setKey, spent, type Choice, type Kind } from './brain.ts';
 import { filename, fresh, markdown, ordered, soundname, turns, type Chat, type Line } from './chats.ts';
 import { Dictionary, kind, type Entry } from './dict.ts';
 import { $, box, button, h, icon, japanese, label, pop, put, ruby, tool, unpop, why } from './dom.ts';
@@ -146,7 +146,7 @@ function draw() {
       b.append(...[...japanese(s).childNodes]);
       b.lang = 'ja';
       return b;
-    }))));
+    })), prefs.brain === 'free' && h('p', { class: 'limit' }, `${house(t.freeText)} ${t.freeOwn} `, button('gear', t.settings, openSettings))));
   }
 }
 
@@ -160,8 +160,9 @@ function added(e: HTMLElement, always = false) {
 addEventListener('scroll', () => { if (atEnd()) newer.hidden = true; }, { passive: true });
 
 let waiting: AbortController | null = null;
-/** Which free model answered last. */
-let lately = '';
+/** Of the website's answers: which model gave the last one, and how many are left. */
+let lately = '', left = -1;
+const house = (s: string) => fill(s, { n: String(HOUSE) });
 
 async function send(s: string) {
   s = s.trim();
@@ -190,7 +191,7 @@ async function reply(nudge = 0) {
   let failed: Refused | null = null, got: Line | null = null;
   try {
     const a = await answer(prefs, { level: here.level, tone: here.tone, language: here.language, ...(nudge ? { nudge } : {}) }, turns(here), stopper.signal);
-    lately = a.model ?? '';
+    if (prefs.brain === 'free') { lately = a.model ?? ''; left = a.left ?? -1; }
     if (!nudge) said.fix = a.fix;
     if (a.said) said.translation = a.said;
     got = { role: 'assistant', text: a.ja, translation: a.translation, open: false };
@@ -215,9 +216,10 @@ async function reply(nudge = 0) {
   if (failed || !got) {
     stop();
     if (inApp) call('sorry');
-    const why = failed?.why ?? 'errBusy', slow = /errBusy|errSlow|errOffline|errLocal|errCors|errSaid|errKey|errBroken/.test(why) || why === 'errSetup' && prefs.brain === 'free';
-    const again = slow && button(null, t.again, () => { trouble.remove(); void reply(nudge); }), set = !/errSlow|errBusy|errOffline|errBad/.test(why) && button('gear', t.settings, openSettings);
-    const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, fill(t[why], { x: failed?.said ?? '' })), again, set, prefs.brain === 'free' && failed?.said && h('small', {}, failed.said));
+    const reason = failed?.why ?? 'errBusy', slow = /errBusy|errSlow|errOffline|errLocal|errCors|errSaid|errKey|errBroken/.test(reason) || reason === 'errSetup' && prefs.brain === 'free';
+    const again = slow && button(null, t.again, () => { trouble.remove(); void reply(nudge); }), set = !/errSlow|errBusy|errOffline|errBad/.test(reason) && button('gear', t.settings, openSettings);
+    const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, house(fill(t[reason], { x: failed?.said ?? '' })), prefs.brain === 'free' && failed?.said && why(t.errBusy, ...failed.said.split('\n'))), again, set);
+    if (reason === 'errYou') { left = 0; drawBrain(); }
     added(trouble);
     return face();
   }
@@ -637,15 +639,16 @@ function drawDrawer() {
 
 const short = (model: string) => model.split('/').pop()!.split(':')[0]!;
 const brainButton = $('brain');
-const kindName = (k: Kind) => ({ free: t.brainFree, own: t.brainOwn, api: t.brainApi, local: t.brainLocal, mcp: t.brainMcp })[k];
+const kindName = (k: Kind) => ({ free: house(t.brainFree), own: t.brainOwn, api: t.brainApi, local: t.brainLocal, mcp: t.brainMcp })[k];
 const modelNow = () => ({ free: '', own: prefs.model, api: prefs.apiModel, local: prefs.localModel, mcp: prefs.mcpTool })[prefs.brain];
 function drawBrain() {
-  const name = prefs.brain === 'free' ? t.free : short(modelNow()) || kindName(prefs.brain);
+  const name = prefs.brain === 'free' ? left < 0 ? t.free : `${t.free} ${left}/${HOUSE}` : short(modelNow()) || kindName(prefs.brain);
   label(brainButton, `${t.brain}: ${name}`, h('span', {}, name), icon('help'));
+  if (!chat.lines.length && !waiting) draw();
 }
 brainButton.addEventListener('click', () => {
   const set = button('gear', t.change, openSettings);
-  if (prefs.brain === 'free') return box(brainButton, 0, h('b', {}, t.freeTitle), h('p', {}, t.freeText), lately && h('p', {}, fill(t.localText, { model: short(lately) })), !inApp && h('p', {}, t.freeWeb), set);
+  if (prefs.brain === 'free') return box(brainButton, 0, h('b', {}, house(t.freeTitle)), h('p', {}, house(t.freeText)), h('p', {}, t.freeOwn), lately && h('p', {}, fill(t.localText, { model: short(lately) })), !inApp && h('p', {}, t.freeWeb), set);
   const own = prefs.brain === 'own';
   box(brainButton, 0, h('b', {}, own ? t.ownTitle : kindName(prefs.brain)), modelNow() && h('p', {}, fill(own ? t.ownText : t.localText, { model: modelNow(), spent: dollars(spent()), limit: prefs.limit === null ? '∞' : dollars(prefs.limit) })), set);
 });
@@ -704,7 +707,7 @@ const options = (list: Element, all: string[]) => put(list, ...all.map(id => h('
 
 /** Whose model, which one, and how much it may cost. */
 function brainFields(): Node[] {
-  const c = prefs.brain, names = h('datalist', { id: 'models' }), out: Node[] = [field(t.brain, { free: t.freeText, own: null, api: t.apiHelp, local: t.addressHelp, mcp: t.mcpHelp }[c], choose('brain', KINDS, KINDS.map(kindName), c, v => { save({ brain: v as Kind }); drawBrain(); drawSettings(); }))];
+  const c = prefs.brain, names = h('datalist', { id: 'models' }), out: Node[] = [field(t.brain, { free: `${house(t.freeText)} ${t.freeOwn}`, own: null, api: t.apiHelp, local: t.addressHelp, mcp: t.mcpHelp }[c], choose('brain', KINDS, KINDS.map(kindName), c, v => { save({ brain: v as Kind }); drawBrain(); drawSettings(); }))];
   if (c === 'free') return out;
   const load = () => {
     const at = c === 'own' ? { url: OPENROUTER } : place({ ...prefs, apiModel: prefs.apiModel || '?' });

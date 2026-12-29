@@ -1,7 +1,7 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
 import { DurableObject } from 'cloudflare:workers';
-import { freeModels } from '../brain/client.ts';
+import { houseModels } from '../brain/client.ts';
 import { escapeHtml } from '../brain/contract.ts';
 import type { State } from './chat.ts';
 import { chatOf, connect, handle, hookSecret, Telegram, type Update } from './telegram.ts';
@@ -56,7 +56,7 @@ export class Chat extends DurableObject<Env> {
     const { env } = this;
     return {
       telegram: new Telegram(env.TELEGRAM_TOKEN!),
-      brain: freeModels(env),
+      brain: houseModels(env),
       limits: { daily: Number(env.DAILY_PER_CHAT) || 20, donate: env.DONATE_URL },
       hear: env.AI ? (sound: ArrayBuffer) => hear(env.AI!, sound) : null,
     };

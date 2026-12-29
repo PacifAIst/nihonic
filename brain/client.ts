@@ -115,19 +115,23 @@ async function call(p: Provider, msgs: Message[], temperature: number, plain: bo
 }
 
 /**
- * The free models of OpenRouter, from the vars of the server: those that BRAIN_MODEL names, separated by commas. No schema,
- * because few free models take one, and those think for a minute. The prompt says what belongs into the JSON. Thinking is off.
+ * The models that the server pays for or gets for free, from its vars: BRAIN_MODEL names them, separated by commas. A paid one goes to
+ * the cheapest company that can do the schema. Few free models take a schema, so for them the prompt has to do. Nobody thinks aloud first.
  */
-export function freeModels(env: { BRAIN_URL?: string; BRAIN_MODEL?: string; OPENROUTER_KEY?: string }): Provider[] {
-  return (env.BRAIN_MODEL ?? 'openrouter/free').split(',').map(s => ({
-    url: env.BRAIN_URL ?? 'https://openrouter.ai/api/v1', model: s.trim(), once: true, timeoutMs: 40_000, ...(env.OPENROUTER_KEY ? { key: env.OPENROUTER_KEY } : {}),
-    // The router may pick a model that can't do without thinking.
-    extra: { response_format: { type: 'json_object' }, reasoning: { effort: /^openrouter\//.test(s.trim()) ? 'low' : 'none' } },
-  }));
+export function houseModels(env: { BRAIN_URL?: string; BRAIN_MODEL?: string; OPENROUTER_KEY?: string }): Provider[] {
+  return (env.BRAIN_MODEL ?? 'openrouter/free').split(',').map(s => s.trim()).map(model => {
+    const free = /:free$|^openrouter\//.test(model);
+    return {
+      url: env.BRAIN_URL ?? 'https://openrouter.ai/api/v1', model, timeoutMs: 40_000, ...(env.OPENROUTER_KEY ? { key: env.OPENROUTER_KEY } : {}),
+      // The router may pick a model that can't do without thinking.
+      ...(free ? { once: true } : { strict: true }),
+      extra: { reasoning: { effort: model === 'openrouter/free' ? 'low' : 'none' }, ...(free ? { response_format: { type: 'json_object' } } : { provider: { sort: 'price', require_parameters: true } }) },
+    };
+  });
 }
 
-/** Free models are often overloaded or slow. If one refuses, the next is asked at once; if it is silent, after a while. The first good answer counts. */
-export function race(all: Provider[], s: Settings, turns: Turn[], patience = 7000): Promise<Answer> {
+/** If one refuses, the next is asked at once; if it is silent, after a while. The first good answer counts. */
+export function race(all: Provider[], s: Settings, turns: Turn[], patience = 10_000): Promise<Answer> {
   return new Promise((resolve, reject) => {
     const tried: string[] = [], stops: (() => void)[] = [];
     let next = 0, running = 0, over = false, timer: ReturnType<typeof setTimeout> | undefined;
@@ -147,8 +151,9 @@ export function race(all: Provider[], s: Settings, turns: Turn[], patience = 700
         const known = e instanceof BrainError ? e : new BrainError('busy', stop.signal.aborted ? 'too slow' : String(e));
         tried.push(...known.tried.length ? known.tried : [`${p.model}: ${known.message}, ${Math.round((Date.now() - began) / 1000)} s`]);
         known.tried = tried;
-        // The key and the share of a day are the same for all of them.
-        if (known.kind === 'quota' || known.status === 401 || next >= all.length && !running) { end(); reject(known); } else start();
+        // The key is the same for all of them, and so is what free models allow in a day. An empty purse only stops the paid ones.
+        if (known.status === 401 || known.kind === 'quota' && known.status !== 402) next = all.length;
+        if (next < all.length) start(); else if (!running) { end(); reject(known); }
       });
     };
     start();

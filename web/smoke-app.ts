@@ -149,7 +149,7 @@ await mic.click();
 // Settings: voices with what they are, an own key with a limit, a server of one's own.
 await p.waitForTimeout(150);
 await p.getByRole('button', { name: 'Menú' }).click();
-await p.getByRole('button', { name: 'Ajustes' }).click();
+await p.locator('#drawer').getByRole('button', { name: 'Ajustes' }).click();
 await p.waitForTimeout(200);
 assert.match(await p.locator('.list').innerText(), /JAB[^]*en este dispositivo, calidad alta, Google[^]*JAC/);
 await p.selectOption('select[name=brain]', 'own');

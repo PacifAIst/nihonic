@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ask, BrainError, freeModels, race, type Provider } from './client.ts';
+import { ask, BrainError, houseModels, race, type Provider } from './client.ts';
 import { audit, dropEmptyFix, inline, kana, plain, read, ruby, segments, tidy, type Settings } from './contract.ts';
 import { messages, system } from './prompt.ts';
 
@@ -159,9 +159,11 @@ test('free models: whoever refuses or is silent does not hold up the others', as
   const day = does('day', () => (n++, Response.json({ error: { message: 'Rate limit exceeded: free-models-per-day' } }, { status: 429 })));
   await assert.rejects(race([day, day], S, say), kind('quota'));
   assert.equal(n, 1, 'the others share the same limit');
+  assert.equal((await race([does('paid', () => Response.json({ error: { message: 'Insufficient credits' } }, { status: 402 })), does('free', fine)], S, say)).model, 'free');
 });
 
-test('the vars of the server name the free models', () => {
-  const all = freeModels({ BRAIN_MODEL: 'a/x:free, openrouter/free', OPENROUTER_KEY: 'k' });
-  assert.deepEqual(all.map(p => [p.model, p.key, (p.extra!.reasoning as { effort: string }).effort]), [['a/x:free', 'k', 'none'], ['openrouter/free', 'k', 'low']]);
+test('the vars of the server name the models, the paid one first', () => {
+  const all = houseModels({ BRAIN_MODEL: 'deepseek/v, a/x:free, openrouter/free', OPENROUTER_KEY: 'k' }), of = (p: Provider) => p.extra as any;
+  assert.deepEqual(all.map(p => [p.model, p.key, !!p.strict, of(p).reasoning.effort, of(p).provider?.sort, of(p).response_format?.type]),
+    [['deepseek/v', 'k', true, 'none', 'price', undefined], ['a/x:free', 'k', false, 'none', undefined, 'json_object'], ['openrouter/free', 'k', false, 'low', undefined, 'json_object']]);
 });

@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Provider } from '../brain/client.ts';
-import { Counter, MemoryGate, network, parse, talk, type Gate, type Refusal } from './api.ts';
+import { Counter, MemoryGate, network, parse, talk, type Gate, type Refusal, DbGate, type Db } from './api.ts';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 
 const good = { level: 'beginner', tone: 'keigo', language: 'es', turns: [{ role: 'user', text: ' 駅はどこですか。 ' }] };
 const post = (body: unknown, origin = 'https://n.test') => new Request('https://n.test/api/talk', {
@@ -78,4 +80,24 @@ test('the website shares the day fairly, and forgets everybody at midnight', asy
   assert.deepEqual(await g.enter('c'), { no: 'day' });
   now = Date.parse('2026-12-30T00:00:01Z');
   assert.deepEqual(await g.enter('a'), { left: 1 });
+});
+
+test('eight answers in 24 hours for an address, and a limit for all together', async () => {
+  const sql = new DatabaseSync(':memory:');
+  sql.exec(readFileSync(new URL('../web/schema.sql', import.meta.url), 'utf8'));
+  // D1 is SQLite with another way to ask.
+  const db: Db = { prepare: q => ({ bind: (...v) => ({ run: async () => ({ meta: { changes: Number(sql.prepare(q).run(...v as string[]).changes) } }), first: async <T>() => (sql.prepare(q).get(...v as string[]) ?? null) as T | null }) }) };
+  let now = 1e12;
+  const g = new DbGate(db, 'SECRET', 8, 11, () => now), again = new DbGate(db, 'SECRET', 8, 11, () => now);
+  for (let i = 7; i >= 0; i--) assert.deepEqual(await (i % 2 ? g : again).enter('1.2.3.4'), { left: i });
+  assert.deepEqual(await g.enter('1.2.3.4'), { no: 'you' });
+  await g.giveBack('1.2.3.4');
+  now += 3600_000;
+  assert.deepEqual(await g.enter('1.2.3.4'), { left: 0 });
+  assert.deepEqual([await g.enter('b'), await g.enter('b'), await g.enter('c')], [{ left: 7 }, { left: 6 }, { left: 7 }]);
+  assert.deepEqual(await g.enter('d'), { no: 'day' }, 'eleven for all');
+  // Seven of the eight are older than a day now, the last one is not.
+  now += 86_400_000 - 3600_000;
+  assert.deepEqual(await g.enter('1.2.3.4'), { left: 6 });
+  assert.ok(!JSON.stringify(sql.prepare('SELECT * FROM asked').all()).includes('1.2.3.4'));
 });

@@ -1,6 +1,8 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
-/** Who answers: the free models of the website, an own key at OpenRouter, any other API, a local model, or an MCP server. */
+/** What everybody gets in 24 hours without a key of their own. The server counts: DAILY_PER_VISITOR in wrangler.jsonc. */
+export const HOUSE = 8;
+/** Who answers: the model that the website pays for, an own key at OpenRouter, any other API, a local model, or an MCP server. */
 import { ask, BrainError, type Provider } from '../../brain/client.ts';
 import type { Settings, Turn } from '../../brain/contract.ts';
 import { Mcp, type Tool } from '../../brain/mcp.ts';
@@ -16,7 +18,7 @@ export interface Choice {
   apiUrl: string; apiModel: string; localUrl: string; localModel: string; mcpUrl: string; mcpTool: string;
 }
 export type Failure = 'errYou' | 'errDay' | 'errSlow' | 'errBusy' | 'errBroken' | 'errSetup' | 'errKey' | 'errBad' | 'errOffline' | 'errAuth' | 'errCredit' | 'errLimit' | 'errLocal' | 'errCors' | 'errSaid' | 'noTool' | 'noSound' | 'mute';
-export interface Answer { ja: string; translation: string; fix: { ja: string; why: string } | null; said?: string; model?: string }
+export interface Answer { ja: string; translation: string; fix: { ja: string; why: string } | null; said?: string; model?: string; /** How many more the website gives today. */ left?: number }
 
 // ---- Money ----
 

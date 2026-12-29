@@ -112,6 +112,42 @@ export class MemoryGate implements Gate {
   }
 }
 
+/** What we need of Cloudflare's database D1. */
+export interface Db { prepare(sql: string): { bind(...v: unknown[]): { run(): Promise<{ meta: { changes: number } }>; first<T>(): Promise<T | null> } } }
+const DAY = 86_400_000;
+
+/**
+ * Counts in a database, because a paid model costs money: so many answers in 24 hours for one visitor, and for all together. All
+ * copies of the server see the same numbers. Visitors are only a hash that can't be made without the secret, and gone after a day.
+ */
+export class DbGate implements Gate {
+  private readonly db: Db;
+  private readonly secret: string;
+  private readonly most: number;
+  private readonly all: number;
+  private readonly now: () => number;
+  constructor(db: Db, secret: string, most: number, all: number, now: () => number = Date.now) { this.db = db; this.secret = secret; this.most = most; this.all = all; this.now = now; }
+
+  async enter(visitor: string): Promise<{ left: number } | { no: Refusal }> {
+    const id = await this.id(visitor), now = this.now();
+    await this.db.prepare('DELETE FROM asked WHERE at <= ?1').bind(now - DAY).run();
+    // One statement, so that two requests at the same moment can't both be the last one.
+    const { meta } = await this.db.prepare('INSERT INTO asked (who, at) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM asked WHERE who = ?1) < ?3 AND (SELECT COUNT(*) FROM asked) < ?4')
+      .bind(id, now, this.most, this.all).run();
+    const used = (await this.db.prepare('SELECT COUNT(*) AS n FROM asked WHERE who = ?1').bind(id).first<{ n: number }>())?.n ?? 0;
+    return meta.changes ? { left: Math.max(0, this.most - used) } : { no: used >= this.most ? 'you' : 'day' };
+  }
+  async giveBack(visitor: string): Promise<void> {
+    await this.db.prepare('DELETE FROM asked WHERE rowid = (SELECT MAX(rowid) FROM asked WHERE who = ?1)').bind(await this.id(visitor)).run();
+  }
+  async closeDay(): Promise<void> { /* The paid model goes on. */ }
+
+  private async id(visitor: string): Promise<string> {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${this.secret}|${visitor}`));
+    return [...new Uint8Array(hash).slice(0, 16)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+}
+
 /** Not too fast for the free models: so many a minute for one, and for all. */
 export class Counter {
   private recent = new Map<string, number[]>();

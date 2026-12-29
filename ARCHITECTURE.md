@@ -106,17 +106,17 @@ so that a release with a real key can be installed next to them later.
 - **No question about speech on the device outside of Chrome and Edge.** In browsers made from Android's WebView, and in older
   Electron apps, `SpeechRecognition.available()` ends the page. On 29 December 2026 it made Nihonic crash there.
 - **Chats are never stored** on the website, neither here nor on the device. A setting keeps them in the tab until it is closed.
-- **Fair shares.** 20 answers per visitor and day, 6 a minute, counted in the memory of the server as a hash with a random salt;
-  both are gone at midnight UTC. Once OpenRouter says that the day is used up, nobody asks it again until then.
+- **Limits.** 8 answers per internet address in 24 hours and 2,000 for all together, counted in Cloudflare's database D1. A count in
+  the memory of the server would not do, because Cloudflare runs many copies of it, and these answers cost money. The address is
+  saved only as a hash with the API key as its secret.
 - How it looks, and why: [docs/DESIGN.md](docs/DESIGN.md).
 
-- The model is `openrouter/free`, which picks a free model at random for every message. The key stays in the proxy.
+- The model is the cheapest DeepSeek, from the cheapest company at OpenRouter. The first plan was `openrouter/free`; in practice the
+  free models were overloaded, answered `{}` or thought for a minute. Two of them remain as a spare. The key stays in the proxy.
 - The proxy accepts level, tone, language and the turns, never a finished prompt, so nobody can use the key for
   something else.
-- Free models allow 20 requests a minute and 50 a day *for all visitors together*, 1,000 a day once the account has
-  bought $10 of credit. When the day is used up, the site says so and points to the downloads.
-- "Free ?" always stands in the top line. The pop-up says that free means low quality and why, and points to the Android app
-  and the PC package, for people's own keys or local models. The privacy page says where messages and voices go.
+- "Free 7/8 ?" stands in the top line. The first page and the pop-up say that a paid API answers, that this is why there is a
+  limit, and that there is none with an own local server or API. The privacy page says where messages and voices go.
 
 ## Dictionary
 
@@ -170,11 +170,11 @@ The official bot is possible later, as one more file next to `telegram.ts`, but 
 `brain/` is one module for the website, the apps and the bot. One request returns the reply, its translation and a
 correction of what the learner said. Readings are written `{漢字|かんじ}`; plain text, kana and ruby are made from that.
 
-1. The request carries a JSON schema. `openrouter/free` then picks only models that support it.
+1. The request carries a JSON schema, except for free models, because few of them support one.
 2. The answer is checked here: valid JSON, Japanese, a reading for every kanji, the right tone. Small slips are repaired
    on the spot, such as full-width braces or 漢字(かんじ).
 3. If it is useless, it goes back once with the reason. With a key of your own, wrong tone and missing readings go back
-   too. On the free quota they don't, because each request counts.
+   too. The same goes for the website's DeepSeek.
 
 Still open: which model writes the best keigo. That comparison needs a key.
 

@@ -7,9 +7,13 @@
   "send_metrics": false,
   "vars": {
     "BRAIN_URL": "https://openrouter.ai/api/v1",
-    // Free models, asked one after the other until one answers. openrouter/free is any free model.
-    "BRAIN_MODEL": "particle-ai/particle-1:free, google/gemma-4-31b-it:free, nvidia/nemotron-3.5-super-vl:free, google/gemma-4-26b-a4b-it:free, openrouter/free",
-    "DAILY_PER_VISITOR": "20"
-  }
+    // The cheapest DeepSeek, from the cheapest company. The free ones only help out when it doesn't answer.
+    "BRAIN_MODEL": "deepseek/deepseek-v4.1-flash-1214, particle-ai/particle-1:free, google/gemma-4-31b-it:free",
+    // Answers in 24 hours: for one visitor, and for all together, so that nobody can empty the purse.
+    "DAILY_PER_VISITOR": "8",
+    "DAILY_FOR_ALL": "2000"
+  },
+  // Counts the answers. Its table: web/schema.sql
+  "d1_databases": [{ "binding": "DB", "database_name": "nihonic", "database_id": "7c4a2289-fb50-45d9-91a8-699fe019f8b8" }]
   // Secret, never in here: OPENROUTER_KEY
 }

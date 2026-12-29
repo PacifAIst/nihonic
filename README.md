@@ -5,7 +5,7 @@
 A light Japanese conversation trainer that corrects you: a website, an Android app that also works with the screen
 locked, and a fully offline package for PCs.
 
-**Website:** https://nihonic.pages.dev. ARCHITECTURE.md has the plan and the reasons.
+**Website:** https://nihonic.pages.dev. ARCHITECTURE.md has the reasons, docs/PLAN.md what comes next.
 
 | Step | What | State |
 | --- | --- | --- |
