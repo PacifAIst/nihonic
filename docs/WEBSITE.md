@@ -2,8 +2,8 @@
 
 About five minutes, no terminal. The names of buttons on other people's sites may change.
 
-1. **OpenRouter:** create an API key at https://openrouter.ai/settings/keys and copy it. Set its credit limit to $0 if
-   the account has credit: the website only uses free models.
+1. **OpenRouter:** create an API key at https://openrouter.ai/settings/keys and copy it. If the
+   account has credit, give the key a low limit there. The website only uses free models, so it should never spend any.
 2. **Cloudflare:** Workers & Pages > Create > import the GitHub repository `nihonic` > Deploy. From then on, every change
    on GitHub goes live by itself.
 3. In the new Worker: Settings > Variables and Secrets. Add an entry of the type *Secret* with the name
