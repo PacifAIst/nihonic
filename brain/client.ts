@@ -13,6 +13,9 @@ export interface Provider {
   strict?: boolean;
   timeoutMs?: number;
   fetch?: typeof fetch;
+  /** Gets what every request cost, in dollars, if the provider says so. OpenRouter does. */
+  cost?(usd: number): void;
+  signal?: AbortSignal;
 }
 
 export type Trouble = 'quota' | 'busy' | 'auth' | 'nonsense';
@@ -66,9 +69,10 @@ async function call(p: Provider, msgs: Message[], temperature: number): Promise<
         max_tokens: 3000,
         response_format: { type: 'json_schema', json_schema: { name: 'reply', strict: true, schema: SCHEMA } },
       }),
-      signal: AbortSignal.timeout(p.timeoutMs ?? 40_000),
+      signal: p.signal ?? AbortSignal.timeout(p.timeoutMs ?? 40_000),
     });
   } catch (e) {
+    if (p.signal?.aborted) throw e;
     throw new BrainError('busy', String(e));
   }
   const body = await res.text();
@@ -79,7 +83,8 @@ async function call(p: Provider, msgs: Message[], temperature: number): Promise<
     throw new BrainError(res.status === 401 || res.status === 403 ? 'auth' : 'busy', detail);
   }
   try {
-    const o = JSON.parse(body) as { model?: string; error?: { message?: string }; choices?: { message?: { content?: string | null } }[] };
+    const o = JSON.parse(body) as { usage?: { cost?: number }; model?: string; error?: { message?: string }; choices?: { message?: { content?: string | null } }[] };
+    if (typeof o.usage?.cost === 'number') p.cost?.(o.usage.cost);
     const text = o.choices?.[0]?.message?.content;
     if (typeof text === 'string' && text) return { text, model: o.model ?? p.model };
     throw new BrainError('busy', o.error?.message ?? 'empty answer');

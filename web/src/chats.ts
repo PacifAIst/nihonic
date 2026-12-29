@@ -36,3 +36,5 @@ export function markdown(c: Chat): string {
   return [...head, ...body].join('\n');
 }
 export const filename = (c: Chat) => `nihonic-${c.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || c.id}.md`;
+/** The sound of one answer: nihonic-Cinema-3.mp3 */
+export const soundname = (c: Chat, i: number) => filename(c).replace(/md$/, '').slice(0, -1) + `-${i + 1}.mp3`;

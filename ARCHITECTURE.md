@@ -63,18 +63,20 @@ an identity of their own, so that the real Nihonic can be installed next to them
 
 ## Public website
 
-    web/src -> esbuild -> web/dist -> Cloudflare's static files
-    browser -> POST /api/talk -> worker/api.ts -> Quota (Durable Object) -> brain/ -> OpenRouter
+    web/src -> esbuild -> web/dist -> Cloudflare Pages
+    browser -> POST /api/talk -> web/src/server.ts -> worker/api.ts -> brain/ -> OpenRouter
 
 - **No framework.** Svelte or Preact were the plan. One page with a list and a form needs neither: the whole first visit is
-  17 KB, compressed, against a limit of 400. The build fails above 40.
-- **Workers instead of Pages.** The same Worker serves the page, the proxy and the Telegram bot, and one import from GitHub
-  deploys all three.
+  29 KB, compressed, against a limit of 400. The build fails above 40.
+- **Pages, with a single server file.** All other files go out without running any code. The Telegram bot is a Worker of its own.
+- **The same page is the Android app.** `web/build.mjs --app` builds it for the APK. `native.ts` is the only door to Android.
 - **Voice.** The browser writes down the speech and reads the answers aloud. If it can do that on the device (Chrome and Edge
-  since version 139, after a download), the website asks for that. Otherwise the page says who gets the sound.
-- **Chats are never stored**, neither here nor on the device. A setting keeps them in the tab until it is closed.
-- **Fair shares.** 20 answers per visitor and day, 6 a minute. Visitors are counted as a hash with a random salt, and both are
-  deleted at midnight UTC. Once OpenRouter says that the day is used up, nobody asks it again until then.
+  since version 139, after a download), the website asks for that. Otherwise a pop-up says who gets the sound.
+- **MP3.** In the app, Android writes the voice into a file and `mp3.ts` packs it, on the phone. Browsers can't record their
+  own voices and Cloudflare has no Japanese one left, so on the website it needs a paid model and is off: docs/WEBSITE.md.
+- **Chats are never stored** on the website, neither here nor on the device. A setting keeps them in the tab until it is closed.
+- **Fair shares.** 20 answers per visitor and day, 6 a minute, counted in the memory of the server as a hash with a random salt;
+  both are gone at midnight UTC. Once OpenRouter says that the day is used up, nobody asks it again until then.
 - Keys of your own are for the apps. A website should not ask for them.
 - How it looks, and why: [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -83,8 +85,23 @@ an identity of their own, so that the real Nihonic can be installed next to them
   something else.
 - Free models allow 20 requests a minute and 50 a day *for all visitors together*, 1,000 a day once the account has
   bought $10 of credit. When the day is used up, the site says so and points to the downloads.
-- A line that can't be closed says that this is a free demo with mistakes. Below it, the page points to the Android app and
-  the PC package, for people's own keys or local models. The privacy page says where messages and voices go.
+- "Free ?" always stands in the top line. The pop-up says that free means low quality and why, and points to the Android app
+  and the PC package, for people's own keys or local models. The privacy page says where messages and voices go.
+
+## Dictionary
+
+JMdict, the whole of it: 219,579 words, with meanings in English, German, Spanish and French. `dict/update.ts` makes one packed
+file of 7 MB from it, and `dict/build.mjs` cuts that into about 900 small files. A search loads two or three of them, a few KB
+each, so it works on slow phones and slow networks. The app has all of them inside; the website can keep them for later.
+
+- Search in kanji, kana, romaji (`taberu`, `koohii`) or a meaning. Common words come first.
+- A tap on a word in an answer finds it whatever its form: 食べませんでした is 食べる. No tokenizer: `origins()` undoes the
+  endings, and the longest word that exists wins. TinySegmenter from the first plan only cuts, and often in the wrong place.
+
+## Languages
+
+The menus speak 12 languages, one small file each (`web/lang`). A test checks that none lacks a text. They were written by an
+AI; corrections by native speakers are welcome.
 
 ## Telegram and WhatsApp
 

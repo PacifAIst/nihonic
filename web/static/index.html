@@ -16,34 +16,22 @@
 <body>
 <header class="top">
   <button id="menu" class="icon" aria-controls="drawer" aria-expanded="false"></button>
-  <a class="brand" href="/"><svg viewBox="24 20 66 68" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="10.5" stroke-linecap="round"><path d="M33.5 29.5C29.5 45 29.5 63 33.5 78.5"/><path d="M51.5 33.5C60.5 36 70.5 36 79.5 33"/><path d="M50 63.5C49.5 77 65 81 80.5 75.5"/></g><circle cx="66" cy="54.5" r="9.2" fill="#d7002a"/></svg><span>Nihonic</span></a>
-  <button id="now" class="now" aria-controls="drawer"></button>
-  <p id="strip" class="strip"></p>
+  <button id="who" class="brand" aria-controls="drawer"><svg viewBox="24 20 66 68" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="10.5" stroke-linecap="round"><path d="M33.5 29.5C29.5 45 29.5 63 33.5 78.5"/><path d="M51.5 33.5C60.5 36 70.5 36 79.5 33"/><path d="M50 63.5C49.5 77 65 81 80.5 75.5"/></g><circle cx="66" cy="54.5" r="9.2" fill="#d7002a"/></svg><span><b>Nihonic</b><small id="now"></small></span></button>
+  <button id="brain" class="chip"></button>
+  <button id="book" class="icon"></button>
+  <button id="theme" class="icon"></button>
 </header>
-
 <nav id="drawer" class="drawer"></nav>
 <div id="shade" class="shade" hidden></div>
-
-<main>
-  <p id="demo" class="demo"></p>
-  <div id="talk" class="talk" role="log" aria-live="polite"></div>
-</main>
-
+<main id="talk" role="log" aria-live="polite"></main>
 <form id="say" class="say" autocomplete="off">
   <button type="button" id="newer" class="newer" hidden></button>
-  <p id="hint" class="hint" role="status"></p>
-  <div class="row">
-    <div class="box">
-      <textarea id="text" rows="1" lang="ja" maxlength="500" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></textarea>
-      <button type="button" id="clear" class="icon" hidden></button>
-    </div>
-    <button type="button" id="sun" class="sun"></button>
-  </div>
-  <fieldset id="modes" class="pick"></fieldset>
+  <button type="button" id="mode" class="icon"></button>
+  <textarea id="text" rows="1" lang="ja" maxlength="500" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></textarea>
+  <button type="button" id="mic" class="mic"></button>
 </form>
-
-<dialog id="settings" class="settings"></dialog>
-<div id="toast" class="toast" role="status"></div>
-<noscript><p class="demo">Nihonic needs JavaScript.</p></noscript>
+<dialog id="panel" class="panel"></dialog>
+<div id="pop" class="pop" role="status" hidden></div>
+<noscript>Nihonic needs JavaScript.</noscript>
 </body>
 </html>

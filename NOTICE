@@ -40,6 +40,19 @@ PARTS BY OTHER PEOPLE (website)
 Lucide icons (web/src/icons.ts)                Lucide Icons and Contributors   ISC
     https://lucide.dev/license
 
+wasm-media-encoders 0.7.0 (MP3 in the app)     arseneyr                       MIT
+    https://github.com/arseneyr/wasm-media-encoders
+LAME, inside it                                The LAME Project               LGPL-2.0-or-later
+    https://lame.sourceforge.io
+
+
+DICTIONARY (dict/)
+
+JMdict, by the Electronic Dictionary Research and Development Group (EDRDG), used under the group's licence, CC BY-SA 4.0.
+    https://www.edrdg.org/edrdg/licence.html
+Taken from jmdict-simplified 3.6.2 by Dmitry Shpika. The packed file and the small files made from it stay under CC BY-SA 4.0.
+    https://github.com/scriptin/jmdict-simplified
+
 
 SAMPLE RECORDING (android/voicetest/sample.wav)
 

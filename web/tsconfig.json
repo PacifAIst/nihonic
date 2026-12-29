@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "lib": ["es2022", "dom", "dom.iterable"], "types": ["node"] },
-  "include": ["src", "*.test.ts"]
+  "compilerOptions": { "lib": ["es2022", "dom", "dom.iterable"], "types": ["node"], "resolveJsonModule": true },
+  "include": ["src", "*.test.ts", "smoke.ts"]
 }

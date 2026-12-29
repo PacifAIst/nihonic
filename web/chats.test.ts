@@ -1,11 +1,12 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { audit } from '../brain/contract.ts';
 import { filename, fresh, markdown, ordered, turns, type Chat } from './src/chats.ts';
 import { joined } from './src/voice.ts';
-import { STARTERS, words } from './src/words.ts';
+import { LANGUAGES, STARTERS } from './src/words.ts';
 
 const chat = (): Chat => ({ ...fresh({ language: 'es', level: 'beginner', tone: 'formal' }, new Date(2026, 11, 29, 5, 7).getTime()), lines: [
   { role: 'user', text: 'きのう映画を見ます', fix: { ja: 'きのう{映画|えいが}を{見|み}ました。', why: 'Ayer es pasado.' } },
@@ -44,6 +45,14 @@ test('what a phone hears twice is written once', () => {
 
 test('the first sentences follow our own rules', () => {
   for (const [tone, all] of Object.entries(STARTERS)) for (const s of all) assert.deepEqual(audit(s).map(p => p.text), [], `${tone}: ${s}`);
-  const keys = (o: object): string => Object.entries(o).map(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) ? k + keys(v) : k).join();
-  assert.equal(keys(words('es')), keys(words('en')));
+});
+
+test('every language has every text, with the same gaps', () => {
+  const read = (code: string) => JSON.parse(readFileSync(new URL(`./lang/${code}.json`, import.meta.url), 'utf8')) as Record<string, string>;
+  const gaps = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(), en = read('en');
+  for (const [code] of LANGUAGES) {
+    const o = read(code);
+    assert.deepEqual(Object.keys(o).sort(), Object.keys(en).sort(), code);
+    for (const k in en) assert.ok(o[k] && gaps(o[k]!) === gaps(en[k]!), `${code}: ${k}`);
+  }
 });

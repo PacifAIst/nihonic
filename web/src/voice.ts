@@ -1,6 +1,39 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
-/** Ears and mouth of the browser. The Android app and the offline package have their own. */
+/** Ears and mouth: those of the browser, or those of the Android app, which also work with the screen off. */
+import { call, inApp, on } from './native.ts';
+
+export type Mode = 'free' | 'hold' | 'tap';
+export type State = 'idle' | 'loading' | 'listening' | 'hearing' | 'writing';
+/** nothing: no words came. silence: hands-free gave up. */
+export type Trouble = 'nothing' | 'silence' | 'blocked' | 'service';
+export interface VoiceInfo { id: string; name: string; local: boolean; /** 0 normal, 1 high, 2 best; nothing if the system does not say. */ quality?: number; engine?: string }
+export interface Events {
+  state(s: State): void;
+  /** What it understands so far. */
+  words(text: string): void;
+  heard(text: string): void;
+  trouble(why: Trouble): void;
+  /** The voice has finished, or could not speak. */
+  spoken(): void;
+  /** How loud it is, 0 to 1. */
+  level(x: number): void;
+  voices(): void;
+}
+export interface Talker {
+  can: boolean;
+  /** Hands-free: listens until stopped, and pauses while an answer is on its way. Hold and tap: begins one sentence. */
+  start(mode: Mode): void;
+  /** Hold and tap: the sentence is over. */
+  finish(): void;
+  /** Forgets what is being said. */
+  cancel(): void;
+  say(text: string, voice: string, rate: number): void;
+  hush(): void;
+  voices(): VoiceInfo[];
+}
+
+// ---- The browser ----
 
 interface Result { isFinal: boolean; 0: { transcript: string } }
 interface Recognizer {
@@ -16,10 +49,9 @@ const w = globalThis as unknown as { SpeechRecognition?: RecognizerClass; webkit
 const Class = w.SpeechRecognition ?? w.webkitSpeechRecognition;
 const JAPANESE: Where = { langs: ['ja-JP'], processLocally: true };
 
-export const canHear = !!Class;
-
 /** Whether this browser can write down Japanese without sending the sound away: yes, after a download, or no. */
 export async function local(): Promise<'yes' | 'download' | 'no'> {
+  if (inApp) return 'no';
   try {
     const s = await Class?.available?.(JAPANESE);
     return s === 'available' ? 'yes' : s === 'downloadable' || s === 'downloading' ? 'download' : 'no';
@@ -40,59 +72,119 @@ export function joined(results: ArrayLike<Result>): string {
   return all;
 }
 
-export type End = 'done' | 'nothing' | 'blocked' | 'service' | 'aborted';
-export interface Ear { stop(): void; abort(): void }
-
-/** Listens once. Without `long`, the browser itself notices the end of the sentence. */
-export function listen(o: { long: boolean; local: boolean; heard(text: string): void; voice(on: boolean): void; ended(why: End, text: string): void }): Ear {
-  const r = new Class!();
-  let text = '', why: End | '' = '', over = false, late = 0;
-  const finish = () => {
-    if (over) return;
-    over = true;
-    clearTimeout(late);
-    o.ended(why || (text ? 'done' : 'nothing'), text);
-  };
-  r.lang = 'ja-JP';
-  r.interimResults = true;
-  r.continuous = o.long;
-  if (o.local) r.processLocally = true;
-  r.onresult = e => { if (!over) o.heard(text = joined(e.results)); };
-  r.onspeechstart = () => o.voice(true);
-  r.onspeechend = () => o.voice(false);
-  r.onerror = e => {
-    if (e.error === 'not-allowed' || e.error === 'audio-capture') why = 'blocked';
-    else if (e.error === 'aborted') why = 'aborted';
-    else if (e.error !== 'no-speech' && !text) why = 'service';
-  };
-  r.onend = finish;
-  try { r.start(); } catch { why = 'service'; setTimeout(finish); }
-  return {
-    // Some browsers forget to say that they are done.
-    stop() { try { r.stop(); } catch { /* It never started. */ } late = setTimeout(finish, 3000) as unknown as number; },
-    abort() { why = 'aborted'; try { r.abort(); } catch { /* It never started. */ } finish(); },
-  };
-}
-
 const mouth = globalThis.speechSynthesis as SpeechSynthesis | undefined;
-/** Voices on the device first: they work offline, and nobody else hears what they say. */
-export const voices = () => (mouth?.getVoices() ?? []).filter(v => /^ja([-_]|$)/i.test(v.lang)).sort((a, b) => Number(b.localService) - Number(a.localService));
-export const onVoices = (f: () => void) => mouth?.addEventListener?.('voiceschanged', f);
-export const hush = () => mouth?.cancel();
 
-/** Calls back once, when it has finished or can't speak. */
-export function say(text: string, name: string, rate: number, done: () => void): void {
-  const all = voices();
-  let over = false;
-  const end = () => { if (!over) { over = true; clearTimeout(late); done(); } };
-  // Some voices never say that they are done.
-  const late = setTimeout(end, 4000 + text.length * 450 / rate);
-  if (!mouth || !all.length) return end();
-  mouth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'ja-JP';
-  u.voice = all.find(v => v.name === name) ?? all[0]!;
-  u.rate = rate;
-  u.onend = u.onerror = end;
-  mouth.speak(u);
+class Browser implements Talker {
+  can = !!Class;
+  private ear: Recognizer | null = null;
+  private silences = 0;
+  private readonly to: Events;
+  private readonly here: () => boolean;
+  constructor(to: Events, here: () => boolean) {
+    this.to = to;
+    this.here = here;
+    mouth?.addEventListener?.('voiceschanged', () => to.voices());
+  }
+
+  start(mode: Mode) { this.silences = 0; this.listen(mode); }
+
+  private listen(mode: Mode) {
+    if (this.ear || !Class) return;
+    this.hush();
+    const r = this.ear = new Class(), to = this.to;
+    let text = '', why: Trouble | '' = '', late = 0;
+    const end = () => {
+      if (this.ear !== r) return;
+      this.ear = null;
+      clearTimeout(late);
+      if (text && !why) { to.state('idle'); this.silences = 0; return to.heard(text); }
+      if (!why && mode === 'free' && ++this.silences < 3) return this.listen(mode);
+      to.state('idle');
+      to.trouble(why || (mode === 'free' ? 'silence' : 'nothing'));
+    };
+    r.lang = 'ja-JP';
+    r.interimResults = true;
+    r.continuous = mode !== 'free';
+    if (this.here()) r.processLocally = true;
+    r.onresult = e => { if (this.ear === r) to.words(text = joined(e.results)); };
+    r.onspeechstart = () => { if (this.ear === r) to.state('hearing'); };
+    r.onspeechend = () => { if (this.ear === r) to.state('listening'); };
+    r.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'audio-capture') why = 'blocked';
+      else if (e.error !== 'no-speech' && e.error !== 'aborted' && !text) why = 'service';
+    };
+    r.onend = end;
+    this.finish = () => {
+      try { r.stop(); } catch { /* It never started. */ }
+      // Some browsers forget to say that they are done.
+      late = setTimeout(end, 3000) as unknown as number;
+    };
+    try { r.start(); to.state('listening'); } catch { why = 'service'; setTimeout(end); }
+  }
+
+  finish() { /* Set by listen(). */ }
+
+  cancel() {
+    const r = this.ear;
+    this.ear = null;
+    try { r?.abort(); } catch { /* It never started. */ }
+    if (r) this.to.state('idle');
+  }
+
+  voices(): VoiceInfo[] {
+    return (mouth?.getVoices() ?? []).filter(v => /^ja([-_]|$)/i.test(v.lang)).map(v => ({ id: v.voiceURI || v.name, name: v.name, local: v.localService }))
+      .sort((a, b) => Number(b.local) - Number(a.local));
+  }
+
+  private speaking = 0;
+  say(text: string, voice: string, rate: number) {
+    const turn = ++this.speaking, all = (mouth?.getVoices() ?? []).filter(v => /^ja([-_]|$)/i.test(v.lang));
+    let late = 0;
+    const end = () => { clearTimeout(late); if (turn === this.speaking) { this.speaking++; this.to.spoken(); } };
+    // Some voices never say that they are done.
+    late = setTimeout(end, 4000 + text.length * 450 / rate) as unknown as number;
+    if (!mouth || !all.length) return void setTimeout(end);
+    mouth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    u.voice = all.find(v => (v.voiceURI || v.name) === voice) ?? all.find(v => v.localService) ?? all[0]!;
+    u.rate = rate;
+    u.onend = u.onerror = end;
+    mouth.speak(u);
+  }
+  hush() { this.speaking++; mouth?.cancel(); }
 }
+
+// ---- The app ----
+
+let recordings = 0;
+/** The app writes what the voice says into a WAV file, which only this page can load. */
+export function record(text: string, voice: string, rate: number): Promise<ArrayBuffer> {
+  const id = ++recordings;
+  return new Promise((resolve, reject) => {
+    on(`wav${id}`, (ok: boolean) => ok ? fetch(`/wav/${id}`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('no sound'))).then(resolve, reject) : reject(new Error('no voice')));
+    call('record', { id, text, voice, rate });
+  });
+}
+
+class App implements Talker {
+  can = true;
+  private list: VoiceInfo[] = [];
+  constructor(to: Events) {
+    on('state', (s: State) => to.state(s));
+    on('heard', (s: string) => to.heard(s));
+    on('trouble', (s: Trouble) => to.trouble(s));
+    on('spoken', () => to.spoken());
+    on('level', (x: number) => to.level(x));
+    on('voices', (l: VoiceInfo[]) => { this.list = l; to.voices(); });
+    call('voices');
+  }
+  start(mode: Mode) { call('listen', mode); }
+  finish() { call('finish'); }
+  cancel() { call('cancel'); }
+  say(text: string, voice: string, rate: number) { call('say', { text, voice, rate }); }
+  hush() { call('hush'); }
+  voices() { return this.list; }
+}
+
+export const talker = (to: Events, here: () => boolean): Talker => inApp ? new App(to) : new Browser(to, here);

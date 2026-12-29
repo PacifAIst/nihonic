@@ -1,31 +1,49 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
-/** Builds the website into web/dist. Fails if it gets too heavy for an old phone. */
+/**
+ * Builds the website into web/dist, or with --app the page inside the Android app into android/app/out/www.
+ * Fails if it gets too heavy for an old phone.
+ */
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
+import { buildDict } from '../dict/build.mjs';
 
-const at = p => fileURLToPath(new URL(p, import.meta.url));
-const SCRIPT = 20_000, PAGE = 40_000;
+const app = process.argv.includes('--app');
+const at = p => fileURLToPath(new URL(p, import.meta.url)), out = p => at((app ? '../android/app/out/www/' : 'dist/') + p);
+const SCRIPT = 26_000, PAGE = 40_000;
 /** Browsers of about 2020. Android updates its browser even on old phones. */
 const target = ['chrome80', 'firefox78', 'safari15'];
+const common = { bundle: true, minify: true, format: 'esm', target, legalComments: 'none', define: { APP: String(app) } };
 
-await rm(at('dist'), { recursive: true, force: true });
-await mkdir(at('dist'));
-await cp(at('static'), at('dist'), { recursive: true });
-await build({ entryPoints: [at('src/app.ts'), at('static/app.css')], outdir: at('dist'), entryNames: '[name]', bundle: true, minify: true, format: 'esm', target, allowOverwrite: true, legalComments: 'none' });
+await rm(out(''), { recursive: true, force: true });
+await mkdir(out('dict'), { recursive: true });
+await cp(at('static'), out(''), { recursive: true });
+await cp(at('lang'), out('lang'), { recursive: true });
+// Only the app makes MP3 files itself, so only there the encoder is loaded, and only when somebody wants one.
+await build({ ...common, entryPoints: [at('src/app.ts'), at('static/app.css')], outdir: out(''), entryNames: '[name]', chunkNames: '[name]', splitting: true, allowOverwrite: true });
+if (app) await cp(at('../node_modules/wasm-media-encoders/wasm/mp3.wasm'), out('mp3.wasm')); else await rm(out('mp3.js'), { force: true });
+const { meta } = await buildDict(out('dict'));
 
-const files = (await readdir(at('dist'))).filter(f => !f.startsWith('_')).sort();
-const bytes = new Map(await Promise.all(files.map(async f => [f, await readFile(at(`dist/${f}`))])));
-const hash = createHash('sha256');
-for (const [name, b] of bytes) hash.update(name).update(b);
-const shell = files.filter(f => !/512/.test(f)).map(f => f === 'index.html' ? '/' : '/' + f.replace(/\.html$/, ''));
-const worker = (await readFile(at('src/sw.js'), 'utf8')).replace("'VERSION'", JSON.stringify(hash.digest('hex').slice(0, 12))).replace("['FILES']", JSON.stringify(shell));
-await writeFile(at('dist/sw.js'), worker);
-
+const files = (await readdir(out(''), { withFileTypes: true })).filter(f => f.isFile() && !f.name.startsWith('_')).map(f => f.name).sort();
+const bytes = new Map(await Promise.all(files.map(async f => [f, await readFile(out(f))])));
 const gz = f => gzipSync(bytes.get(f)).length;
+
+if (app) {
+  // The app needs none of this.
+  for (const f of ['_headers', 'manifest.webmanifest', 'privacy.html', 'icon-512.png', 'square-512.png', 'icon-192.png']) await rm(out(f), { force: true });
+} else {
+  await build({ ...common, entryPoints: [at('src/server.ts')], outfile: out('_worker.js'), target: 'es2022' });
+  await writeFile(out('_routes.json'), JSON.stringify({ version: 1, include: ['/api/*'], exclude: [] }));
+  const hash = createHash('sha256');
+  for (const [name, b] of bytes) hash.update(name).update(b);
+  for (const f of (await readdir(at('lang'))).sort()) hash.update(await readFile(at(`lang/${f}`)));
+  const shell = files.filter(f => !/512/.test(f)).map(f => f === 'index.html' ? '/' : '/' + f.replace(/\.html$/, ''));
+  const worker = (await readFile(at('src/sw.js'), 'utf8')).replace("'VERSION'", JSON.stringify(hash.digest('hex').slice(0, 12))).replace("['FILES']", JSON.stringify(shell)).replace("'DICT'", JSON.stringify(meta.date));
+  await writeFile(out('sw.js'), worker);
+}
 const first = ['index.html', 'app.css', 'app.js', 'icon.svg'].reduce((n, f) => n + gz(f), 0);
-console.log(`script ${gz('app.js')} bytes, first visit ${first} bytes (gzip), script with brotli ${brotliCompressSync(bytes.get('app.js')).length}`);
-if (gz('app.js') > SCRIPT || first > PAGE) throw new Error('The website has become too heavy.');
+console.log(`script ${gz('app.js')} bytes, first visit ${first} bytes (gzip), script with brotli ${brotliCompressSync(bytes.get('app.js')).length}, ${meta.entries} words`);
+if (gz('app.js') > SCRIPT || first > PAGE) throw new Error('Nihonic has become too heavy.');

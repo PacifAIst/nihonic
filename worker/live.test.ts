@@ -11,17 +11,16 @@ const { outputFiles } = await build({ entryPoints: ['worker/index.ts'], bundle: 
 const sent: { method: string; body: any }[] = [];
 let slow = 0, asked = 0;
 
-const vars = { TELEGRAM_TOKEN: 'T', OPENROUTER_KEY: 'K', BRAIN_URL: 'https://openrouter.ai/api/v1', BRAIN_MODEL: 'openrouter/free', DAILY_PER_CHAT: '20', DAILY_PER_VISITOR: '2', DONATE_URL: 'https://donate.test/' };
+const vars = { TELEGRAM_TOKEN: 'T', OPENROUTER_KEY: 'K', BRAIN_URL: 'https://openrouter.ai/api/v1', BRAIN_MODEL: 'openrouter/free', DAILY_PER_CHAT: '20', DONATE_URL: 'https://donate.test/' };
 const mf = new Miniflare({
   workers: [{
     config: {
       name: 'nihonic', compatibilityDate: '2026-12-01',
       env: {
         CHAT: { type: 'durable-object', worker: 'nihonic', exportName: 'Chat' },
-        QUOTA: { type: 'durable-object', worker: 'nihonic', exportName: 'Quota' },
         ...Object.fromEntries(Object.entries(vars).map(([k, value]) => [k, { type: 'text' as const, value }])),
       },
-      exports: { Chat: { type: 'durable-object', storage: 'sqlite' }, Quota: { type: 'durable-object', storage: 'sqlite' } },
+      exports: { Chat: { type: 'durable-object', storage: 'sqlite' } },
       manifest: { mainModule: 'index.js', modules: { 'index.js': { type: 'esm', contents: outputFiles[0]!.text } } },
     },
     dev: { outboundService: { type: 'fetcher', handler: world } },
@@ -85,15 +84,4 @@ test('one visit connects the bot', async () => {
   const hook = sent.find(s => s.method === 'setWebhook')!.body;
   assert.deepEqual([hook.url, hook.secret_token], ['https://n.test/telegram', await hookSecret('T')]);
   assert.ok(!page.includes(await hookSecret('T')));
-});
-
-test('the website shares the day fairly', async () => {
-  const say = async (ip: string, origin = 'https://n.test') => {
-    const res = await mf.dispatchFetch('https://n.test/api/talk', { method: 'POST', headers: { origin, 'cf-connecting-ip': ip },
-      body: JSON.stringify({ level: 'beginner', tone: 'formal', language: 'en', turns: [{ role: 'user', text: 'はい' }] }) });
-    const o = await res.json() as any;
-    return o.error ?? `${o.ja} ${o.left}`;
-  };
-  assert.deepEqual([await say('1.1.1.1'), await say('1.1.1.1'), await say('1.1.1.1'), await say('2.2.2.2')], ['「はい」ですね。 1', '「はい」ですね。 0', 'you', '「はい」ですね。 1']);
-  assert.equal(await say('3.3.3.3', 'https://other.test'), 'bad');
 });

@@ -5,15 +5,15 @@
 A light Japanese conversation trainer that corrects you: a website, an Android app that also works with the screen
 locked, and a fully offline package for PCs.
 
-**Status:** the website, a Telegram bot, and a voice test for Android. ARCHITECTURE.md has the plan and the reasons.
+**Website:** https://nihonic.pages.dev. ARCHITECTURE.md has the plan and the reasons.
 
 | Step | What | State |
 | --- | --- | --- |
 | 1 | Android voice test: locked screen, volume key, memory | runs on a real phone since 29 December 2026 |
 | 2 | Prompt, schema, parser | done, except for the model comparison |
 | + | Telegram bot: [docs/TELEGRAM.md](docs/TELEGRAM.md) | built and tested, not online yet |
-| 3 | Website and proxy: [docs/WEBSITE.md](docs/WEBSITE.md) | built and tested, not online yet |
-| 4 | Dictionary | |
+| 3 | Website and proxy: [docs/WEBSITE.md](docs/WEBSITE.md) | online |
+| 4 | Dictionary, 12 languages | done |
 | 5 | Full voice loop on Android, and Nihonic inside WhatsApp and other apps | |
 | 6 | Export, accessibility, documentation, release | |
 | 7 | Offline package for Windows, macOS and Linux | |

@@ -1,0 +1,24 @@
+{
+  // The Telegram bot. The website is in ../wrangler.jsonc
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "nihonic-bot",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  // Logs would hold what people write.
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "CHAT", "class_name": "Chat" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Chat"] }],
+  // Only for voice messages: Whisper, inside Cloudflare's free daily allowance.
+  "ai": { "binding": "AI" },
+  "vars": {
+    "BRAIN_URL": "https://openrouter.ai/api/v1",
+    "BRAIN_MODEL": "openrouter/free",
+    // The bot and the website share the free answers of your OpenRouter account.
+    "DAILY_PER_CHAT": "20",
+    "DONATE_URL": "https://whydonate.com/fundraising/support-100-free-open-source-github-repositories"
+  }
+  // Secrets, never in here: TELEGRAM_TOKEN and OPENROUTER_KEY
+}
