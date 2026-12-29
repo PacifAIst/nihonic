@@ -84,7 +84,7 @@ test('the website shares the day fairly, and forgets everybody at midnight', asy
 
 test('eight answers in 24 hours for an address, and a limit for all together', async () => {
   const sql = new DatabaseSync(':memory:');
-  sql.exec(readFileSync(new URL('../web/schema.sql', import.meta.url), 'utf8'));
+  sql.exec(String(readFileSync('web/schema.sql')));
   // D1 is SQLite with another way to ask.
   const db: Db = { prepare: q => ({ bind: (...v) => ({ run: async () => ({ meta: { changes: Number(sql.prepare(q).run(...v as string[]).changes) } }), first: async <T>() => (sql.prepare(q).get(...v as string[]) ?? null) as T | null }) }) };
   let now = 1e12;

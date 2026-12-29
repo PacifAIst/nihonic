@@ -16,7 +16,7 @@ locked, and a fully offline package for PCs.
 | 5 | Android app, also from the text menu of WhatsApp and other apps | first version |
 | + | Telegram bot: [docs/TELEGRAM.md](docs/TELEGRAM.md) | built and tested, not online yet |
 | 6 | MP3 and Markdown export | done in the app; MP3 on the website is optional |
-| 7 | Offline package for Windows, macOS and Linux: `pc/` | first version |
+| 7 | Offline package for Windows, macOS and Linux: `pc/` | first version, in the [release](https://github.com/PacifAIst/nihonic/releases/latest) |
 | 8 | Optional ML Kit and Edge TTS voices | |
 
 ## Test

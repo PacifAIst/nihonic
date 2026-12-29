@@ -2,12 +2,6 @@
 
 What is done is described in [ARCHITECTURE.md](../ARCHITECTURE.md). This is what comes next.
 
-## Now
-
-- Offline package for Windows, macOS and Linux: one zip each, with speech recognition, a voice and the dictionary inside. The AI is the
-  user's own local server (LM Studio, Ollama).
-- First release on GitHub with the Android app and the three zips. The website links to them.
-
 ## Later
 
 - **Premium, if the website gets used.** Today everybody gets 8 answers in 24 hours, and Nihonic pays for them. An idea: a paid plan
