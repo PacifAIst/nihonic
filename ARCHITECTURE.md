@@ -18,6 +18,11 @@ why hold and tap get ready as soon as the app is open. The microphone itself is 
 stays on for a minute afterwards, or as long as the screen is off, so that no first syllable is lost. Left alone, everything
 ends by itself: hands-free after 5 minutes of silence, the volume key after 10.
 
+**Proactive** is hands-free plus a clock in the page. After 8 to 14 seconds of silence, depending on the level, the page asks the AI
+for a question about the topic of the chat (`nudge` in `brain/prompt.ts`). The second question in a row is easier, the third
+changes the angle, and then it stops, because every question costs an answer. Whoever starts to talk meanwhile goes first. Android
+knows nothing of all this; it only closes the microphone before the page speaks (`pause`).
+
 **Any phone from Android 7 on**, 64-bit and 32-bit, because some phones run a 32-bit Android on a 64-bit chip. The page needs a
 WebView of 2020 (version 80), which the Play Store updates even on old phones; without one, the app says so. No phone model gets
 special treatment; what differs between makers is handled by trying a second way, as with the volume key.
@@ -83,7 +88,7 @@ so that a release with a real key can be installed next to them later.
     browser -> POST /api/talk -> web/src/server.ts -> worker/api.ts -> brain/ -> OpenRouter
 
 - **No framework.** Svelte or Preact were the plan. One page with a list and a form needs neither: the whole first visit is
-  35 KB, compressed, against a limit of 400. The build fails above 40.
+  37 KB, compressed, against a limit of 400. The build fails above 40.
 - **Pages, with a single server file.** All other files go out without running any code. The Telegram bot is a Worker of its own.
 - **The same page is the Android app.** `web/build.mjs --app` builds it for the APK. `native.ts` is the only door to Android.
 - **Voice.** The browser writes down the speech and reads the answers aloud. If it can do that on the device (Chrome and Edge

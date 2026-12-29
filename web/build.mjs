@@ -13,7 +13,7 @@ import { buildDict } from '../dict/build.mjs';
 
 const app = process.argv.includes('--app');
 const at = p => fileURLToPath(new URL(p, import.meta.url)), out = p => at((app ? '../android/out/www/' : 'dist/') + p);
-const SCRIPT = 32_000, PAGE = 40_000;
+const SCRIPT = 34_000, PAGE = 40_000;
 /** Browsers of about 2020. Android updates its browser even on old phones. */
 const target = ['chrome80', 'firefox78', 'safari15'];
 const common = { bundle: true, minify: true, format: 'esm', target, legalComments: 'none', define: { APP: String(app) } };

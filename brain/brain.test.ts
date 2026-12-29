@@ -66,6 +66,16 @@ test('the prompt knows level, tone and language, and only recent turns are sent'
   assert.equal(m.at(-1)!.content, '39');
 });
 
+test('a silent learner: the AI gets the topic, turns alternate, and it is told to ask once', () => {
+  const u = (text: string) => ({ role: 'user' as const, text }), a = (text: string) => ({ role: 'assistant' as const, text });
+  const m = messages({ ...S, nudge: 2 }, [a('何が好きですか。'), u('映画です'), a('いいですね。'), a('どんな映画ですか。')]);
+  assert.deepEqual(m.slice(1).map(x => x.content), ['[silence]', '何が好きですか。', '映画です', 'いいですね。', '[silence]', 'どんな映画ですか。', '[silence]']);
+  assert.ok(m.slice(1).every((x, i) => x.role === (i % 2 ? 'assistant' : 'user')));
+  assert.match(m[0]!.content, /NOW:[^]*something easier/);
+  assert.match(messages({ ...S, nudge: 1 }, [])[0]!.content, /has not begun/);
+  assert.doesNotMatch(messages(S, [u('はい')])[0]!.content, /silen/);
+});
+
 function fake(...answers: (string | [number, string])[]): Provider & { sent: { messages: { content: string }[]; temperature: number }[] } {
   const sent: never[] = [];
   return {
@@ -81,6 +91,11 @@ function fake(...answers: (string | [number, string])[]): Provider & { sent: { m
 }
 const say = [{ role: 'user' as const, text: '学校を行きます' }];
 const kind = (k: string) => (e: unknown) => e instanceof BrainError && e.kind === k;
+
+test('there is nothing to correct when nobody said anything', async () => {
+  const a = await ask(fake(good()), { ...S, nudge: 1 }, [...say, { role: 'assistant', text: 'そうですか。' }]);
+  assert.deepEqual([a.ja, a.fix, a.said], [JA, null, '']);
+});
 
 test('a good answer takes one request', async () => {
   const p = fake(good());

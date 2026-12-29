@@ -27,7 +27,8 @@ export function parse(text: string): { settings: Settings; turns: Turn[] } | nul
   let o: any;
   try { o = JSON.parse(text); } catch { return null; }
   if (!o || !LEVELS.includes(o.level) || !TONES.includes(o.tone) || typeof o.language !== 'string' || !/^[a-z]{2,3}$/.test(o.language)) return null;
-  if (!Array.isArray(o.turns) || !o.turns.length || o.turns.length > MOST_TURNS) return null;
+  if (o.nudge !== undefined && ![1, 2, 3].includes(o.nudge)) return null;
+  if (!Array.isArray(o.turns) || !o.turns.length && !o.nudge || o.turns.length > MOST_TURNS) return null;
   const turns: Turn[] = [];
   for (const t of o.turns) {
     if (!t || (t.role !== 'user' && t.role !== 'assistant') || typeof t.text !== 'string') return null;
@@ -35,8 +36,8 @@ export function parse(text: string): { settings: Settings; turns: Turn[] } | nul
     if (!said || said.length > (t.role === 'user' ? LONGEST : 2 * LONGEST)) return null;
     turns.push({ role: t.role, text: said });
   }
-  if (turns[turns.length - 1]!.role !== 'user') return null;
-  return { settings: { level: o.level, tone: o.tone, language: o.language }, turns };
+  if (!o.nudge && turns[turns.length - 1]!.role !== 'user') return null;
+  return { settings: { level: o.level, tone: o.tone, language: o.language, ...(o.nudge ? { nudge: o.nudge } : {}) }, turns };
 }
 
 /** Whoever has an IPv6 address usually has 18 quintillion of them. */

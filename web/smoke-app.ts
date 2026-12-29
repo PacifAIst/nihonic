@@ -26,6 +26,8 @@ const server = createServer((req, res) => {
 const android = () => {
   const w = window as any, secrets: Record<string, string> = {};
   w.calls = [];
+  const real = window.setTimeout.bind(window);
+  w.setTimeout = (f: () => void, ms = 0, ...a: unknown[]) => real(f, w.hurry && ms >= 7000 ? 200 : ms, ...a);
   w.fail = 0;
   const emit = (name: string, o: unknown, ms = 5) => setTimeout(() => w.nihonic(name, o), ms);
   let free = false;
@@ -122,6 +124,27 @@ await p.waitForTimeout(60);
 await p.mouse.up();
 await answers(6);
 assert.equal((await calls('finish')).length, 2);
+
+// Proactive: Android only knows hands-free. The ears close before Nihonic talks by itself, and a learner who begins to talk goes first.
+await p.waitForTimeout(150);
+await mode.click();
+assert.equal(await mode.getAttribute('aria-label'), 'Proactivo');
+assert.equal((await calls('arm')).at(-1), 'free');
+await p.evaluate(() => { (window as any).hurry = true; });
+await mic.click();
+await answers(7);
+await p.waitForFunction(() => (window as any).calls.filter((c: [string]) => c[0] === 'say').length && (window as any).calls.slice(-3).some((c: [string]) => c[0] === 'listen'));
+const names = await p.evaluate(() => (window as any).calls.map((c: [string]) => c[0])) as string[];
+assert.ok(names.lastIndexOf('pause') > 0 && names.lastIndexOf('pause') < names.lastIndexOf('say') && names.lastIndexOf('say') < names.lastIndexOf('listen'), names.slice(-8).join());
+assert.match(await p.evaluate(() => (window as any).lastHttp.body), /"nudge":1/);
+const asking = await p.evaluate(() => (window as any).calls.filter((c: [string]) => c[0] === 'http').length);
+await p.waitForFunction(n => (window as any).calls.filter((c: [string]) => c[0] === 'http').length > n, asking);
+await p.evaluate(() => { const w = window as any; w.hurry = false; w.say('まだ考えています'); });
+await p.waitForFunction(() => [...document.querySelectorAll('.mine')].pop()!.textContent === 'まだ考えています');
+await answers(8);
+assert.doesNotMatch(await p.evaluate(() => (window as any).lastHttp.body), /nudge/);
+await p.waitForTimeout(150);
+await mic.click();
 
 // Settings: voices with what they are, an own key with a limit, a server of one's own.
 await p.waitForTimeout(150);

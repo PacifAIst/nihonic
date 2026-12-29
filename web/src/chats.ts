@@ -19,10 +19,10 @@ export function fresh(s: { language: string; level: Level; tone: Tone }, now = D
 
 export const ordered = (all: Chat[]) => [...all].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt - a.createdAt);
 
-/** What the AI gets to see: the last lines, without readings. The first must be the learner's. */
+/** What the AI gets to see: the last lines, without readings. The first is the learner's, unless Nihonic began the chat. */
 export function turns(chat: Chat, most = 12): Turn[] {
   const out = chat.lines.slice(-most).map(l => ({ role: l.role, text: l.role === 'user' ? l.text : plain(l.text) }));
-  while (out.length && out[0]!.role !== 'user') out.shift();
+  while (chat.lines.length > most && out.length && out[0]!.role !== 'user') out.shift();
   return out;
 }
 

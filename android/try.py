@@ -201,8 +201,19 @@ def talk_to_it():
     check(p.until(answers + " === 4", 60), "a turn with the volume key and the screen off")
     sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1); start(); time.sleep(1); shot("back")
 
+    # Proactive: nobody says a word, the screen is off, and it asks something. Then it hears an answer, and not itself.
+    p.js("document.getElementById('mode').click(); 1"); time.sleep(1); shot("proactive"); check(p.js("document.getElementById('mode').title") == "Proactive", "proactive")
+    p.js("document.getElementById('mic').click(); 1")
+    if check(p.until(state + " === 'Listening…'", 60), "proactive listens"):
+        sh("input keyevent 223"); check(p.until(answers + " === 5", 60), "it asks something by itself with the screen off")
+        check(p.until(state + " === 'Listening…'", 30), "and listens"); time.sleep(4)
+        check(p.js("document.querySelectorAll('.mine').length") == 4, "it does not hear itself")
+        p.js(speak); check(p.until("document.querySelectorAll('.mine').length === 5", 40), "it hears the answer to its question")
+        sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1); start(); time.sleep(1)
+        p.js("document.getElementById('mic').click(); 1"); time.sleep(1.5); check(not service(), "and stops")
+
     # Files, the menu of other apps, and the way out. Now with the voice of the phone.
-    p.js("localStorage.setItem('nihonic', JSON.stringify({...JSON.parse(localStorage.getItem('nihonic')), speaker: 'device'})); location.reload(); 1"); time.sleep(3); p = look()
+    p.js("localStorage.setItem('nihonic', JSON.stringify({...JSON.parse(localStorage.getItem('nihonic')), speaker: 'device', mode: 'tap'})); location.reload(); 1"); time.sleep(3); p = look()
     voices = p.js("new Promise(r => { NihonicApp.call('voices', 'null'); document.querySelector('.foot .full').click(); setTimeout(() => r(document.querySelector('.panel').innerText), 1200); })")
     shot("settings"); say("voices:", re.findall(r"Voice .*|There is no .*", voices or ""))
     p.js("document.querySelector('.panel .full:last-child').click(); 1")
@@ -221,7 +232,7 @@ def talk_to_it():
 
 def touch_it():
     """The file that phones get can't be looked into, so this one uses the screen only."""
-    if not check(until("^Free", 60), "the page is there"): say([x[0] for x in screen()]); return
+    if not check(until("answers: Free", 60), "the page is there"): say([x[0] for x in screen()]); return
     tap("^Dictionary$"); sh("input text taberu"); time.sleep(3); shot("dictionary")
     check(find("to eat"), "the dictionary works"); tap("^Close$"); tap("^Tap$"); shot("hands-free")
     check(find("Hands-free"), "one button changes how to talk")

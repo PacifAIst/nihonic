@@ -3,7 +3,10 @@
 /** Ears and mouth: those of the browser, or those of the Android app, which also work with the screen off. */
 import { call, inApp, on } from './native.ts';
 
-export type Mode = 'free' | 'hold' | 'tap';
+/** think is hands-free too. Only the page knows that it asks something when it stays quiet. */
+export type Mode = 'free' | 'hold' | 'tap' | 'think';
+const ears = (mode: Mode) => mode === 'think' ? 'free' : mode;
+export const arm = (mode: Mode) => call('arm', ears(mode));
 export type State = 'idle' | 'loading' | 'listening' | 'hearing' | 'writing';
 /** nothing: no words came. silence: hands-free gave up. */
 export type Trouble = 'nothing' | 'silence' | 'blocked' | 'service';
@@ -30,6 +33,8 @@ export interface Talker {
   finish(): void;
   /** Forgets what is being said. */
   cancel(): void;
+  /** Hands-free: doesn't listen until the next start, because Nihonic is about to talk. */
+  pause(): void;
   say(text: string, voice: string, rate: number): void;
   hush(): void;
   voices(): VoiceInfo[];
@@ -98,18 +103,21 @@ class Browser implements Talker {
     this.hush();
     const r = this.ear = new Class(), to = this.to;
     let text = '', why: Trouble | '' = '', late = 0;
+    const began = Date.now();
     const end = () => {
       if (this.ear !== r) return;
       this.ear = null;
       clearTimeout(late);
       if (text && !why) { to.state('idle'); this.silences = 0; return to.heard(text); }
-      if (!why && mode === 'free' && ++this.silences < 3) return this.listen(mode);
+      // Proactive decides itself when it is over. But a browser that gives up at once must not be asked forever.
+      this.silences = mode === 'think' && Date.now() - began > 1000 ? 0 : this.silences + 1;
+      if (!why && ears(mode) === 'free' && this.silences < 3) return this.listen(mode);
       to.state('idle');
-      to.trouble(why || (mode === 'free' ? 'silence' : 'nothing'));
+      to.trouble(why || (ears(mode) === 'free' ? 'silence' : 'nothing'));
     };
     r.lang = 'ja-JP';
     r.interimResults = true;
-    r.continuous = mode !== 'free';
+    r.continuous = ears(mode) !== 'free';
     if (this.here()) r.processLocally = true;
     r.onresult = e => { if (this.ear === r) to.words(text = joined(e.results)); };
     r.onspeechstart = () => { if (this.ear === r) to.state('hearing'); };
@@ -135,6 +143,7 @@ class Browser implements Talker {
     try { r?.abort(); } catch { /* It never started. */ }
     if (r) this.to.state('idle');
   }
+  pause() { this.cancel(); }
 
   voices(): VoiceInfo[] {
     return (mouth?.getVoices() ?? []).filter(v => /^ja([-_]|$)/i.test(v.lang)).map(v => ({ id: v.voiceURI || v.name, name: v.name, local: v.localService }))
@@ -202,7 +211,8 @@ class App implements Talker {
     on('voices', (l: VoiceInfo[]) => { this.list = l; to.voices(); });
     call('voices');
   }
-  start(mode: Mode) { call('listen', mode); }
+  start(mode: Mode) { call('listen', ears(mode)); }
+  pause() { call('pause'); }
   finish() { call('finish'); }
   cancel() { call('cancel'); }
   say(text: string, voice: string, rate: number) { call('say', { text, voice, rate }); }

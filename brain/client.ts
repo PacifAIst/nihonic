@@ -63,7 +63,7 @@ export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answ
       { role: 'user', content: `Your JSON has these problems: ${problems.map(x => x.text).join('; ')}. Send the whole JSON object again with only these fixed.` }];
   }
   if (!best) throw new BrainError('nonsense', 'no usable answer after two attempts');
-  return { ...dropEmptyFix(best.reply, said), model: best.model, flaws: best.problems.map(x => x.text) };
+  return { ...s.nudge ? { ...best.reply, fix: null, said: '' } : dropEmptyFix(best.reply, said), model: best.model, flaws: best.problems.map(x => x.text) };
 }
 
 async function call(p: Provider, msgs: Message[], temperature: number, plain: boolean): Promise<{ text: string; model: string }> {

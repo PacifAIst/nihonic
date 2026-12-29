@@ -67,6 +67,7 @@ final class Bridge {
             case "listen": app.listen((String) a); break;
             case "finish": if (s != null) s.finish(); break;
             case "cancel": if (s != null) s.cancel(); break;
+            case "pause": if (s != null) s.pause(); break;
             case "sorry": if (s != null) s.sorry(); break;
             case "say": app.voice.say(o.getString("text"), o.getString("voice"), o.getDouble("rate")); break;
             case "record": app.voice.record(o.getInt("id"), o.getString("text"), o.getString("voice"), o.getDouble("rate")); break;

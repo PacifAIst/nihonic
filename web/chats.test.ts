@@ -30,6 +30,12 @@ test('the AI sees plain text, and the learner speaks first', () => {
   assert.ok(t.every(x => !/[{|}]/.test(x.text)));
 });
 
+test('a question that Nihonic began the chat with is not forgotten', () => {
+  const c = chat();
+  c.lines = [{ role: 'assistant', text: '{何|なに}が{好|す}きですか。' }, { role: 'user', text: '映画です' }];
+  assert.deepEqual(turns(c).map(x => x.text), ['何が好きですか。', '映画です']);
+});
+
 test('pinned chats float to the top, then the newest', () => {
   const [a, b, c] = [1, 2, 3].map(n => ({ ...chat(), id: String(n), createdAt: n })) as [Chat, Chat, Chat];
   a.pinned = true;

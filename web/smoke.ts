@@ -15,7 +15,7 @@ let status = 200, wait = 50;
 const brain: Provider = { url: 'https://ai.test/v1', model: 'm', fetch: async (_u, init) => {
   const said = JSON.parse(String(init!.body)).messages.at(-1).content as string;
   await new Promise(r => setTimeout(r, wait));
-  const o = /見ます/.test(said)
+  const o = said === '[silence]' ? { ja: `{映画|えいが}は{何回|なんかい}{見|み}ましたか。`, tr: 'How often did you see the movie?', fix_ja: 'x', fix_why: 'x', you_tr: 'x' } : /見ます/.test(said)
     ? { ja: 'いいですね。{何|なん}の{映画|えいが}を{見|み}ましたか。だれと{行|い}きましたか。', tr: 'Nice. What movie did you see? Who did you go with?', fix_ja: 'きのう{映画|えいが}を{見|み}ました。', fix_why: 'Yesterday is in the past, so the verb is 見ました.', you_tr: 'I watch a movie yesterday' }
     : { ja: 'そうですか。それは{楽|たの}しそうですね。<b>', tr: 'I see. That sounds fun.', fix_ja: '', fix_why: '' };
   return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(o) } }] }), { status });
@@ -41,6 +41,9 @@ const chrome = await chromium.launch(process.env.CHROME ? { executablePath: proc
 const pretend = () => {
   const w = window as any;
   w.said = [];
+  // Waiting for somebody who says nothing takes long. With hurry, it doesn't.
+  const real = window.setTimeout.bind(window);
+  w.setTimeout = (f: () => void, ms = 0, ...a: unknown[]) => { if (ms >= 7000) (w.waits ??= []).push(ms); return real(f, w.hurry && ms >= 7000 ? 150 : ms, ...a); };
   class Ears {
     /** In browsers made from Android's WebView, this question ends the page. */
     static available() { throw new Error('asked too early'); }
@@ -163,6 +166,34 @@ await answers(p, 4);
 assert.equal(await last(p), '駅はどこですか');
 await p.waitForTimeout(400);
 
+// Proactive: after some silence it asks, up to three times. A word of the learner makes it start over.
+await mode.click();
+assert.equal(await mode.getAttribute('aria-label'), 'Proactive');
+assert.match(await popup(p), /stay quiet/);
+await shot(p, 'phone-proactive');
+await p.evaluate(() => { const w = window as any; w.hurry = true; w.waits = []; });
+await mic.click();
+await answers(p, 5);
+assert.match(await p.evaluate(() => (window as any).said.at(-1)), /何回見ましたか/);
+await p.waitForFunction(() => (window as any).waits.includes(14_000));
+await answers(p, 6);
+await p.evaluate(() => { (window as any).hurry = false; });
+await p.waitForFunction(() => document.getElementById('text')!.getAttribute('placeholder') === 'Listening…');
+await p.evaluate(() => (window as any).ears.hear('二回です'));
+await answers(p, 7);
+assert.equal(await last(p), '二回です');
+await p.waitForFunction(() => document.getElementById('text')!.getAttribute('placeholder') === 'Listening…');
+await p.evaluate(() => { (window as any).hurry = true; });
+await mic.click();
+await p.waitForTimeout(200);
+await mic.click();
+await answers(p, 10);
+await p.waitForFunction(() => /Stopped/.test(document.getElementById('pop')!.innerText));
+await p.waitForTimeout(500);
+assert.equal(await p.locator('.answer').count(), 10, 'three questions, then it is over');
+assert.equal(await mic.getAttribute('aria-label'), 'Talk');
+await p.evaluate(() => { (window as any).hurry = false; });
+
 
 // ---- Drawer ----
 await p.getByRole('button', { name: 'Menu' }).click();
@@ -180,7 +211,7 @@ assert.equal((await file).suggestedFilename(), 'nihonic-Cinema.md');
 await p.selectOption('select[name=tone]', 'keigo');
 assert.equal(await p.locator('.starter').first().innerText().then(s => s.replace(/\s/g, '')), 'チェックインをお願ねがいします。');
 await p.getByRole('button', { name: 'Cinema', exact: true }).click();
-await answers(p, 4);
+await answers(p, 10);
 
 
 // ---- Trouble has a way out ----
@@ -192,7 +223,7 @@ await p.waitForTimeout(300);
 await shot(p, 'phone-trouble');
 status = 200;
 await p.getByRole('button', { name: 'Try again' }).click();
-await p.waitForFunction(() => document.querySelectorAll('.answer').length === 5 && !document.querySelector('.trouble'));
+await p.waitForFunction(() => document.querySelectorAll('.answer').length === 11 && !document.querySelector('.trouble'));
 // Stopping gives the sentence back.
 wait = 5000;
 await p.fill('#text', 'もう一度');

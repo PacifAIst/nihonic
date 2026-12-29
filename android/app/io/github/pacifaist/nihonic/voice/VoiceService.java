@@ -204,6 +204,14 @@ public final class VoiceService extends Service implements Ear.Listener {
         state("listening");
     }
 
+    /** Hands-free: the page has something to say by itself, and must not hear its own voice. */
+    void pause() {
+        Ear e = ear;
+        if (!FREE.equals(mode) || e == null) return;
+        turn.incrementAndGet();
+        e.setOpen(false);
+    }
+
     /** Nobody looks at the screen, so a mistake has to be heard. */
     void sorry() {
         if (app.front == null) beep(ToneGenerator.TONE_PROP_NACK);

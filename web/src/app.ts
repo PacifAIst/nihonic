@@ -8,15 +8,15 @@ import { $, box, button, h, icon, japanese, label, pop, put, ruby, tool, unpop, 
 import type { Icon } from './icons.ts';
 import { call, inApp, on } from './native.ts';
 import { isMp3, play, quiet, SPEAKERS, speechModels, synth, unlock, voicesOf, type Speaker, type SpeakerChoice } from './speaker.ts';
-import { install, local, record, talker, type Mode, type State, type Trouble } from './voice.ts';
+import { arm, install, local, record, talker, type Mode, type State, type Trouble } from './voice.ts';
 import { fill, LANGUAGES, STARTERS, words, type Words } from './words.ts';
 
 const DONATE = 'https://whydonate.com/fundraising/support-100-free-open-source-github-repositories';
 const CODE = 'https://github.com/PacifAIst/nihonic', DOWNLOAD = `${CODE}/releases/latest`;
 const LEVELS: Level[] = ['beginner', 'moderate', 'advanced'];
 const TONES: Tone[] = ['formal', 'informal', 'keigo'];
-const MODES: Mode[] = ['free', 'hold', 'tap'];
-const FACE: Record<Mode, Icon> = { free: 'ear', hold: 'hand', tap: 'pointer' };
+const MODES: Mode[] = ['tap', 'free', 'hold', 'think'];
+const FACE: Record<Mode, Icon> = { free: 'ear', hold: 'hand', tap: 'pointer', think: 'brain' };
 
 // ---- What is remembered. The website keeps chats only in this tab, and only if asked. The app keeps them. ----
 
@@ -175,32 +175,37 @@ async function send(s: string) {
   await reply();
 }
 
-async function reply() {
-  const here = chat, stopper = waiting = new AbortController(), said = here.lines[here.lines.length - 1]!;
+/** nudge: nobody said anything, and Nihonic asks something by itself. */
+async function reply(nudge = 0) {
+  const here = chat, stopper = waiting = new AbortController(), said = here.lines[here.lines.length - 1]!, done = () => { if (waiting === stopper) waiting = null; };
   const more = h('span'), wait = h('div', { class: 'wait', role: 'status', 'aria-label': t.thinking }, h('i'), h('i'), h('i'), more);
   added(wait);
   // Free models are slow. Say so before somebody thinks that nothing happens.
   const patience = setTimeout(() => { more.textContent = t.slow; }, 6000);
+  // Whoever starts to talk after all goes first, at once.
+  if (nudge) stopper.signal.addEventListener('abort', () => { wait.remove(); done(); });
   face();
   let failed: Refused | null = null, got: Line | null = null;
   try {
-    const a = await answer(prefs, { level: here.level, tone: here.tone, language: here.language }, turns(here), stopper.signal);
-    said.fix = a.fix;
+    const a = await answer(prefs, { level: here.level, tone: here.tone, language: here.language, ...(nudge ? { nudge } : {}) }, turns(here), stopper.signal);
+    if (!nudge) said.fix = a.fix;
     if (a.said) said.translation = a.said;
     got = { role: 'assistant', text: a.ja, translation: a.translation, open: false };
-    here.lines.push(got);
   } catch (e) {
     failed = e instanceof Refused ? e : new Refused('errBusy');
   }
   clearTimeout(patience);
   wait.remove();
-  waiting = null;
+  done();
   if (stopper.signal.aborted) {
+    if (nudge) return face();
     // Taken back: the sentence returns to the box.
     here.lines.pop();
     if (chat === here) { write(said.text); draw(); }
     return face();
   }
+  if (got) here.lines.push(got);
+  if (got && !chats.includes(here)) { chats.unshift(here); put(page); drawChats(); }
   save();
   drawBrain();
   if (chat !== here) return face();
@@ -208,12 +213,12 @@ async function reply() {
     stop();
     if (inApp) call('sorry');
     const why = failed?.why ?? 'errBusy', slow = /errBusy|errSlow|errOffline|errLocal|errCors|errSaid|errKey|errBroken/.test(why) || why === 'errSetup' && prefs.brain === 'free';
-    const again = slow && button(null, t.again, () => { trouble.remove(); void reply(); }), set = !/errSlow|errBusy|errOffline|errBad/.test(why) && button('gear', t.settings, openSettings);
+    const again = slow && button(null, t.again, () => { trouble.remove(); void reply(nudge); }), set = !/errSlow|errBusy|errOffline|errBad/.test(why) && button('gear', t.settings, openSettings);
     const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, fill(t[why], { x: failed?.said ?? '' })), again, set);
     added(trouble);
     return face();
   }
-  if (said.fix || said.translation) page.lastElementChild!.replaceWith(lineOf(said, here.lines.length - 2));
+  if (nudge) { talk.pause(); state = 'idle'; } else if (said.fix || said.translation) page.lastElementChild!.replaceWith(lineOf(said, here.lines.length - 2));
   added(lineOf(got, here.lines.length - 1));
   face();
   if (prefs.aloud && spoke) say(got.text); else if (live) listen();
@@ -224,25 +229,55 @@ async function reply() {
 /** live: hands-free goes on until somebody stops it. spoke: the last sentence was said, not written. */
 let live = false, speaking = false, spoke = false, held = false, state: State = 'idle';
 
+const handsFree = () => prefs.mode === 'free' || prefs.mode === 'think';
+
+/**
+ * Proactive: how many seconds of silence it takes until Nihonic asks something. Beginners need longer to find their words. Every
+ * question without an answer makes it wait longer, and after three it stops, because every one of them costs an answer of the AI.
+ */
+const QUIET: Record<Level, number> = { beginner: 14, moderate: 11, advanced: 8 };
+let later = 0, asked = 0;
+function calm() { clearTimeout(later); later = 0; }
+function wonder() {
+  calm();
+  if (live && prefs.mode === 'think' && !waiting) later = setTimeout(nudge, 1000 * (chat.lines.length ? QUIET[chat.level] * (1 + asked * .6) : 2)) as unknown as number;
+}
+function nudge() {
+  later = 0;
+  if (!live || waiting || state !== 'listening') return;
+  if (panel.open) return wonder();
+  if (asked === 3) { stop(); return note(t.stopped); }
+  spoke = true;
+  // A sentence without an answer, because something went wrong, comes first.
+  void reply(chat.lines[chat.lines.length - 1]?.role === 'user' ? 0 : ++asked);
+}
+// Whoever looks up a word or reads the translation is not silent, but busy.
+addEventListener('pointerdown', () => { if (later) wonder(); }, true);
+
 const talk = talker({
   state(s) {
     state = s;
+    if (s === 'hearing') calm();
+    if (s === 'listening' && !later) wonder();
     // With the volume key, a sentence can begin without this page.
     if (s === 'hearing' && speaking) { shut(); speaking = false; }
     if (s === 'hearing' && waiting) waiting.abort();
     if (s === 'idle' && inApp) live = false;
     face();
   },
-  words: s => write(s),
+  words(s) { if (s) { calm(); waiting?.abort(); } write(s); },
   heard(s) {
     // Not listening any more, until the answer is there. The app doesn't say so.
     state = 'idle';
     spoke = true;
+    calm();
+    asked = 0;
+    waiting?.abort();
     void send(s);
   },
   trouble(w: Trouble) {
     write('');
-    if (w !== 'nothing') live = false;
+    if (w !== 'nothing') { live = false; calm(); }
     note({ nothing: t.heardNothing, silence: t.stopped, blocked: t.noMic, service: t.noService }[w]);
     face();
   },
@@ -291,21 +326,23 @@ function listen() {
   talk.start(prefs.mode);
 }
 function stop() {
+  calm();
   live = speaking = held = false;
   shut();
   if (state !== 'idle' || inApp) talk.cancel();
   face();
 }
-const recording = () => state === 'hearing' || state === 'loading' || (state === 'listening' && (prefs.mode !== 'free' ? !inApp : live));
+const recording = () => state === 'hearing' || state === 'loading' || (state === 'listening' && (handsFree() ? live : !inApp));
 
 /** What a press means depends on what is going on. */
 function press() {
   if (waiting) { waiting.abort(); return stop(); }
   if (speaking) return stop();
-  if (recording() || state === 'writing') return prefs.mode === 'free' || state === 'writing' ? stop() : talk.finish();
+  if (recording() || state === 'writing') return handsFree() || state === 'writing' ? stop() : talk.finish();
   if (text.value.trim()) { spoke = false; return void send(text.value); }
   if (!talk.can) return note(t.noEars);
-  live = prefs.mode === 'free';
+  live = handsFree();
+  asked = 0;
   unpop();
   listen();
 }
@@ -335,15 +372,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !in
 
 const modeButton = $('mode');
 function explain() {
-  const key = { free: 'Free', hold: 'Hold', tap: 'Tap' }[prefs.mode] as 'Free' | 'Hold' | 'Tap';
+  const key = ({ free: 'Free', hold: 'Hold', tap: 'Tap', think: 'Think' } as const)[prefs.mode];
   const first = !prefs.saw.includes(prefs.mode);
   if (first) save({ saw: [...prefs.saw, prefs.mode] });
-  box(modeButton, first ? 9 : 5, h('b', {}, t[`mode${key}`]), h('p', {}, talk.can ? t[`how${key}`] : t.noEars), talk.can && h('p', {}, inApp ? t[`lock${key}`] : t.lockWeb), talk.can && h('p', {}, inApp || prefs.local ? t.earHere : t.earWeb));
+  box(modeButton, first ? 9 : 5, h('b', {}, t[`mode${key}`]), h('p', {}, talk.can ? t[`how${key}`] : t.noEars), talk.can && h('p', {}, inApp ? t[`lock${key === 'Think' ? 'Free' : key}`] : t.lockWeb), talk.can && h('p', {}, inApp || prefs.local ? t.earHere : t.earWeb));
 }
 modeButton.addEventListener('click', () => {
   stop();
   save({ mode: MODES[(MODES.indexOf(prefs.mode) + 1) % MODES.length]! });
-  if (inApp) call('arm', prefs.mode);
+  if (inApp) arm(prefs.mode);
   face();
   explain();
 });
@@ -355,7 +392,7 @@ function face() {
   label(mic, title, icon(name));
   mic.classList.toggle('live', recording() && state !== 'loading');
   if (!recording()) mic.style.removeProperty('--loud');
-  const m = { free: t.modeFree, hold: t.modeHold, tap: t.modeTap }[prefs.mode];
+  const m = { free: t.modeFree, hold: t.modeHold, tap: t.modeTap, think: t.modeThink }[prefs.mode];
   label(modeButton, m, icon(FACE[prefs.mode]));
   text.readOnly = recording();
   text.placeholder = recording() || state === 'writing' ? { idle: '', loading: t.loading, listening: t.listening, hearing: t.hearing, writing: t.writing }[state] : t.box;
@@ -821,6 +858,6 @@ if (inApp) on('open', (s: string) => { begin(fresh(prefs)); spoke = false; void 
 void words(prefs.language).then(w => {
   t = w;
   everything();
-  if (inApp) { call('ready'); call('arm', prefs.mode); }
+  if (inApp) { call('ready'); arm(prefs.mode); }
 });
 if (!inApp && 'serviceWorker' in navigator && location.protocol === 'https:') void navigator.serviceWorker.register('/sw.js').catch(() => {});

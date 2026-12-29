@@ -10,7 +10,11 @@
 
 export type Level = 'beginner' | 'moderate' | 'advanced';
 export type Tone = 'formal' | 'informal' | 'keigo';
-export interface Settings { level: Level; tone: Tone; language: string }
+export interface Settings {
+  level: Level; tone: Tone; language: string;
+  /** The learner says nothing, so the AI speaks first. The number counts its questions without an answer: 1, 2, 3. */
+  nudge?: number;
+}
 export interface Turn { role: 'user' | 'assistant'; text: string }
 
 export interface Reply {
