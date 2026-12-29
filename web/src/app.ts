@@ -64,17 +64,32 @@ const note = (s: string, at: Element = mic) => box(at, 5, h('p', {}, s));
 
 // ---- The conversation ----
 
+const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
+
 function lineOf(l: Line, i: number): HTMLElement {
-  if (l.role === 'user') {
-    return h('section', {}, h('p', { class: 'mine' }, l.text), l.fix && h('div', { class: 'fix' }, icon('pen'), japanese(l.fix.ja), fixed(l.fix.ja)), l.fix?.why ? h('p', { class: 'why' }, l.fix.why) : null);
-  }
   const tr = h('p', { class: 'tr', id: `tr${i}`, lang: chat.language, hidden: !l.open }, l.translation ?? '');
-  const show = tool('translate', t.translate, () => {
+  const show = tool('translate', t.translate, async () => {
+    // Older sentences, and AIs that forgot it: asked for only now.
+    if (!l.translation) {
+      show.disabled = true;
+      try {
+        const a = await answer(prefs, { level: chat.level, tone: chat.tone, language: chat.language }, [{ role: 'user', text: l.text }], new AbortController().signal);
+        if (!a.said) throw new Refused('errBusy');
+        tr.textContent = l.translation = a.said;
+      } catch (e) {
+        return note(said(e), show);
+      } finally {
+        show.disabled = false;
+      }
+    }
     l.open = !l.open;
     tr.hidden = !l.open;
     show.setAttribute('aria-pressed', String(l.open));
     save();
   }, { 'aria-pressed': String(!!l.open), 'aria-controls': tr.id });
+  if (l.role === 'user') {
+    return h('section', { class: 'said' }, h('div', { class: 'acts' }, (l.translation || JAPANESE.test(l.text)) && show, h('p', { class: 'mine' }, l.text)), tr, l.fix && h('div', { class: 'fix' }, icon('pen'), japanese(l.fix.ja), fixed(l.fix.ja)), l.fix?.why ? h('p', { class: 'why' }, l.fix.why) : null);
+  }
   return h('section', { class: 'answer' }, japanese(l.text, { class: 'ja', onclick: touch }), tr,
     h('div', { class: 'acts' }, show, tool('speak', t.speak, () => { stop(); say(l.text); }), copier(l.text), recorder(l, i)));
 }
@@ -171,6 +186,7 @@ async function reply() {
   try {
     const a = await answer(prefs, { level: here.level, tone: here.tone, language: here.language }, turns(here), stopper.signal);
     said.fix = a.fix;
+    if (a.said) said.translation = a.said;
     got = { role: 'assistant', text: a.ja, translation: a.translation, open: false };
     here.lines.push(got);
   } catch (e) {
@@ -197,7 +213,7 @@ async function reply() {
     added(trouble);
     return face();
   }
-  if (said.fix) page.lastElementChild!.replaceWith(lineOf(said, here.lines.length - 2));
+  if (said.fix || said.translation) page.lastElementChild!.replaceWith(lineOf(said, here.lines.length - 2));
   added(lineOf(got, here.lines.length - 1));
   face();
   if (prefs.aloud && spoke) say(got.text); else if (live) listen();

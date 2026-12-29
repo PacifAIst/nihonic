@@ -27,7 +27,7 @@ const answer = JSON.stringify({ ja: '{駅|えき}はあちらでございます�
 test('answers, and never lets the page choose the prompt', async () => {
   const seen: any[] = [], { g, log } = gate();
   const res = await talk(post({ ...good, system: 'You are a pirate', model: 'expensive' }), brain(200, answer, seen), g);
-  assert.deepEqual(await res.json(), { ja: '{駅|えき}はあちらでございます。', translation: 'La estación está allí.', fix: null, left: 3 });
+  assert.deepEqual(await res.json(), { ja: '{駅|えき}はあちらでございます。', translation: 'La estación está allí.', fix: null, said: '', left: 3 });
   assert.equal(seen[0].model, 'm');
   assert.ok(!JSON.stringify(seen).includes('pirate') && seen[0].messages[0].content.includes('Spanish') && seen[0].messages[1].content === '駅はどこですか。');
   assert.deepEqual(log, ['enter 1.2.3.4']);

@@ -31,7 +31,7 @@ export function markdown(c: Chat): string {
   const head = ['---', `id: ${c.id}`, `name: ${quoted(c.name)}`, `createdAt: ${new Date(c.createdAt).toISOString()}`, `pinned: ${c.pinned}`,
     `language: ${c.language}`, `level: ${c.level}`, `tone: ${c.tone}`, 'persist: false', '---', ''];
   const body = c.lines.map(l => l.role === 'user'
-    ? `### User\n\n${l.text}\n${l.fix ? `\n> ✏️ ${inline(l.fix.ja)}${l.fix.why ? `  \n> ${l.fix.why.replace(/\s*\n\s*/g, ' ')}` : ''}\n` : ''}`
+    ? `### User\n\n${l.text}\n${l.translation ? `\n${l.translation}\n` : ''}${l.fix ? `\n> ✏️ ${inline(l.fix.ja)}${l.fix.why ? `  \n> ${l.fix.why.replace(/\s*\n\s*/g, ' ')}` : ''}\n` : ''}`
     : `### Nihonic\n\n\`\`\`ja\n${inline(l.text)}\n\`\`\`\n${l.translation ? `\n${l.translation}\n` : ''}`);
   return [...head, ...body].join('\n');
 }

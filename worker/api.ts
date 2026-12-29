@@ -54,8 +54,8 @@ export async function talk(req: Request, brain: Provider | null, gate: Gate): Pr
   const pass = await gate.enter(visitor);
   if ('no' in pass) return no(pass.no);
   try {
-    const { ja, translation, fix } = await ask(brain, wish.settings, wish.turns);
-    return Response.json({ ja, translation, fix, left: pass.left }, { headers: { 'cache-control': 'no-store' } });
+    const { ja, translation, fix, said } = await ask(brain, wish.settings, wish.turns);
+    return Response.json({ ja, translation, fix, said, left: pass.left }, { headers: { 'cache-control': 'no-store' } });
   } catch (e) {
     const kind = e instanceof BrainError ? e.kind : 'auth';
     console.error('site', String(e));

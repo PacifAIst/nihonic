@@ -92,7 +92,7 @@ def install_by_hand():
     threading.Thread(target=http.server.ThreadingHTTPServer(("", 8000), Files).serve_forever, daemon=True).start()
     sh('echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line')
     sh("am set-debug-app --persistent com.android.chrome; pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")
-    sh("appops set com.android.chrome REQUEST_INSTALL_PACKAGES allow")
+    for p in ("com.android.chrome", "com.google.android.documentsui", "com.android.documentsui"): sh("appops set %s REQUEST_INSTALL_PACKAGES allow" % p)
     sh("am start -a android.intent.action.VIEW -n com.android.chrome/com.google.android.apps.chrome.Main -d http://10.0.2.2:8000/" + os.path.basename(APK))
     seen, end, calm = None, time.time() + 420, time.time()
     while time.time() < end:
@@ -188,7 +188,7 @@ def talk_to_it():
         sh("input keyevent 223"); say("screen off for 70 seconds"); time.sleep(70)
         check(service(), "still running after a minute with the screen off")
         p.js(speak); check(p.until(answers + " === 3", 60), "a whole turn with the screen off")
-        check(p.until(state + " === 'Listening…'", 60), "and it listens again"); check(Ai.spoken >= 3, "with the voice of a server: %d" % Ai.spoken)
+        check(p.until(state + " === 'Listening…'", 60), "and it listens again"); check(Ai.spoken >= 1, "with the voice of a server, asked for once and then kept: %d" % Ai.spoken)
         sh("input keyevent 224"); time.sleep(2); shot("woken"); sh("wm dismiss-keyguard; input keyevent 82"); time.sleep(1); start(); time.sleep(1)
         p.js("document.getElementById('mic').click(); 1"); time.sleep(1.5)
         check(not service(), "stop means stop")

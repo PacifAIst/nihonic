@@ -16,7 +16,7 @@ const brain: Provider = { url: 'https://ai.test/v1', model: 'm', fetch: async (_
   const said = JSON.parse(String(init!.body)).messages.at(-1).content as string;
   await new Promise(r => setTimeout(r, wait));
   const o = /見ます/.test(said)
-    ? { ja: 'いいですね。{何|なん}の{映画|えいが}を{見|み}ましたか。だれと{行|い}きましたか。', tr: 'Nice. What movie did you see? Who did you go with?', fix_ja: 'きのう{映画|えいが}を{見|み}ました。', fix_why: 'Yesterday is in the past, so the verb is 見ました.' }
+    ? { ja: 'いいですね。{何|なん}の{映画|えいが}を{見|み}ましたか。だれと{行|い}きましたか。', tr: 'Nice. What movie did you see? Who did you go with?', fix_ja: 'きのう{映画|えいが}を{見|み}ました。', fix_why: 'Yesterday is in the past, so the verb is 見ました.', you_tr: 'I watch a movie yesterday' }
     : { ja: 'そうですか。それは{楽|たの}しそうですね。<b>', tr: 'I see. That sounds fun.', fix_ja: '', fix_why: '' };
   return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(o) } }] }), { status });
 } };
@@ -91,8 +91,11 @@ await p.fill('#text', 'きのう映画を見ます');
 await p.press('#text', 'Enter');
 await p.waitForSelector('.answer');
 assert.equal(await p.locator('.fix [lang=ja]').evaluate(e => [...e.childNodes].map(n => n.nodeType === 3 ? n.textContent : (n as Element).firstChild!.textContent).join('')), 'きのう映画を見ました。');
-assert.equal(await p.locator('.answer .tr').isVisible(), false);
-await p.getByRole('button', { name: 'Translation' }).click();
+assert.equal(await p.locator('.tr:visible').count(), 0);
+await p.locator('.said').getByRole('button', { name: 'Translation' }).click();
+assert.equal(await p.locator('.said .tr').innerText(), 'I watch a movie yesterday');
+await shot(p, 'phone-said');
+await p.locator('.answer').getByRole('button', { name: 'Translation' }).click();
 assert.match(await p.locator('.answer .tr').innerText(), /What movie/);
 assert.equal(await p.locator('.fix').getByRole('button', { name: 'Copy' }).count(), 1);
 await p.locator('.answer').getByRole('button', { name: 'Copy' }).click();

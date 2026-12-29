@@ -16,7 +16,7 @@ export interface Choice {
   apiUrl: string; apiModel: string; localUrl: string; localModel: string; mcpUrl: string; mcpTool: string;
 }
 export type Failure = 'errYou' | 'errDay' | 'errSlow' | 'errBusy' | 'errBroken' | 'errSetup' | 'errKey' | 'errBad' | 'errOffline' | 'errAuth' | 'errCredit' | 'errLimit' | 'errLocal' | 'errCors' | 'errSaid' | 'noTool' | 'noSound' | 'mute';
-export interface Answer { ja: string; translation: string; fix: { ja: string; why: string } | null; model?: string }
+export interface Answer { ja: string; translation: string; fix: { ja: string; why: string } | null; said?: string; model?: string }
 
 // ---- Money ----
 

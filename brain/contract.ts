@@ -19,6 +19,8 @@ export interface Reply {
   translation: string;
   /** The learner's last sentence, put right, or null when it was fine. */
   fix: { ja: string; why: string } | null;
+  /** What the learner said, in the learner's own language. Empty if it already was. */
+  said: string;
 }
 
 /** Flat and without options: small free models break nested or optional fields first. */
@@ -29,8 +31,9 @@ export const SCHEMA = {
     tr: { type: 'string', description: 'Translation of ja into the learner\'s language' },
     fix_ja: { type: 'string', description: 'Corrected version of the learner\'s last sentence, or empty' },
     fix_why: { type: 'string', description: 'One short reason in the learner\'s language, or empty' },
+    you_tr: { type: 'string', description: 'Translation of the learner\'s last message into the learner\'s language, or empty if it already was' },
   },
-  required: ['ja', 'tr', 'fix_ja', 'fix_why'],
+  required: ['ja', 'tr', 'fix_ja', 'fix_why', 'you_tr'],
   additionalProperties: false,
 } as const;
 
@@ -156,11 +159,12 @@ export function read(raw: string, tone?: Tone): Read {
   let fix: Reply['fix'] = null;
   const fixJa = tidy(str('fix_ja'));
   if (fixJa && JAPANESE.test(fixJa) && !/[{}|]/.test(plain(fixJa))) fix = { ja: fixJa, why: str('fix_why') };
-  return { reply: problems.some(p => p.hard) ? null : { ja, translation, fix }, problems };
+  return { reply: problems.some(p => p.hard) ? null : { ja, translation, fix, said: str('you_tr') }, problems };
 }
 
 const bareText = (s: string) => plain(s).replace(/[\s。、.,!?！？「」]/g, '');
 /** Models love to "correct" a sentence into itself. */
 export function dropEmptyFix(reply: Reply, said: string): Reply {
+  if (reply.said && bareText(reply.said) === bareText(said)) reply = { ...reply, said: '' };
   return reply.fix && bareText(reply.fix.ja) === bareText(said) ? { ...reply, fix: null } : reply;
 }

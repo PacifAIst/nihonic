@@ -116,3 +116,9 @@ test('troubles are told apart', async () => {
   assert.ok(await ask(fake([503, ''], good()), S, say), 'tries again when busy');
   assert.ok(await ask(fake([429, 'free-models-per-min'], good()), S, say));
 });
+
+test('what the learner said comes translated, unless it already was in that language', () => {
+  assert.equal(read(good({ you_tr: 'I go to school.' })).reply?.said, 'I go to school.');
+  assert.equal(read(good()).reply?.said, '');
+  assert.equal(dropEmptyFix(read(good({ you_tr: 'I like trains!' })).reply!, 'I like trains').said, '');
+});
