@@ -1,11 +1,13 @@
 name: release
 
-# To publish a version: raise --version-code and --version-name in android/build.sh, then push a tag such as v1.0
+# To publish a version: raise --version-code and --version-name in android/build.sh, then on GitHub: Actions > release > Run workflow.
+# A pushed tag such as v1.0 does the same. A change of this file only rehearses: everything except publishing.
 #
 # With the secrets KEYSTORE_BASE64, STORE_PASS and KEY_ALIAS, the app is signed with that key and is called
 # io.github.pacifaist.nihonic. Without them it gets the public test key and stays io.github.pacifaist.kaiwa.
 on:
-  push: { tags: ["v*"] }
+  workflow_dispatch: { inputs: { version: { description: "Version", default: v1.0, required: true } } }
+  push: { tags: ["v*"], branches: [main], paths: [".github/workflows/release.yml"] }
 
 permissions: { contents: write }
 
@@ -48,5 +50,6 @@ jobs:
         with: { pattern: "pc-*", path: all, merge-multiple: true }
       - run: cp android/out/nihonic.apk all/ && cd all && sha256sum *.apk *.zip > SHA256SUMS.txt && ls -l
       - name: Publish
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" all/* --title "Nihonic ${GITHUB_REF_NAME#v}" --notes-file android/RELEASE.md
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        env: { GH_TOKEN: "${{ github.token }}", VERSION: "${{ inputs.version || github.ref_name }}" }
+        run: gh release create "$VERSION" all/* --target "$GITHUB_SHA" --title "Nihonic ${VERSION#v}" --notes-file android/RELEASE.md
