@@ -45,7 +45,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class VoiceService extends Service implements Ear.Listener, Voice.Listener {
 
-    static final String VERSION = "0.6";
+    static final String VERSION = "0.7";
     static final String STOP = "stop", MODE = "mode", MODEL = "model";
     static final String FREE = "free", TAP = "tap", HOLD = "hold";
 

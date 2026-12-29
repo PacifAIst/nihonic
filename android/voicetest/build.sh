@@ -23,7 +23,7 @@ rm -rf $W; mkdir -p $W/gen $W/classes $W/dex $W/apk/assets/models "$(dirname "$O
 
 aapt2 compile --dir res -o $W/res.zip
 aapt2 link -I "${RES_JAR:-$ANDROID_JAR}" --manifest AndroidManifest.xml --min-sdk-version $MIN --target-sdk-version 36 \
-    --version-code 6 --version-name 0.6 --rename-manifest-package $ID --java $W/gen -o $W/base.apk $W/res.zip
+    --version-code 7 --version-name 0.7 --rename-manifest-package $ID --java $W/gen -o $W/base.apk $W/res.zip
 
 # javac wants to see this method before it compiles a lambda, but android.jar hides it. d8 removes every trace of it.
 mkdir -p $W/stub/java/lang/invoke $W/stubs
@@ -53,7 +53,9 @@ for a in $ABIS; do mkdir -p $W/apk/lib/$a; cp "$JNILIBS/$a"/*.so $W/apk/lib/$a/;
 # ABIS="" PACK="" makes a tiny APK that only checks whether a phone installs our builds at all.
 [ -z "$PACK" ] || cp "$MODELS/vad.onnx" sample.wav $W/apk/assets/models/
 for m in $PACK; do cp -r "$MODELS/$m" $W/apk/assets/models/; done
-(cd $W/apk && zip -q -X -r -9 ../unaligned.apk .)
+# 155 MB. The app downloads it on the first start, so that the APK stays small.
+rm -f $W/apk/assets/models/accurate/encoder.onnx
+(cd $W/apk && zip -q -X -D -r -9 ../unaligned.apk .)
 zipalign -f 4 $W/unaligned.apk $W/aligned.apk
 
 # The key for tests is public on purpose, so that every test build can replace the one before. Releases need their own.

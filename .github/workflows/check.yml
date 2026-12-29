@@ -58,6 +58,9 @@ jobs:
           - { api: 33, target: google_apis_playstore, ram: 4096M, name: "13 by hand", how: --by-hand }
           - { api: 33, target: google_apis, ram: 4096M, name: "13" }
           - { api: 34, target: google_apis, ram: 4096M, name: "14" }
+          # The very file that phones get, on images that can also run ARM apps.
+          - { api: 30, target: google_apis, ram: 4096M, name: "11 phone file", file: nihonic-voicetest.apk }
+          - { api: 34, target: google_apis_playstore, ram: 4096M, name: "14 phone file by hand", file: nihonic-voicetest.apk, how: --by-hand }
           - { api: 36, target: google_apis, ram: 4096M, name: "16" }
     name: "Android ${{ matrix.name }}"
     steps:
@@ -78,7 +81,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: python3 android/voicetest/try.py apk/emulator.apk "shots/${{ matrix.name }}" ${{ matrix.how }}
+          script: python3 android/voicetest/try.py apk/${{ matrix.file || 'emulator.apk' }} "shots/${{ matrix.name }}" ${{ matrix.how }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ matrix.name }}", path: shots, if-no-files-found: ignore }

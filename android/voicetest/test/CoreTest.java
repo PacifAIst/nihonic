@@ -22,13 +22,59 @@ public final class CoreTest {
         if (!ok) throw new AssertionError(what);
     }
 
-    public static void main(String[] a) {
+    public static void main(String[] a) throws Exception {
         gate();
         notes();
         manual();
         free();
+        fetch();
         if (a.length == 2) for (String model : new String[]{Speech.ACCURATE, Speech.SMALL}) real(new File(a[0]), new File(a[1]), model);
         System.out.println(checks + " checks passed");
+    }
+
+    /** A server with bad habits: cuts the line, ignores where to go on, sends rubbish, is not there. */
+    static void fetch() throws Exception {
+        byte[] file = new byte[3_000_000];
+        new java.util.Random(1).nextBytes(file);
+        File dir = java.nio.file.Files.createTempDirectory("fetch").toFile(), to = new File(dir, "sub/model"), src = new File(dir, "src");
+        java.nio.file.Files.write(src.toPath(), file);
+        String sum = Fetch.sum(src);
+        List<String> asked = java.util.Collections.synchronizedList(new ArrayList<>());
+        com.sun.net.httpserver.HttpServer s = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        s.createContext("/", x -> {
+            String how = x.getRequestURI().getPath(), range = x.getRequestHeaders().getFirst("Range");
+            asked.add(how + " " + range);
+            int from = range == null || how.equals("/deaf") ? 0 : Integer.parseInt(range.replaceAll("\\D", ""));
+            if (how.equals("/gone")) { x.sendResponseHeaders(404, -1); x.close(); return; }
+            if (how.equals("/moved")) { x.getResponseHeaders().set("Location", "/cuts"); x.sendResponseHeaders(302, -1); x.close(); return; }
+            if (from > 0) x.getResponseHeaders().set("Content-Range", "bytes " + from + "-" + (file.length - 1) + "/" + file.length);
+            x.sendResponseHeaders(from > 0 ? 206 : 200, file.length - from);
+            int n = how.equals("/cuts") || how.equals("/deaf") && asked.size() < 3 ? Math.min(700_000, file.length - from) : file.length - from;
+            byte[] b = Arrays.copyOfRange(file, from, from + n);
+            if (how.equals("/rubbish")) b[5]++;
+            try { x.getResponseBody().write(b); } catch (java.io.IOException e) { }
+            x.close();
+        });
+        s.start();
+        String at = "http://127.0.0.1:" + s.getAddress().getPort();
+        Fetch.pause = 1;
+        long[] seen = {0};
+        Fetch.get(to, file.length, sum, n -> { check(n > seen[0], "progress never goes back"); seen[0] = n; }, at + "/moved");
+        check(sum.equals(Fetch.sum(to)) && asked.size() == 10 && asked.get(9).equals("/cuts bytes=2800000-"), "goes on after every cut: " + asked);
+        check(to.delete(), "clean"); asked.clear();
+        Fetch.get(to, file.length, sum, n -> { }, at + "/deaf");
+        check(sum.equals(Fetch.sum(to)) && asked.size() == 3, "starts again if the server can't go on: " + asked);
+        check(to.delete(), "clean"); asked.clear();
+        Fetch.get(to, file.length, sum, n -> { }, at + "/gone", at + "/rubbish", at + "/good");
+        check(sum.equals(Fetch.sum(to)) && asked.size() == 3, "takes the next address: " + asked);
+        check(to.delete(), "clean"); asked.clear();
+        try {
+            Fetch.get(to, file.length, sum, n -> { }, at + "/rubbish");
+            check(false, "a damaged file is refused");
+        } catch (java.io.IOException e) {
+            check(e.getMessage().contains("damaged") && !to.exists() && asked.size() == 1, "a damaged file is refused: " + e + asked);
+        }
+        s.stop(0);
     }
 
     static void gate() {

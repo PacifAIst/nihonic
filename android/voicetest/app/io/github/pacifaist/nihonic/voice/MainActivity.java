@@ -48,6 +48,7 @@ public final class MainActivity extends Activity {
     private long notesAt;
     private List<Notes> notes;
     private boolean overLock;
+    private Runnable watch;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -82,7 +83,11 @@ public final class MainActivity extends Activity {
             check();
             return;
         }
-        text("Voice test " + VoiceService.VERSION + ". Works without internet: nothing you say leaves this phone.", 15, false);
+        text("Voice test " + VoiceService.VERSION + ". Your voice never leaves this phone.", 15, false);
+        if (!Models.complete(this)) {
+            download();
+            return;
+        }
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -141,6 +146,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (watch != null) ui.post(watch);
         if (state == null) return;
         notesAt = 0;
         refresh();
@@ -149,6 +155,36 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         ui.removeCallbacksAndMessages(null);
         super.onPause();
+    }
+
+    /** The first time only. Afterwards the app no longer needs the internet. */
+    private void download() {
+        text("One download and it's ready", 24, true);
+        TextView info = text("", 18, false);
+        info.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(1000);
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.BLACK));
+        add(bar, 14);
+        TextView go = button("Download", true, v -> Models.download(getApplicationContext()));
+        button("♥  Donate", false, v -> open(new Intent(Intent.ACTION_VIEW, Uri.parse(DONATE))));
+        watch = () -> {
+            boolean on = Models.loading;
+            if (!on && Models.complete(this)) {
+                recreate();
+                return;
+            }
+            int tenth = (int) (Models.loaded * 10 / Models.BIG) * 10;
+            set(info, on ? tenth < 100 ? "Downloading. Keep this screen open." : "Checking the file\u2026"
+                    : !Models.problem.isEmpty() ? "It stopped: " + Models.problem + ". Press again and it goes on from there."
+                    : "The part that understands Japanese: 155 MB, better over Wi-Fi. Only this once. Then it works without internet.");
+            bar.setProgress((int) (Models.loaded * 1000 / Models.BIG));
+            bar.setVisibility(on || Models.loaded > 0 ? View.VISIBLE : View.GONE);
+            go.setVisibility(on ? View.GONE : View.VISIBLE);
+            int awake = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+            if (on) getWindow().addFlags(awake); else getWindow().clearFlags(awake);
+            ui.postDelayed(watch, 300);
+        };
     }
 
     /** The tiny build has no recognizer. It only shows what the big one needs to know. */

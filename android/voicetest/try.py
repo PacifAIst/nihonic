@@ -121,7 +121,7 @@ def session(mode):
     check(tap("^%s$" % mode, 4), "choose " + mode)
     top()
     tap("^start$", 1)
-    got = until("listening|key and talk|went wrong|refused", 90)
+    got = until("listening|key and talk|went wrong|refused", 150)
     shot(mode)
     ok = check(got and re.search("listening|key and talk", got, re.I), "%s starts: %s" % (mode, got))
     if not ok: top(); tap("^stop$", 1, 2)
@@ -152,8 +152,18 @@ check(find("^Nihonic$"), "the app opens")
 if find("small check"):
     say([s[0] for s in screen()]); sys.exit(len(bad))
 
+# The speech model comes from the internet, once. The app is killed in the middle, to see that it goes on from there.
+check(tap("^download$", 2, 1.5), "press download"); shot("download")
+sh("am force-stop " + APP); time.sleep(1)
+part = sh("ls -l /data/data/%s/no_backup/models/accurate" % APP) if root else ""
+say("after killing it:", re.findall(r"(\d+) \S+ \S+ (encoder\S+)", part))
+sh("am start -W -n %s/%s" % (APP, SCREEN)); time.sleep(3); shot("download-again")
+if find("^download$"): tap("^download$")
+check(until("^start$|it stopped", 900) == "Start", "the download goes on and finishes"); shot("ready")
+if not find("^start$"): say([x[0] for x in screen()]); sys.exit(len(bad))
+
 check(tap("^self-test", 5, 2), "press self-test")
-got = until("works:|different:|failed:", 180)
+got = until("works:|different:|failed:", 400)
 shot("self-test")
 check(got and "works" in got.lower(), "self-test: " + str(got))
 t = [s[0] for s in screen()]

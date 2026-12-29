@@ -46,6 +46,10 @@ off there are two workarounds, explained in `Keys`. The test app has both, to fi
 **Android 8.0.** On phones of that version without navigation buttons on the screen, any app that shows over the lock screen
 makes the System UI crash again and again. Nihonic does not do it there. The volume key and the notification still work.
 
+**Size.** The APK has 22 MB: the engine for 32-bit and 64-bit phones and the small models. The big one (155 MB) is
+downloaded once, on the first start, from the pages of its makers. `Fetch` goes on where a bad connection stopped, and
+the file only counts once its SHA-256 is right. Before, everything was inside, and one phone refused to install it.
+
 **Voice.** Android's `TextToSpeech`, and only a Japanese voice that works offline.
 
 ## Public website

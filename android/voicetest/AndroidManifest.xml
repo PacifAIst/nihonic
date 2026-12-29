@@ -2,11 +2,12 @@
 <!--
   Nihonic, voice test. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
-  There is no android.permission.INTERNET here, so this app cannot send what it hears anywhere.
+  The internet is for one thing only: downloading the speech model, once (see Models). What the app hears stays on the phone.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.pacifaist.nihonic.voice">
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
