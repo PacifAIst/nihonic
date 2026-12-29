@@ -35,6 +35,15 @@ Silero VAD                                     Silero Team                     M
     https://github.com/snakers4/silero-vad
 
 
+PARTS BY OTHER PEOPLE (offline package for PCs, besides sherpa-onnx, ReazonSpeech and Silero VAD)
+
+Supertonic 3, the voices                       Copyright Supertone Inc.        BigScience Open RAIL-M
+    https://huggingface.co/Supertone/supertonic-3
+    Whoever uses or passes on this model has to keep to the restrictions in paragraph 5 and attachment A of its licence:
+    pc/licences/voice-supertonic-3-OpenRAIL-M.txt. The model is unchanged, as converted by the sherpa-onnx project.
+Rust libraries: tiny_http, ureq, serde_json and what they need, MIT or Apache-2.0. The list: pc/Cargo.lock
+
+
 PARTS BY OTHER PEOPLE (website)
 
 Lucide icons (web/src/icons.ts)                Lucide Icons and Contributors   ISC

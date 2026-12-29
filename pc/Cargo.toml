@@ -1,0 +1,20 @@
+[package]
+name = "nihonic"
+version = "1.0.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+serde_json = "1"
+sherpa-onnx = "2.0.4"
+tiny_http = "0.12"
+# Only for servers at home, which speak plain HTTP. So no TLS.
+ureq = { version = "3", default-features = false }
+
+[profile.release]
+strip = true
+lto = true
+
+[target."cfg(windows)".build-dependencies]
+winresource = "0.1"

@@ -118,6 +118,29 @@ so that a release with a real key can be installed next to them later.
 - "Free 7/8 ?" stands in the top line. The first page and the pop-up say that a paid API answers, that this is why there is a
   limit, and that there is none with an own local server or API. The privacy page says where messages and voices go.
 
+## Offline package for PCs (`pc/`)
+
+A zip each for Windows, macOS and Linux, about 280 MB. Nobody has to use it: the website and the app don't need it.
+
+| Without internet | |
+|---|---|
+| Interface, dictionary, chats, speech recognition, 10 voices, MP3 | right after unpacking |
+| Answers | after one download of LM Studio or Ollama and a model |
+
+- **A small launcher in Rust instead of opening `index.html`.** Browsers don't let a page from `file://` load modules or use the
+  microphone properly. The launcher shows the same page as the website at `http://127.0.0.1:47811`, always the same address, because
+  the browser keeps the chats for it.
+- **ReazonSpeech instead of Whisper.** The same recognizer as in the Android app: Japanese only, a third
+  of the size of Whisper small. The browser only lends its microphone.
+- **Supertonic 3 instead of Piper or the voices of the system.** Windows and Linux often have no Japanese voice at all, and eSpeak can't
+  read kanji. This one reads them right, takes less than a second for a sentence, and has 10 voices. Its licence allows passing it on with
+  its rules of use, which are in the zip.
+- **No CORS settings.** The launcher passes the questions on to LM Studio or Ollama, and the page finds whichever is running.
+- **Only for this computer.** It listens on 127.0.0.1, refuses other host names (DNS rebinding), and wants a header that other websites
+  can't send. It passes on requests to `http://` only.
+- **`Nihonic check`** does all of this without a browser. The workflow `pc.yml` runs it on the three systems from the unpacked zip, on Linux
+  without any network, and there also with a real Chrome (`web/smoke-pc.ts`).
+
 ## Dictionary
 
 JMdict, the whole of it: 219,579 words, with meanings in English, German, Spanish and French. `dict/update.ts` makes one packed

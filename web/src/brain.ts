@@ -6,11 +6,13 @@ export const HOUSE = 8;
 import { ask, BrainError, type Provider } from '../../brain/client.ts';
 import type { Settings, Turn } from '../../brain/contract.ts';
 import { Mcp, type Tool } from '../../brain/mcp.ts';
-import { call, inApp, nativeFetch } from './native.ts';
+import { call, inApp, nativeFetch, onPc, pcFetch } from './native.ts';
 
 export const SITE = 'https://nihonic.pages.dev', OPENROUTER = 'https://openrouter.ai/api/v1';
-export const KINDS = ['free', 'own', 'api', 'local', 'mcp'] as const;
-export type Kind = typeof KINDS[number];
+export const ALL = ['free', 'own', 'api', 'local', 'mcp'] as const;
+export type Kind = typeof ALL[number];
+/** The offline package has nothing to do with the website. */
+export const KINDS: readonly Kind[] = onPc ? ALL.filter(k => k !== 'free') : ALL;
 export interface Choice {
   brain: Kind;
   /** At OpenRouter: the model, which company runs it ('' is the cheapest), and dollars in a month, or null for no limit. */
@@ -60,7 +62,7 @@ const webFetch: typeof fetch = (url, init) => {
   const u = new URL(String(url), location.href), near = u.protocol === 'http:' && home.test(u.hostname) && !/^(localhost|127\.)/.test(u.hostname);
   return fetch(url, near ? { ...init, targetAddressSpace: 'local' } as RequestInit : init);
 };
-export const reach = inApp ? nativeFetch : webFetch;
+export const reach = globalThis.APP ? nativeFetch : globalThis.PC ? pcFetch : webFetch;
 
 // ---- Answers ----
 
@@ -99,7 +101,7 @@ export function refused(e: unknown, own: boolean): Refused {
   if (status === 429) return new Refused('errSlow');
   if (status) return new Refused('errSaid', `${status} ${said}`.trim().slice(0, 160));
   if (e instanceof BrainError && e.kind === 'nonsense') return new Refused('errBusy');
-  return new Refused(!navigator.onLine && own ? 'errOffline' : inApp || own ? own ? 'errBusy' : 'errLocal' : 'errCors');
+  return new Refused(!navigator.onLine && own ? 'errOffline' : inApp || onPc || own ? own ? 'errBusy' : 'errLocal' : 'errCors');
 }
 
 export async function answer(c: Choice, s: Settings, turns: Turn[], signal: AbortSignal): Promise<Answer> {

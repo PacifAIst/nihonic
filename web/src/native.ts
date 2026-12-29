@@ -2,9 +2,24 @@
 
 /** The way to the Android app around this page. In a browser there is none. The other side: android/app/.../Bridge.java */
 
-/** Set by the build: true in the page that goes into the app. */
-declare const APP: boolean;
-export const inApp = typeof APP !== 'undefined' && APP;
+/** Set by the build, which then leaves out what the other pages need. In tests there is no build, and both are false. */
+export const inApp = globalThis.APP;
+/** The page of the offline package for PCs. Its other side: pc/src/main.rs */
+export const onPc = globalThis.PC;
+
+/** Asks the launcher on this PC. Other websites can't: they may not send this header. */
+export async function pc(what: string, body: BodyInit = '', signal?: AbortSignal): Promise<Response> {
+  const r = await fetch(`/pc/${what}`, { method: 'POST', headers: { 'x-nihonic': '1' }, body, signal: signal ?? null });
+  if (!r.ok) throw new Error(`${what}: ${r.status}`);
+  return r;
+}
+/** Servers at home are reached through the launcher, so that nobody has to look for a setting called CORS. */
+export const pcFetch: typeof fetch = async (url, init) => {
+  if (!String(url).startsWith('http://')) return fetch(url, init);
+  const r = await fetch('/pc/to', { ...init, method: init?.method ?? 'GET', headers: { ...init?.headers as Record<string, string>, 'x-nihonic': '1', 'x-to': String(url) } });
+  if (r.headers.get('x-nihonic') === 'unreachable') throw new TypeError(await r.text());
+  return r;
+};
 
 interface Bridge { call(name: string, json: string): string }
 const bridge = (globalThis as unknown as { NihonicApp?: Bridge }).NihonicApp;

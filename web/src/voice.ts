@@ -1,7 +1,8 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
 /** Ears and mouth: those of the browser, or those of the Android app, which also work with the screen off. */
-import { call, inApp, on } from './native.ts';
+import { call, inApp, on, onPc, pc } from './native.ts';
+import { play, quiet } from './speaker.ts';
 
 /** think is hands-free too. Only the page knows that it asks something when it stays quiet. */
 export type Mode = 'free' | 'hold' | 'tap' | 'think';
@@ -61,7 +62,7 @@ export async function local(): Promise<'yes' | 'download' | 'no'> {
   // Only the two browsers that have it. In others, and in those made from Android's WebView, the mere question can end the page:
   // nobody answers it, and Chromium takes that for an attack.
   const brands = (navigator as { userAgentData?: { mobile: boolean; brands: { brand: string }[] } }).userAgentData;
-  if (inApp || !brands || brands.mobile || !brands.brands.some(b => /Google Chrome|Microsoft Edge/.test(b.brand))) return 'no';
+  if (inApp || onPc || !brands || brands.mobile || !brands.brands.some(b => /Google Chrome|Microsoft Edge/.test(b.brand))) return 'no';
   try {
     const s = await Class?.available?.(JAPANESE);
     return s === 'available' ? 'yes' : s === 'downloadable' || s === 'downloading' ? 'download' : 'no';
@@ -191,6 +192,7 @@ class Browser implements Talker {
 let recordings = 0;
 /** The app writes what the voice says into a WAV file, which only this page can load. */
 export function record(text: string, voice: string, rate: number): Promise<ArrayBuffer> {
+  if (onPc) return pc('say', JSON.stringify({ text, voice, rate })).then(r => r.arrayBuffer());
   const id = ++recordings;
   return new Promise((resolve, reject) => {
     on(`wav${id}`, (ok: boolean) => ok ? fetch(`/wav/${id}`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('no sound'))).then(resolve, reject) : reject(new Error('no voice')));
@@ -220,4 +222,118 @@ class App implements Talker {
   voices() { return this.list; }
 }
 
-export const talker = (to: Events, here: () => boolean): Talker => inApp ? new App(to) : new Browser(to, here);
+// ---- The offline package for PCs ----
+
+type Slice = Float32Array<ArrayBuffer>;
+/** The browser only lends its microphone. The launcher understands and speaks, without the internet. */
+class Pc implements Talker {
+  can = !!navigator.mediaDevices && 'AudioWorkletNode' in window;
+  private readonly to: Events;
+  private list: VoiceInfo[] = [];
+  private mic: { close(): void } | null = null;
+  private later = 0;
+  private turn = 0;
+  private speaking = 0;
+  /** What to do with the next tenth of a second, or null while nobody listens. */
+  private use: ((pcm: Slice) => void) | null = null;
+  private take: Slice[] = [];
+  constructor(to: Events) {
+    this.to = to;
+    void pc('state').then(r => r.json()).then((o: { voices: number }) => {
+      this.list = Array.from({ length: o.voices }, (_, i) => ({ id: String(i), name: `${i % 5 + 1} ${i < 5 ? '♀' : '♂'}`, local: true, quality: 1, engine: 'Supertonic' }));
+      to.voices();
+    }).catch(() => {});
+  }
+
+  private async open() {
+    clearTimeout(this.later);
+    if (this.mic) return;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const context = new AudioContext(), close = () => { for (const t of stream.getTracks()) t.stop(); void context.close().catch(() => {}); };
+    try {
+      await context.audioWorklet.addModule('/ears.js');
+      const node = new AudioWorkletNode(context, 'ears', { numberOfOutputs: 0 });
+      node.port.onmessage = e => this.use?.(e.data as Slice);
+      context.createMediaStreamSource(stream).connect(node);
+      if (context.state !== 'running') await context.resume();
+    } catch (e) {
+      close();
+      throw e;
+    }
+    this.mic = { close };
+  }
+  /** The microphone stays on for a minute, so that the next first syllable isn't lost. */
+  private rest() {
+    this.use = null;
+    clearTimeout(this.later);
+    this.later = setTimeout(() => this.close(), 60_000) as unknown as number;
+  }
+  private close() { clearTimeout(this.later); this.mic?.close(); this.mic = null; }
+
+  async start(mode: Mode) {
+    const mine = ++this.turn, free = ears(mode) === 'free', to = this.to, loud = (x: Slice) => to.level(Math.min(1, x.reduce((a, v) => Math.max(a, Math.abs(v)), 0) * 2));
+    this.hush();
+    this.take = [];
+    to.state('loading');
+    const fail = (e: unknown) => {
+      if (mine !== this.turn) return;
+      this.cancel();
+      to.trouble(/NotAllowed|NotFound|NotReadable|Security/.test((e as Error).name) ? 'blocked' : 'service');
+    };
+    try {
+      await Promise.all([this.open(), pc('fresh')]);
+    } catch (e) {
+      return fail(e);
+    }
+    if (mine !== this.turn) return this.use ? undefined : this.rest();
+    if (!free) {
+      to.state('hearing');
+      // Half a minute is enough for a sentence.
+      this.use = x => { loud(x); this.take.push(x); if (this.take.length > 300) this.finish(); };
+      return;
+    }
+    to.state('listening');
+    let hearing = false, busy = false, last = Date.now(), waiting: Slice[] = [];
+    this.use = x => {
+      loud(x);
+      waiting.push(x);
+      if (busy) return;
+      busy = true;
+      const all = new Blob(waiting);
+      waiting = [];
+      pc('listen', all).then(r => r.json()).then((o: { hearing: boolean; text?: string }) => {
+        busy = false;
+        if (mine !== this.turn) return;
+        if (o.text) { this.rest(); to.state('idle'); return to.heard(o.text); }
+        if (o.hearing) last = Date.now();
+        if (o.hearing !== hearing) { hearing = o.hearing; to.state(hearing ? 'hearing' : 'listening'); }
+        if (mode === 'free' && Date.now() - last > 300_000) { this.cancel(); to.trouble('silence'); }
+      }, fail);
+    };
+  }
+
+  finish() {
+    const mine = this.turn, to = this.to, pcm = new Blob(this.take);
+    // Let go before the microphone was ready.
+    if (!this.take.length) { this.cancel(); return to.trouble('nothing'); }
+    this.rest();
+    to.state('writing');
+    pc('hear', pcm).then(r => r.json()).then((o: { text: string }) => {
+      if (mine !== this.turn) return;
+      to.state('idle');
+      if (o.text) to.heard(o.text); else to.trouble('nothing');
+    }, () => { if (mine === this.turn) { this.cancel(); to.trouble('service'); } });
+  }
+  cancel() { this.turn++; this.use = null; this.close(); this.to.state('idle'); }
+  pause() { this.turn++; this.rest(); this.to.state('idle'); }
+
+  say(text: string, voice: string, rate: number) {
+    const mine = ++this.speaking;
+    void record(text, voice, rate).then(s => mine === this.speaking ? play(s) : undefined).catch(() => { if (mine === this.speaking) this.to.mute(); })
+      .then(() => { if (mine === this.speaking) { this.speaking++; this.to.spoken(); } });
+  }
+  hush() { this.speaking++; quiet(); }
+  voices() { return this.list; }
+}
+
+export const talker = (to: Events, here: () => boolean): Talker => globalThis.APP ? new App(to) : globalThis.PC ? new Pc(to) : new Browser(to, here);

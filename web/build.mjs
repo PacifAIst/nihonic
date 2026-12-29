@@ -11,12 +11,12 @@ import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { buildDict } from '../dict/build.mjs';
 
-const app = process.argv.includes('--app');
-const at = p => fileURLToPath(new URL(p, import.meta.url)), out = p => at((app ? '../android/out/www/' : 'dist/') + p);
+const app = process.argv.includes('--app'), pc = process.argv.includes('--pc');
+const at = p => fileURLToPath(new URL(p, import.meta.url)), out = p => at((app ? '../android/out/www/' : pc ? '../pc/out/www/' : 'dist/') + p);
 const SCRIPT = 34_000, PAGE = 40_000;
 /** Browsers of about 2020. Android updates its browser even on old phones. */
 const target = ['chrome80', 'firefox78', 'safari15'];
-const common = { bundle: true, minify: true, format: 'esm', target, legalComments: 'none', define: { APP: String(app) } };
+const common = { bundle: true, minify: true, format: 'esm', target, legalComments: 'none', define: { 'globalThis.APP': String(app), 'globalThis.PC': String(pc) } };
 
 await rm(out(''), { recursive: true, force: true });
 await mkdir(out('dict'), { recursive: true });
@@ -31,7 +31,8 @@ const files = (await readdir(out(''), { withFileTypes: true })).filter(f => f.is
 const bytes = new Map(await Promise.all(files.map(async f => [f, await readFile(out(f))])));
 const gz = f => gzipSync(bytes.get(f)).length;
 
-if (app) {
+if (pc) await build({ ...common, entryPoints: [at('src/ears.js')], outfile: out('ears.js') });
+if (app || pc) {
   // The app needs none of this.
   for (const f of ['_headers', 'manifest.webmanifest', 'privacy.html', 'icon-512.png', 'square-512.png', 'icon-192.png']) await rm(out(f), { force: true });
 } else {

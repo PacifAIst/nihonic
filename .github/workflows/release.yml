@@ -10,7 +10,11 @@ on:
 permissions: { contents: write }
 
 jobs:
+  pc:
+    uses: ./.github/workflows/pc.yml
+
   apk:
+    needs: pc
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +44,9 @@ jobs:
           fi
           android/build.sh
           apksigner verify --print-certs android/out/nihonic.apk
-          cd android/out && sha256sum nihonic.apk > nihonic.apk.sha256
+      - uses: actions/download-artifact@v4
+        with: { pattern: "pc-*", path: all, merge-multiple: true }
+      - run: cp android/out/nihonic.apk all/ && cd all && sha256sum *.apk *.zip > SHA256SUMS.txt && ls -l
       - name: Publish
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" android/out/nihonic.apk android/out/nihonic.apk.sha256 --title "Nihonic ${GITHUB_REF_NAME#v}" --notes-file android/RELEASE.md
+        run: gh release create "$GITHUB_REF_NAME" all/* --title "Nihonic ${GITHUB_REF_NAME#v}" --notes-file android/RELEASE.md

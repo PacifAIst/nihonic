@@ -6,13 +6,13 @@ import { filename, fresh, markdown, ordered, soundname, turns, type Chat, type L
 import { Dictionary, kind, type Entry } from './dict.ts';
 import { $, box, button, h, icon, japanese, label, pop, put, ruby, tool, unpop, why } from './dom.ts';
 import type { Icon } from './icons.ts';
-import { call, inApp, on } from './native.ts';
+import { call, inApp, on, onPc } from './native.ts';
 import { isMp3, play, quiet, SPEAKERS, speechModels, synth, unlock, voicesOf, type Speaker, type SpeakerChoice } from './speaker.ts';
 import { arm, install, local, record, talker, type Mode, type State, type Trouble } from './voice.ts';
 import { fill, LANGUAGES, STARTERS, words, type Words } from './words.ts';
 
 const DONATE = 'https://whydonate.com/fundraising/support-100-free-open-source-github-repositories';
-const CODE = 'https://github.com/PacifAIst/nihonic', DOWNLOAD = `${CODE}/releases/latest`;
+const CODE = 'https://github.com/PacifAIst/nihonic', DOWNLOAD = `${CODE}/releases/latest/download`;
 const LEVELS: Level[] = ['beginner', 'moderate', 'advanced'];
 const TONES: Tone[] = ['formal', 'informal', 'keigo'];
 const MODES: Mode[] = ['tap', 'free', 'hold', 'think'];
@@ -30,19 +30,19 @@ function stored<X>(where: () => Storage, key: string): X | null {
 function store(where: () => Storage, key: string, value: unknown): boolean {
   try { if (value === null) where().removeItem(key); else where().setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
-const settings = () => localStorage, shelf = () => inApp ? localStorage : sessionStorage;
+const settings = () => localStorage, shelf = () => inApp || onPc ? localStorage : sessionStorage;
 
 const mine = (navigator.language || 'en').toLowerCase().split('-')[0]!.replace(/^tl$/, 'fil');
 const prefs: Prefs = {
   language: LANGUAGES.some(([code]) => code === mine) ? mine : 'en', level: 'beginner', tone: 'formal', mode: 'tap', dark: matchMedia('(prefers-color-scheme: dark)').matches,
   readings: true, aloud: true, voice: '', rate: 0.9, keep: false, local: false, side: true, saw: [],
-  brain: 'free', model: 'deepseek/deepseek-v4.1-flash-1214', provider: '', limit: 5, apiUrl: '', apiModel: '', localUrl: '', localModel: '', mcpUrl: '', mcpTool: '',
+  brain: onPc ? 'local' : 'free', model: 'deepseek/deepseek-v4.1-flash-1214', provider: '', limit: 5, apiUrl: '', apiModel: '', localUrl: onPc ? 'http://localhost:1234' : '', localModel: '', mcpUrl: '', mcpTool: '',
   speaker: 'device', sayModel: 'hexgrad/kokoro-82m', sayVoice: 'jf_alpha', sayApiUrl: '', sayApiModel: '', sayApiVoice: '', sayLocalUrl: '', sayLocalModel: '', sayLocalVoice: '', sayMcpUrl: '', sayMcpTool: '', ...stored<Partial<Prefs>>(settings, 'nihonic'),
 };
 if (!MODES.includes(prefs.mode)) prefs.mode = 'tap';
-if (!KINDS.includes(prefs.brain)) prefs.brain = 'free';
+if (!KINDS.includes(prefs.brain)) prefs.brain = onPc ? 'local' : 'free';
 if (!SPEAKERS.includes(prefs.speaker)) prefs.speaker = 'device';
-const keeps = () => inApp || prefs.keep;
+const keeps = () => inApp || onPc || prefs.keep;
 let chats: Chat[] = (keeps() && stored<Chat[]>(shelf, 'chats')) || [];
 let chat: Chat = chats[0] ?? fresh(prefs);
 let t: Words;
@@ -120,7 +120,7 @@ function copier(ja: string) {
 /** The voice as a file. That of the phone is written down by the app; a browser can't do that with its own. */
 function recorder(l: Line, i: number) {
   const b: HTMLButtonElement = tool('save', t.mp3, async () => {
-    if (prefs.speaker === 'device' && !inApp) return box(b, 0, h('p', {}, t.mp3Web), button('gear', t.settings, openSettings));
+    if (prefs.speaker === 'device' && !inApp && !onPc) return box(b, 0, h('p', {}, t.mp3Web), button('gear', t.settings, openSettings));
     b.disabled = true;
     try {
       let sound = prefs.speaker === 'device' ? await record(plain(l.text), prefs.voice, prefs.rate) : await synth(prefs, plain(l.text), prefs.rate);
@@ -137,6 +137,13 @@ function recorder(l: Line, i: number) {
   return b;
 }
 
+/** Under the first sentences: who answers, and what that means. */
+function hint(): HTMLElement | false {
+  const set = button('gear', t.settings, openSettings), as = (text: string, ...buttons: Node[]) => h('div', { class: 'limit' }, h('p', {}, text), h('div', { class: 'starters' }, ...buttons));
+  if (prefs.brain === 'free') return as(`${house(t.freeText)} ${t.freeOwn}`, set);
+  return onPc && prefs.brain === 'local' && !prefs.localModel && as(t.pcHelp, button(null, t.again, () => void find(true)), set);
+}
+
 function draw() {
   document.body.classList.toggle('no-readings', !prefs.readings);
   if (chat.lines.length) put(page, ...chat.lines.map(lineOf));
@@ -146,7 +153,7 @@ function draw() {
       b.append(...[...japanese(s).childNodes]);
       b.lang = 'ja';
       return b;
-    })), prefs.brain === 'free' && h('p', { class: 'limit' }, `${house(t.freeText)} ${t.freeOwn} `, button('gear', t.settings, openSettings))));
+    })), hint()));
   }
 }
 
@@ -324,7 +331,7 @@ async function speak(ja: string, who: Speaker) {
 }
 function shut() { turn++; quiet(); talk.hush(); }
 const said = (e: unknown) => e instanceof Refused ? fill(t[e.why], { x: e.said }) : t.errBusy;
-addEventListener('pointerdown', () => { if (prefs.speaker !== 'device') unlock(); }, true);
+addEventListener('pointerdown', () => { if (prefs.speaker !== 'device' || onPc) unlock(); }, true);
 function listen() {
   if (waiting) return;
   if (!live || !inApp) navigator.vibrate?.(15);
@@ -373,14 +380,14 @@ mic.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') rel
 mic.addEventListener('contextmenu', e => e.preventDefault());
 mic.addEventListener('click', () => { if (swallow) swallow = false; else press(); });
 // The browser stops listening in the background anyway. The app goes on.
-document.addEventListener('visibilitychange', () => { if (document.hidden && !inApp && state !== 'idle') stop(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !inApp && !onPc && state !== 'idle') stop(); });
 
 const modeButton = $('mode');
 function explain() {
   const key = ({ free: 'Free', hold: 'Hold', tap: 'Tap', think: 'Think' } as const)[prefs.mode];
   const first = !prefs.saw.includes(prefs.mode);
   if (first) save({ saw: [...prefs.saw, prefs.mode] });
-  box(modeButton, first ? 9 : 5, h('b', {}, t[`mode${key}`]), h('p', {}, talk.can ? t[`how${key}`] : t.noEars), talk.can && h('p', {}, inApp ? t[`lock${key === 'Think' ? 'Free' : key}`] : t.lockWeb), talk.can && h('p', {}, inApp || prefs.local ? t.earHere : t.earWeb));
+  box(modeButton, first ? 9 : 5, h('b', {}, t[`mode${key}`]), h('p', {}, talk.can ? t[`how${key}`] : t.noEars), talk.can && !onPc && h('p', {}, inApp ? t[`lock${key === 'Think' ? 'Free' : key}`] : t.lockWeb), talk.can && h('p', {}, inApp || onPc || prefs.local ? t.earHere : t.earWeb));
 }
 modeButton.addEventListener('click', () => {
   stop();
@@ -496,7 +503,7 @@ function openDict() {
   ask.addEventListener('click', async () => {
     const info = await dict.info().catch(() => null);
     if (!info || pop.hidden) return;
-    box(ask, 60, h('p', {}, fill(t.dictHelp, { date: info.date, n: info.entries.toLocaleString(prefs.language) })), !inApp && 'caches' in window && keeper(ask));
+    box(ask, 60, h('p', {}, fill(t.dictHelp, { date: info.date, n: info.entries.toLocaleString(prefs.language) })), !inApp && !onPc && 'caches' in window && keeper(ask));
   });
   open('dict', t.dict, ask, field, list);
   field.focus();
@@ -620,6 +627,13 @@ function offer(name: string, content: Blob) {
 }
 const link = (href: string, ...face: Node[]) => h('a', { href, target: '_blank', rel: 'noopener', ...(face.length > 1 ? { class: 'button full' } : {}), onclick: (e: Event) => { if (inApp) { e.preventDefault(); call('open', href); } } }, ...face);
 
+/** The offline package: one zip for every system. */
+function forPc() {
+  const b: HTMLButtonElement = h('button', { type: 'button', class: 'plain', onclick: () => box(b, 0, h('b', {}, t.getPc), h('p', {}, t.pcGet),
+    ...([['Windows', 'windows'], ['macOS', 'macos'], ['Linux', 'linux']] as const).map(([name, os]) => link(`${DOWNLOAD}/nihonic-offline-${os}.zip`, icon('save'), document.createTextNode(name)))) }, t.getPc);
+  return b;
+}
+
 function drawDrawer() {
   drawer.setAttribute('aria-label', t.menu);
   put(drawer,
@@ -631,11 +645,22 @@ function drawDrawer() {
     h('div', { class: 'foot' },
     button('gear', t.settings, openSettings, 'full'),
     link(DONATE, h('span', { class: 'heart' }, icon('heart')), document.createTextNode(t.donate)),
-    h('p', { class: 'links' }, h('a', { href: inApp ? 'https://nihonic.pages.dev/privacy' : '/privacy', onclick: (e: Event) => { if (inApp) { e.preventDefault(); call('open', 'https://nihonic.pages.dev/privacy'); } } }, t.privacy), link(CODE, document.createTextNode(t.code)), !inApp && link(DOWNLOAD, document.createTextNode(t.getApp)))));
+    h('p', { class: 'links' }, h('a', { href: inApp || onPc ? 'https://nihonic.pages.dev/privacy' : '/privacy', onclick: (e: Event) => { if (inApp) { e.preventDefault(); call('open', 'https://nihonic.pages.dev/privacy'); } } }, t.privacy), link(CODE, document.createTextNode(t.code)), !inApp && !onPc && link(`${DOWNLOAD}/nihonic.apk`, document.createTextNode(t.getApp)), !inApp && !onPc && forPc())));
   drawChats();
 }
 
 // ---- Who answers ----
+
+/** Offline package: LM Studio or Ollama, whichever is running. */
+async function find(loud = false) {
+  for (const url of new Set([prefs.localUrl, 'http://localhost:1234', 'http://localhost:11434'])) {
+    const all = url ? await models(place({ ...prefs, brain: 'local', localUrl: url })!.url, 'local').catch(() => []) : [];
+    if (!all[0]) continue;
+    save({ localUrl: url, localModel: all.includes(prefs.localModel) ? prefs.localModel : all[0] });
+    return drawBrain();
+  }
+  if (loud) note(t.errLocal, page.querySelector('.limit') ?? mic);
+}
 
 const short = (model: string) => model.split('/').pop()!.split(':')[0]!;
 const brainButton = $('brain');
@@ -700,14 +725,14 @@ function toolField(name: 'mcpTool' | 'sayMcpTool', url: 'mcpUrl' | 'sayMcpUrl', 
       if (!tools.some(x => x.name === prefs[name])) save({ [name]: tools[0]!.name });
       put(pick, ...tools.map(x => h('option', { value: x.name, selected: x.name === prefs[name] }, x.name)));
       drawBrain();
-    }).catch(() => note(inApp ? t.errLocal : t.errCors, pick));
+    }).catch(() => note(inApp || onPc ? t.errLocal : t.errCors, pick));
   }];
 }
 const options = (list: Element, all: string[]) => put(list, ...all.map(id => h('option', { value: id })));
 
 /** Whose model, which one, and how much it may cost. */
 function brainFields(): Node[] {
-  const c = prefs.brain, names = h('datalist', { id: 'models' }), out: Node[] = [field(t.brain, { free: `${house(t.freeText)} ${t.freeOwn}`, own: null, api: t.apiHelp, local: t.addressHelp, mcp: t.mcpHelp }[c], choose('brain', KINDS, KINDS.map(kindName), c, v => { save({ brain: v as Kind }); drawBrain(); drawSettings(); }))];
+  const c = prefs.brain, names = h('datalist', { id: 'models' }), out: Node[] = [field(t.brain, { free: `${house(t.freeText)} ${t.freeOwn}`, own: null, api: t.apiHelp, local: onPc ? t.pcHelp : t.addressHelp, mcp: t.mcpHelp }[c], choose('brain', KINDS, KINDS.map(kindName), c, v => { save({ brain: v as Kind }); drawBrain(); drawSettings(); }))];
   if (c === 'free') return out;
   const load = () => {
     const at = c === 'own' ? { url: OPENROUTER } : place({ ...prefs, apiModel: prefs.apiModel || '?' });
@@ -821,7 +846,7 @@ function drawSettings() {
     tick(t.aloud, null, prefs.aloud, x => save({ aloud: x })),
     tick(t.readings, null, prefs.readings, x => { save({ readings: x }); draw(); }),
     onDevice === 'yes' ? tick(t.here, t.earHere, prefs.local, x => save({ local: x })) : onDevice === 'download' && h('div', { class: 'row' }, h('span', {}, t.here, why(t.here, t.hereNote)), get),
-    !inApp && tick(t.keep, t.keepNote, prefs.keep, x => save({ keep: x })),
+    !inApp && !onPc && tick(t.keep, t.keepNote, prefs.keep, x => save({ keep: x })),
     button('save', t.exportAll, e => { if (!chats.length) return note(t.nothing, e.currentTarget as Element); download('nihonic-chats.md', ordered(chats).map(markdown).join('\n\n')); }, 'full'));
 }
 
@@ -866,4 +891,5 @@ void words(prefs.language).then(w => {
   everything();
   if (inApp) { call('ready'); arm(prefs.mode); }
 });
-if (!inApp && 'serviceWorker' in navigator && location.protocol === 'https:') void navigator.serviceWorker.register('/sw.js').catch(() => {});
+if (onPc && prefs.brain === 'local') void find();
+if (!inApp && !onPc && 'serviceWorker' in navigator && location.protocol === 'https:') void navigator.serviceWorker.register('/sw.js').catch(() => {});

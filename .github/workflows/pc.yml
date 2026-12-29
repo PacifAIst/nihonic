@@ -1,0 +1,62 @@
+name: pc
+
+# The offline package: built on Windows, macOS and Linux, unpacked again, and tried out on each of them.
+on:
+  push: { branches: [main], paths: ["pc/**", "web/src/**", "web/lang/**", "web/static/**", ".github/workflows/pc.yml"] }
+  workflow_dispatch:
+  workflow_call:
+
+permissions: { contents: read }
+
+jobs:
+  zip:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: windows, os: windows-latest, targets: x86_64-pc-windows-msvc }
+          - { system: macos, os: macos-latest, targets: "aarch64-apple-darwin x86_64-apple-darwin" }
+          # An older one, so that the program also runs on older Linux.
+          - { system: linux, os: ubuntu-22.04, targets: x86_64-unknown-linux-gnu }
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && node web/build.mjs --pc
+      - uses: actions/cache@v4
+        with: { path: parts, key: "pc-${{ matrix.system }}-${{ hashFiles('pc/pack.py') }}" }
+      - run: python3 pc/pack.py parts parts || python pc/pack.py parts parts
+      - uses: actions/cache@v4
+        with: { path: pc/target, key: "pc-target-${{ matrix.system }}-${{ hashFiles('pc/Cargo.lock', 'pc/src/**') }}", restore-keys: "pc-target-${{ matrix.system }}-" }
+      - name: Build
+        working-directory: pc
+        run: |
+          export SHERPA_ONNX_ARCHIVE_DIR="$(cd ../parts/engine && (pwd -W 2>/dev/null || pwd))"
+          rustup toolchain install stable --profile minimal; rustup default stable
+          for t in ${{ matrix.targets }}; do rustup target add $t; cargo build --release --locked --target $t; done
+          mkdir -p out/bin
+          case ${{ matrix.system }} in
+            windows) cp target/x86_64-pc-windows-msvc/release/nihonic.exe out/bin/nihonic ;;
+            macos) lipo -create -output out/bin/nihonic target/*-apple-darwin/release/nihonic; codesign --force -s - out/bin/nihonic; lipo -info out/bin/nihonic ;;
+            linux) cp target/x86_64-unknown-linux-gnu/release/nihonic out/bin/nihonic ;;
+          esac
+      - run: (python3 --version && python3 pc/pack.py zip ${{ matrix.system }} pc/out/bin/nihonic parts) || python pc/pack.py zip ${{ matrix.system }} pc/out/bin/nihonic parts
+      - name: Unpack it like a person, and try everything
+        run: |
+          mkdir "$RUNNER_TEMP/mi carpeta"; cd "$RUNNER_TEMP/mi carpeta"
+          Z="$GITHUB_WORKSPACE/pc/out/nihonic-offline-${{ matrix.system }}.zip"
+          case ${{ matrix.system }} in
+            windows) powershell -Command "Expand-Archive -Path '$(cygpath -w "$Z")' -DestinationPath ."; Nihonic/Nihonic.exe check ;;
+            macos) ditto -x -k "$Z" .; Nihonic/Nihonic check; arch -x86_64 /usr/bin/true 2>/dev/null && arch -x86_64 Nihonic/Nihonic check ;;
+            # Without any network: only the computer itself is left.
+            linux) unzip -q "$Z"; sudo unshare -n sh -c "ip link set lo up; ! curl -sm 5 https://github.com > /dev/null && Nihonic/Nihonic check" ;;
+          esac
+      - name: With a real browser and a sentence in the microphone
+        if: matrix.system == 'linux'
+        run: node web/smoke-pc.ts "$RUNNER_TEMP/mi carpeta/Nihonic/Nihonic" "$RUNNER_TEMP/mi carpeta/Nihonic/data" web/out
+      - uses: actions/upload-artifact@v4
+        with: { name: "pc-${{ matrix.system }}", path: "pc/out/nihonic-offline-${{ matrix.system }}.zip", compression-level: 0 }

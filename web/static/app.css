@@ -40,7 +40,6 @@ main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: .5rem .7
 .start { font-size: .875rem; }
 .starters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .375rem; }
 .limit { margin-top: 1rem; }
-.limit .button { margin-top: .5rem; }
 .starter { min-height: 2.75rem; padding: .375rem .625rem .25rem; border: 1px solid var(--rule); border-radius: 4px; font-size: 1.0625rem; line-height: 1.75; }
 
 /* A conversation, set like a page of a textbook: the answer large, your own sentence smaller and to the right. */
@@ -115,7 +114,8 @@ select, input[type=text], input[type=search], input[type=password], input[type=n
 .chats .line > button:first-child, .chats input { flex: 1; min-width: 0; min-height: 2.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; }
 .chats .on { background: var(--shade); font-weight: 700; }
 .chats .more { display: flex; gap: .5rem; padding: 0 .75rem .5rem 0; }
-.links { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .5rem; font-size: .875rem; } .links a { min-height: 2.25rem; display: inline-flex; align-items: center; }
+.links { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .5rem; font-size: .875rem; } .links a, .plain { min-height: 2.25rem; display: inline-flex; align-items: center; }
+.plain { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 
 .panel { width: min(32rem, 100vw); max-width: none; height: fit-content; max-height: min(44rem, 100%); padding: .25rem .75rem 1rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; overflow-y: auto; }
 .panel::backdrop { background: rgba(0, 0, 0, .45); }

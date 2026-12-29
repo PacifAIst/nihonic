@@ -1,0 +1,32 @@
+NIHONIC OFFLINE
+
+1. Unpack the whole zip file first.
+2. Install LM Studio (https://lmstudio.ai) or Ollama (https://ollama.com). It is the AI that answers you.
+3. In it, download a model, for example "Gemma 4 E4B" (about 5 GB). In LM Studio, open "Developer" and start the server.
+4. Start "Nihonic" in this folder. The first time, your system asks, because it does not know the maker yet:
+   Windows: "More info", then "Run anyway".
+   macOS:   System Settings > Privacy & Security > "Open Anyway".
+   Linux:   right click > "Run as a Program", or ./Nihonic in a terminal.
+5. Your browser opens. Allow the microphone. Done.
+
+After step 3 you need no internet any more. Without steps 2 and 3, the dictionary, the voices and your chats still work.
+Everything stays on this computer. Close the black window to stop Nihonic.
+
+
+EN ESPAÑOL
+
+1. Primero descomprime el archivo zip entero.
+2. Instala LM Studio (https://lmstudio.ai) u Ollama (https://ollama.com). Es la IA que te contesta.
+3. Descarga ahí un modelo, por ejemplo "Gemma 4 E4B" (unos 5 GB). En LM Studio, abre "Developer" y arranca el servidor.
+4. Abre "Nihonic" en esta carpeta. La primera vez el sistema pregunta, porque todavía no conoce al autor:
+   Windows: "Más información" y luego "Ejecutar de todas formas".
+   macOS:   Ajustes del Sistema > Privacidad y seguridad > "Abrir igualmente".
+   Linux:   clic derecho > "Ejecutar como programa", o ./Nihonic en una terminal.
+5. Se abre tu navegador. Permite el micrófono. Listo.
+
+Después del paso 3 ya no necesitas internet. Sin los pasos 2 y 3 siguen funcionando el diccionario, las voces y tus chats.
+Todo se queda en este ordenador. Cierra la ventana negra para parar Nihonic.
+
+
+Free software, AGPL-3.0. The code: https://github.com/PacifAIst/nihonic
+Donate / Donar: https://whydonate.com/fundraising/support-100-free-open-source-github-repositories

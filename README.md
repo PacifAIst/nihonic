@@ -16,12 +16,18 @@ locked, and a fully offline package for PCs.
 | 5 | Android app, also from the text menu of WhatsApp and other apps | first version |
 | + | Telegram bot: [docs/TELEGRAM.md](docs/TELEGRAM.md) | built and tested, not online yet |
 | 6 | MP3 and Markdown export | done in the app; MP3 on the website is optional |
-| 7 | Offline package for Windows, macOS and Linux | |
+| 7 | Offline package for Windows, macOS and Linux: `pc/` | first version |
 | 8 | Optional ML Kit and Edge TTS voices | |
 
 ## Test
 
 `npm install`, then `npm test`, `npm run check` and `npm run smoke` (uses the website in a real Chrome). Node 22 or newer.
+
+## Offline package for PCs
+
+`node web/build.mjs --pc`, `python3 pc/pack.py parts parts`, then `cargo build --release` in `pc/` with `SHERPA_ONNX_ARCHIVE_DIR` set to
+the full path of `parts/engine`, and `python3 pc/pack.py zip linux pc/target/release/nihonic parts` (or `windows`, `macos`). `Nihonic check`
+tries everything out.
 
 ## Android
 
