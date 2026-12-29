@@ -43,6 +43,8 @@ export class BrainError extends Error {
   /** What HTTP said, and the server in its own words. 0: no answer at all. */
   readonly status: number;
   readonly words: string;
+  /** Every try: which model, what went wrong, and after how many seconds. */
+  tried: string[] = [];
   constructor(kind: Trouble, detail: string, status = 0, words = '') {
     super(`${kind}: ${detail}`);
     this.kind = kind;
@@ -55,14 +57,16 @@ export interface Answer extends Reply { model: string; /** What is still not rig
 
 export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answer> {
   const said = turns.filter(t => t.role === 'user').pop()?.text ?? '';
-  const first = messages(s, turns);
+  const first = messages(s, turns), tried: string[] = [];
   let sent = first, plain = false;
   let best: { reply: Reply; problems: Problem[]; model: string } | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     let got: { text: string; model: string };
+    const now = attempt ? { ...p, ...p.again } : p, began = Date.now(), log = (model: string, what: string) => tried.push(`${model}: ${what.replace(/\s+/g, ' ').slice(0, 160)}, ${Math.round((Date.now() - began) / 100) / 10} s`);
     try {
-      got = await call(attempt ? { ...p, ...p.again } : p, sent, attempt === 0 ? 0.7 : 0, plain, (p.timeoutMs ?? [40_000, 40_000])[attempt]!);
+      got = await call(now, sent, attempt === 0 ? 0.7 : 0, plain, (p.timeoutMs ?? [40_000, 40_000])[attempt]!);
     } catch (e) {
+      if (e instanceof BrainError) { log(now.model, e.status ? `HTTP ${e.status} ${e.words}` : e.message); e.tried = tried; }
       // A reply with a small flaw beats an error message.
       if (best) break;
       // 403 can also mean that one company behind OpenRouter did not want this request.
@@ -74,12 +78,13 @@ export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answ
       throw e;
     }
     const { reply, problems } = read(got.text, s.tone);
+    if (!reply) log(got.model, `nonsense: ${got.text}`);
     if (reply && (!best || problems.length < best.problems.length)) best = { reply, problems, model: got.model };
     if (reply && (!problems.length || !p.strict)) break;
     sent = [...first, { role: 'assistant', content: got.text.slice(0, 4000) },
       { role: 'user', content: `Your JSON has these problems: ${problems.map(x => x.text).join('; ')}. Send the whole JSON object again with only these fixed.` }];
   }
-  if (!best) throw new BrainError('nonsense', 'no usable answer after two attempts');
+  if (!best) throw Object.assign(new BrainError('nonsense', 'no usable answer after two attempts'), { tried });
   return { ...s.nudge ? { ...best.reply, fix: null, said: '' } : dropEmptyFix(best.reply, said), model: best.model, flaws: best.problems.map(x => x.text) };
 }
 
@@ -107,7 +112,7 @@ async function call(p: Provider, msgs: Message[], temperature: number, plain: bo
   if (!res.ok) {
     const detail = `HTTP ${res.status} ${body.slice(0, 300)}`;
     let words = '';
-    try { const o = JSON.parse(body) as { error?: { message?: string } | string; message?: string }; words = String((typeof o.error === 'object' ? o.error?.message : o.error) ?? o.message ?? ''); } catch { /* Then only the number. */ }
+    try { const o = JSON.parse(body) as { error?: { message?: string; metadata?: { raw?: unknown } } | string; message?: string }, raw = typeof o.error === 'object' ? o.error?.metadata?.raw : ''; words = [(typeof o.error === 'object' ? o.error?.message : o.error) ?? o.message, typeof raw === 'string' && raw.slice(0, 120)].filter(Boolean).join(': '); } catch { /* Then only the number. */ }
     if (res.status === 429) throw new BrainError(/per-day|daily|quota/i.test(body) ? 'quota' : 'busy', detail, 429, words);
     if (res.status === 402) throw new BrainError('quota', detail, 402, words);
     throw new BrainError(res.status === 401 || res.status === 403 ? 'auth' : 'busy', detail, res.status, words);

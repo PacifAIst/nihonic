@@ -214,7 +214,7 @@ async function reply(nudge = 0) {
     if (inApp) call('sorry');
     const why = failed?.why ?? 'errBusy', slow = /errBusy|errSlow|errOffline|errLocal|errCors|errSaid|errKey|errBroken/.test(why) || why === 'errSetup' && prefs.brain === 'free';
     const again = slow && button(null, t.again, () => { trouble.remove(); void reply(nudge); }), set = !/errSlow|errBusy|errOffline|errBad/.test(why) && button('gear', t.settings, openSettings);
-    const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, fill(t[why], { x: failed?.said ?? '' })), again, set);
+    const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, fill(t[why], { x: failed?.said ?? '' })), again, set, prefs.brain === 'free' && failed?.said && h('small', {}, failed.said));
     added(trouble);
     return face();
   }

@@ -69,6 +69,7 @@ rt { font-size: .5em; user-select: none; -webkit-user-select: none; }
 @keyframes wait { 0%, 60%, 100% { opacity: .15; } 30% { opacity: 1; } }
 .trouble { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; font-size: .9375rem; }
 .trouble p { flex: 1 1 12rem; }
+.trouble small { flex: 1 1 100%; white-space: pre-line; overflow-wrap: anywhere; font-size: .75rem; }
 
 /* One row for everything. */
 .say { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: flex-end; gap: .25rem; width: 100%; max-width: 44rem; margin: 0 auto; padding: .375rem .5rem max(.375rem, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }

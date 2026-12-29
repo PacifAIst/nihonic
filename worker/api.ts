@@ -44,7 +44,7 @@ export function parse(text: string): { settings: Settings; turns: Turn[] } | nul
 export const network = (ip: string) => ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
 
 export async function talk(req: Request, brain: Provider | null, gate: Gate): Promise<Response> {
-  const no = (error: Failure) => Response.json({ error }, { status: STATUS[error], headers: { 'cache-control': 'no-store' } });
+  const no = (error: Failure, tried?: string[]) => Response.json({ error, tried }, { status: STATUS[error], headers: { 'cache-control': 'no-store' } });
   // Browsers always say where a request comes from. Other websites can't use the key through their visitors.
   if (req.headers.get('origin') !== new URL(req.url).origin) return no('bad');
   const text = await req.text();
@@ -59,13 +59,14 @@ export async function talk(req: Request, brain: Provider | null, gate: Gate): Pr
     return Response.json({ ja, translation, fix, said, left: pass.left }, { headers: { 'cache-control': 'no-store' } });
   } catch (e) {
     const kind = e instanceof BrainError ? e.kind : 'busy';
-    console.error('site', String(e));
+    const tried = e instanceof BrainError ? e.tried : [];
+    console.error('site', String(e), tried.join(' | '));
     await gate.giveBack(visitor);
     if (kind === 'quota') {
       await gate.closeDay();
       return no('day');
     }
-    return no(kind === 'auth' ? 'key' : 'busy');
+    return no(kind === 'auth' ? 'key' : 'busy', tried);
   }
 }
 

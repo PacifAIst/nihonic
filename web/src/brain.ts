@@ -109,8 +109,8 @@ export async function answer(c: Choice, s: Settings, turns: Turn[], signal: Abor
       if (signal.aborted) throw e;
       throw new Refused(navigator.onLine ? 'errBusy' : 'errOffline');
     }
-    const o = await res.json().catch(() => ({ error: 'broken' })) as Answer & { error?: string };
-    if (o.error) throw new Refused(FREE[o.error] ?? 'errBroken');
+    const o = await res.json().catch(() => ({ error: 'broken' })) as Answer & { error?: string; tried?: string[] };
+    if (o.error) throw new Refused(FREE[o.error] ?? 'errBroken', o.tried?.join('\n'));
     return o;
   }
   const own = c.brain === 'own';
