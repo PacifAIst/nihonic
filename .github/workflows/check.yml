@@ -59,7 +59,9 @@ jobs:
           - { api: 33, target: google_apis, ram: 4096M, name: "13" }
           - { api: 34, target: google_apis, ram: 4096M, name: "14" }
           # The very file that phones get, on images that can also run ARM apps.
-          - { api: 30, target: google_apis, ram: 4096M, name: "11 phone file", file: nihonic-voicetest.apk }
+          # (Not Android 11: its emulator crashes in its own ARM translation.)
+          - { api: 31, target: google_apis, ram: 4096M, name: "12 phone file", file: nihonic-voicetest.apk }
+          - { api: 36, target: google_apis, ram: 4096M, name: "16 phone file", file: nihonic-voicetest.apk }
           - { api: 34, target: google_apis_playstore, ram: 4096M, name: "14 phone file by hand", file: nihonic-voicetest.apk, how: --by-hand }
           - { api: 36, target: google_apis, ram: 4096M, name: "16" }
     name: "Android ${{ matrix.name }}"
