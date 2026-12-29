@@ -1,0 +1,15 @@
+04:17:30 sdk_gphone64_x86_64 Android 16 x86_64,arm64-v8a
+04:17:34 Performing Streamed Install
+Success
+04:17:55 screen: ['Nihonic installer', 'First, allow this app to install Nihonic. Then come back here.', 'Allow', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 16, build sdk_gphone64_x86_64-userdebug 16 BE2A.250530.026.F3 13894323 dev-keys\nProcessor: x86_64, arm64-v8a\nFree storage: 5187 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:17:55 tap 'Allow'
+04:18:01 screen: ['Nihonic installer', '0.8', 'Allow from this source', 'Your phone and personal data are more vulnerable to attack by unknown apps. By installing apps from this source, you agree that you are responsible for any damage to your phone or loss of data that may result from their use.', 'Navigate up', 'Install unknown apps']
+04:18:01 tap 'Allow from this source'
+04:18:08 screen: ['Nihonic installer', 'Choose the file nihonic-voicetest.apk.', 'Choose the APK', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 16, build sdk_gphone64_x86_64-userdebug 16 BE2A.250530.026.F3 13894323 dev-keys\nProcessor: x86_64, arm64-v8a\nFree storage: 5187 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:18:08 tap 'Choose the APK'
+04:18:15 screen: ['Images', 'Audio', 'Videos', 'Recent files', 'Grid view', 'Show roots', 'Recent', 'Search', 'More options', 'nihonic-voicetest.apk', '4:15\u202fAM, 120 kB, Android application', 'Preview the file nihonic-voicetest.apk']
+04:18:15 tap 'nihonic-voicetest.apk'
+04:18:21 screen: ['Nihonic test', 'Do you want to install this app?', 'Cancel', 'Install']
+04:18:21 tap 'Install'
+04:18:27 screen: ['Nihonic installer', 'Installed. Press Open.', 'Choose the APK', 'Open Nihonic', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 16, build sdk_gphone64_x86_64-userdebug 16 BE2A.250530.026.F3 13894323 dev-keys\nProcessor: x86_64, arm64-v8a\nFree storage: 5187 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:18:27 RESULT ok | installed: package:/data/app/~~FProEYeJt4mZJvQBWi5r0g==/io.github.pacifaist.nihonic.voicetest-5iPLZ2fA14RsEDZL1VCpyQ==/base.apk

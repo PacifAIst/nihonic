@@ -1,0 +1,17 @@
+04:17:18 sdk_gphone64_x86_64 Android 14 x86_64,arm64-v8a
+04:17:19 Performing Streamed Install
+Success
+04:17:57 screen: ['Nihonic installer', 'First, allow this app to install Nihonic. Then come back here.', 'Allow', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 14, build UE1A.230829.036.A4\nProcessor: x86_64, arm64-v8a\nFree storage: 5245 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:17:57 tap 'Allow'
+04:18:02 screen: ['Nihonic installer', '0.8', 'Allow from this source', 'Your phone and personal data are more vulnerable to attack by unknown apps. By installing apps from this source, you agree that you are responsible for any damage to your phone or loss of data that may result from their use.', 'Navigate up', 'Install unknown apps']
+04:18:03 tap 'Allow from this source'
+04:18:10 screen: ['Nihonic installer', 'Choose the file nihonic-voicetest.apk.', 'Choose the APK', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 14, build UE1A.230829.036.A4\nProcessor: x86_64, arm64-v8a\nFree storage: 5245 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:18:10 tap 'Choose the APK'
+04:18:16 screen: ['Images', 'Audio', 'Videos', 'Recent files', 'Grid view', 'Show roots', 'Recent', 'Search', 'More options', 'nihonic-voicetest.apk', '4:15\u202fAM, 120 kB, Android application', 'Preview the file nihonic-voicetest.apk']
+04:18:16 tap 'nihonic-voicetest.apk'
+04:18:22 screen: ['Nihonic test', 'Do you want to install this app?', 'Cancel', 'Install']
+04:18:22 tap 'Install'
+04:18:27 screen: ['Google Play Protect', 'App scan recommended', 'Nihonic test', 'Play Protect hasn’t seen this app before. To protect your device and data, send this app to Google for a security scan.', 'More details', 'Scan app', "Don't install app"]
+04:18:59 screen: ['Nihonic installer', 'Android asks you now. Press Install.', 'Choose the APK', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 14, build UE1A.230829.036.A4\nProcessor: x86_64, arm64-v8a\nFree storage: 5245 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:19:04 screen: ['Nihonic installer', 'Installed. Press Open.', 'Choose the APK', 'Open Nihonic', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 14, build UE1A.230829.036.A4\nProcessor: x86_64, arm64-v8a\nFree storage: 5245 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:19:04 RESULT ok | installed: package:/data/app/~~3aQObBsP--_PBp6mdLPQpw==/io.github.pacifaist.nihonic.voicetest-6EksXVVdEahY_yckeh7wBw==/base.apk

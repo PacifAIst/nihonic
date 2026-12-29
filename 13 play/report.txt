@@ -1,0 +1,16 @@
+04:17:36 sdk_gphone64_x86_64 Android 13 x86_64
+04:17:43 Performing Streamed Install
+Success
+04:18:03 screen: ['Nihonic installer', 'First, allow this app to install Nihonic. Then come back here.', 'Allow', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 13, build TE1A.240213.009\nProcessor: x86_64\nFree storage: 5472 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:18:19 tap 'Allow'
+04:18:24 screen: ['Install unknown apps', 'Navigate up', 'Nihonic installer', '0.8', 'Allow from this source', 'SWITCH', 'Your phone and personal data are more vulnerable to attack by unknown apps. By installing apps from this source, you agree that you are responsible for any damage to your phone or loss of data that may result from their use.']
+04:18:32 tap 'SWITCH'
+04:18:39 screen: ['Nihonic installer', 'Choose the file nihonic-voicetest.apk.', 'Choose the APK', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 13, build TE1A.240213.009\nProcessor: x86_64\nFree storage: 5472 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:19:02 tap 'Choose the APK'
+04:19:07 screen: ['Images', 'Audio', 'Videos', 'Recent files', 'Grid view', 'Show roots', 'Recent', 'Search', 'More options', 'nihonic-voicetest.apk', '10:15 PM, 120 kB, Android application', 'Preview the file nihonic-voicetest.apk']
+04:19:21 tap 'nihonic-voicetest.apk'
+04:19:26 screen: ['Nihonic installer', 'Handing io.github.pacifaist.nihonic.voicetest 0.7 (119946 bytes) to Android…', 'Choose the APK', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 13, build TE1A.240213.009\nProcessor: x86_64\nFree storage: 5472 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:19:38 screen: ['Nihonic test', 'Do you want to install this app?', 'Cancel', 'Install']
+04:19:38 tap 'Install'
+04:19:43 screen: ['Nihonic installer', 'Installed. Press Open.', 'Choose the APK', 'Open Nihonic', 'Share this', '♥  Donate', 'Google sdk_gphone64_x86_64, Android 13, build TE1A.240213.009\nProcessor: x86_64\nFree storage: 5472 MB\nOpens APK files: com.google.android.packageinstaller\n"Don\'t keep activities": off\nNihonic: not installed']
+04:19:43 RESULT ok | installed: package:/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/base.apk

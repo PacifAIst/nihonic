@@ -1,0 +1,211 @@
+12-28 22:17:07.892   469   469 I PackageManager: /system/priv-app/GooglePackageInstaller changed; collecting certs
+12-28 22:17:15.063   469   469 V UserSystemPackageInstaller: Checking that all system packages are whitelisted.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: checkWhitelistedSystemPackages(mode=d) has 51 warnings:
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.amethyst is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon.pebble is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.sand is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon.vessel is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.cinnamon is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.settings is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.systemui is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon.taperedrect is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.android is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.internal.systemui.onehanded.gestural is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.systemui is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.themepicker is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.tangerine is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.aquamarine is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.black is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.green is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.ocean is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.space is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.launcher is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.settings is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.settings is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.themepicker is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.launcher is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.settings is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.systemui is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.settings is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.systemui is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon.teardrop is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.themepicker is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.systemui is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.android is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.android is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.systemui is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.android is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.launcher is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.launcher is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon.squircle is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.android is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.palette is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.launcher is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.carbon is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.launcher is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.themepicker is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.themepicker is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.orchid is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.color.purple is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.themepicker is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.wallpaperpicker is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon.roundedrect is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.settings is allowlisted but not present.
+12-28 22:17:15.065   469   469 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.android is allowlisted but not present.
+12-28 22:17:15.065   469   469 I UserSystemPackageInstaller: Reviewing whitelisted packages due to [firstBoot]
+12-28 22:17:15.462   469   469 D SystemServerTiming: OnBootPhase_200_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:26.993   469   469 D SystemServerTiming: OnBootPhase_480_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:27.010   469   469 D SystemServerTiming: OnBootPhase_500_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:27.236   469   469 D SystemServerTiming: OnBootPhase_520_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:27.276   469   469 D SystemServerTiming: OnBootPhase_550_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:28.093   469   469 D SystemServerTiming: OnBootPhase_600_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:28.141   833   833 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:17:28.196   469   469 D SystemServerTiming: ssm.onStartUser-0_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:32.227   469   492 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:32.701   469   501 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:17:39.824   469   524 W ziparchive: Unable to open '/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/base.dm': No such file or directory
+12-28 22:17:39.825   469   524 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/base.apk pkg=io.github.pacifaist.nihonic.check isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/oat classLoaderContext=PCL[]{}
+12-28 22:17:39.825   410   543 V installd: DexInv: --- BEGIN '/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/base.apk' ---
+12-28 22:17:39.825   410   543 V installd: Running /apex/com.android.art/bin/dex2oat64 in=base.apk out=/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/oat/x86_64/base.odex
+12-28 22:17:39.860  2733  2733 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=base.apk --oat-fd=8 --oat-location=/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/oat/x86_64/base.odex --input-vdex-fd=-1 --output-vdex-fd=9 --swap-fd=10 --classpath-dir=/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ== --class-loader-context=PCL[]{} --compact-dex-level=none --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m
+12-28 22:17:39.972  2733  2733 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --input-vdex-fd=-1 --output-vdex-fd=9 --classpath-dir=/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ== --class-loader-context=PCL[]{} --compact-dex-level=none --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info
+12-28 22:17:40.064   410   543 V installd: DexInv: --- END '/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/base.apk' (success) ---
+12-28 22:17:40.065   469   524 V BackupManagerService: [UserID:0] restoreAtInstall pkg=io.github.pacifaist.nihonic.check token=1 restoreSet=0
+12-28 22:17:43.038   469   524 D PackageInstallerSession: Marking session 585272563 as applied
+12-28 22:17:43.137   469   706 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='io.github.pacifaist.nihonic.check'}
+12-28 22:17:43.145   922   922 D CarrierSvcBindHelper: onPackageAdded: io.github.pacifaist.nihonic.check
+12-28 22:17:43.145   897   897 D MediaPlayerList: Name of package changed: io.github.pacifaist.nihonic.check
+12-28 22:17:43.148   922   922 D ImsResolver: maybeAddedImsService, packageName: io.github.pacifaist.nihonic.check
+12-28 22:17:43.278  3180  3180 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:17:43.281  3180  3180 I AndroidRuntime: Using default boot image
+12-28 22:17:43.281  3180  3180 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:17:43.413  3180  3180 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-28 22:17:43.478   897   897 D MediaPlayerList: Name of package changed: io.github.pacifaist.nihonic.check
+12-28 22:17:43.485   922   922 D CarrierSvcBindHelper: onPackageModified: io.github.pacifaist.nihonic.check
+12-28 22:17:43.489   922   922 D ImsResolver: maybeAddedImsService, packageName: io.github.pacifaist.nihonic.check
+12-28 22:17:43.642   469  1458 W BackupTransportManager: Package io.github.pacifaist.nihonic.check enabled setting: 0
+12-28 22:17:44.934   984  2538 I FontLog : Package io.github.pacifaist.nihonic.check has no metadata [CONTEXT service_id=132 ]
+12-28 22:17:44.962  1236  3049 I BlockstoreStorage: Clearing Blockstore Data for package io.github.pacifaist.nihonic.check [CONTEXT service_id=258 ]
+12-28 22:17:45.248  2663  2663 I Finsky  : [2] pft.n(8): Invalidating cached PackageState for io.github.pacifaist.nihonic.check
+12-28 22:17:45.424  2663  3360 I Finsky  : [102] ezp.accept(28): Asset module storage cleared for package io.github.pacifaist.nihonic.check.
+12-28 22:17:50.444  3752  3752 D nativeloader: Configuring classloader-namespace-shared for other apk /system/priv-app/GooglePackageInstaller/GooglePackageInstaller.apk. target_sdk_version=33, uses_libraries=, library_path=/system/priv-app/GooglePackageInstaller/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.google.android.packageinstaller:/system/priv-app/GooglePackageInstaller:/system/lib64:/system_ext/lib64
+12-28 22:17:52.048  3180  3180 D AndroidRuntime: Shutting down VM
+12-28 22:17:52.852  1456  1456 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [20] apps [time=40, reason=io.github.pacifaist.nihonic.check is added]
+12-28 22:17:56.491   469   488 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.nihonic.check/.Main} from uid 2000
+12-28 22:17:56.609   469   540 D CoreBackPreview: Window{82d3f5a u0 Splash Screen io.github.pacifaist.nihonic.check}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@17b3668, mPriority=0}
+12-28 22:17:56.680   469   502 I ActivityManager: Start proc 4043:io.github.pacifaist.nihonic.check/u0a174 for next-top-activity {io.github.pacifaist.nihonic.check/io.github.pacifaist.nihonic.check.Main}
+12-28 22:17:56.681  4043  4043 I t.nihonic.check: Using CollectorTypeCC GC.
+12-28 22:17:56.681  4043  4043 W t.nihonic.check: Unexpected CPU variant for x86: x86_64.
+12-28 22:17:56.681  4043  4043 W t.nihonic.check: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-28 22:17:56.683  4043  4043 E t.nihonic.check: Not starting debugger since process cannot load the jdwp agent.
+12-28 22:17:56.901  4043  4043 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~_WgULt4h_fs2WSP7H9CJRA==/io.github.pacifaist.nihonic.check-6Rf6-zbO2uLdpBg7lge2ZQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.pacifaist.nihonic.check
+12-28 22:17:56.916  4043  4043 V GraphicsEnvironment: ANGLE Developer option for 'io.github.pacifaist.nihonic.check' set to: 'default'
+12-28 22:17:56.916  4043  4043 V GraphicsEnvironment: ANGLE GameManagerService for io.github.pacifaist.nihonic.check: false
+12-28 22:17:57.047   469  1818 D CoreBackPreview: Window{48f1bb1 u0 io.github.pacifaist.nihonic.check/io.github.pacifaist.nihonic.check.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6c8c1ed, mPriority=0}
+12-28 22:17:57.966   469   488 D CoreBackPreview: Window{82d3f5a u0 Splash Screen io.github.pacifaist.nihonic.check EXITING}: Setting back callback null
+12-28 22:17:57.975   469  2416 W InputManager-JNI: Input channel object '82d3f5a Splash Screen io.github.pacifaist.nihonic.check (client)' was disposed without first being removed with the input manager!
+12-28 22:17:57.983   469   489 I ActivityTaskManager: Displayed io.github.pacifaist.nihonic.check/.Main: +1s374ms
+12-28 22:17:57.984  1400  1400 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pacifaist.nihonic.check fieldId=-1 fieldName=null extras=null}, false)
+12-28 22:18:01.183  4187  4187 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:18:01.191  4187  4187 I AndroidRuntime: Using default boot image
+12-28 22:18:01.191  4187  4187 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:18:01.344  4187  4187 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:18:02.459  4187  4187 D AndroidRuntime: Shutting down VM
+12-28 22:18:14.806  2663  2663 I Finsky  : [2] pft.n(8): Invalidating cached PackageState for io.github.pacifaist.nihonic.check
+12-28 22:18:22.231  4638  4638 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:18:22.242  4638  4638 I AndroidRuntime: Using default boot image
+12-28 22:18:22.242  4638  4638 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:18:22.528  4638  4638 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:18:23.611  4638  4638 D AndroidRuntime: Shutting down VM
+12-28 22:18:32.299   469   501 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:18:34.713  1400  1400 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pacifaist.nihonic.check fieldId=-1 fieldName=null extras=null}, false)
+12-28 22:18:37.313   469  5477 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.PackageInstallerService$Lifecycle
+12-28 22:18:37.805  5506  5506 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:18:37.809  5506  5506 I AndroidRuntime: Using default boot image
+12-28 22:18:37.809  5506  5506 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:18:37.902  5506  5506 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:18:38.923  5506  5506 D AndroidRuntime: Shutting down VM
+12-28 22:18:48.848  5845  5845 I HibernationPolicy: android.cameraextensions=Wed Dec 31 18:00:00 CST 1969, com.google.android.apps.wallpaper.nexus=Wed Dec 31 18:00:00 CST 1969, com.android.localtransport=Mon Dec 28 22:17:36 CST 2026, com.google.android.apps.nexuslauncher=Mon Dec 28 22:18:45 CST 2026, com.google.android.nearby.halfsheet=Wed Dec 31 18:00:00 CST 1969, com.android.carrierdefaultapp=Wed Dec 31 18:00:00 CST 1969, com.android.theme.font.notoserifsource=Wed Dec 31 18:00:00 CST 1969, com.android.proxyhandler=Wed Dec 31 18:00:00 CST 1969, com.google.android.safetycenter.resources=Wed Dec 31 18:00:00 CST 1969, com.android.internal.display.cutout.emulation.waterfall=Wed Dec 31 18:00:00 CST 1969, com.android.intentresolver=Wed Dec 31 18:00:00 CST 1969, com.google.android.connectivity.resources=Wed Dec 31 18:00:00 CST 1969, com.android.providers.contacts.auto_generated_rro_product__=Wed Dec 31 18:00:00 CST 1969, com.google.android.feedback=Wed Dec 31 18:00:00 CST 1969, com.google.android.printservice.recommendation=Wed Dec 31 18:00:00 CST 1969, com.google.android.calendar=Mon Dec 28 22:18:23 CST 2026, com.android.managedprovisioning=Mon Dec 28 22:17:36 CST 2026, com.android.soundpicker=Wed Dec 31 18:00:00 CST 1969, com.google.android.documentsui=Mon Dec 28 22:17:51 CST 2026, com.android.systemui.emulation.pixel_3a_xl=Wed Dec 31 18:00:00 CST 1969, com.android.systemui.emulation.pixel_6_pro=Wed Dec 31 18:00:00 CST 1969, com.android.systemui.emulation.pixel_7_pro=Wed Dec 31 18:00:00 CST 1969, com.google.mainline.telemetry=Wed Dec 31 18:00:00 CST 1969, com.google.android.systemui.gxoverlay=Wed Dec 31 18:00:00 CST 1969, com.android.carrierconfig.auto_generated_rro_product__=Wed Dec 31 18:00:00 CST 1969, com.android.emulator.multidisplay=Mon Dec 28 22:17:51 CST 2026, com.android.providers.partnerbookmarks=Wed Dec 31 18:00:00 CST 1969, com.android.wallpaper.livepicker=Wed Dec 31 18:00:00 CST 1969, com.android.providers.telephony.auto_generated_rro_product__=Wed Dec 31 18:00:00 CST 1969, com.android.phone.auto_generated_rro_vendor__=Wed Dec 31 18:00:00 CST 1969, com.google.mainline.adservices=Wed Dec 31 18:00:00 CST 1969, com.android.imsserviceentitlement=Wed Dec 31 18:00:00 CST 1969, com.google.android.sdksetup=Mon Dec 28 22:17:34 CST 2026, com.android.internal.emulation.pixel_2_xl=Wed Dec 31 18:00:00 CST 1969, com.android.internal.emulation.pixel_3_xl=Wed Dec 31 18:00:00 CST 1969, com.android.internal.emulation.pixel_4_xl=Wed Dec 31 18:00:00 CST 1969, com.android.storagemanager=Wed Dec 31 18:00:00 CST 1969, com.android.bookmarkprovider=Wed Dec 31 18:00:00 CST 1969, com.google.android.overlay.pixelconfigcommon=Wed Dec 31 18:00:00 CST 1969, com.android.settings=Mon Dec 28 22:18:35 CST 2026, com.android.systemui.emulation.pixel_3a=Wed Dec 31 18:00:00 CST 1969, com.android.systemui.emulation.pixel_4a=Wed Dec 31 18:00:00 CST 1969, com.android.systemui.emulation.pixel_6a=Wed Dec 31 18:00:00 CST 1969, com.google.android.settings.intelligence=Mon Dec 28 22:17:49 CST 2026, com.google.android.uwb.resources=Wed Dec 31 18:00:00 CST 1969, com.android.cts.ctsshim=Wed Dec 31 18:00:00 CST 1969, com.google.android.wifi.resources=Wed Dec 31 18:00:00 CST 1969, com.android.remoteprovisioner=Mon Dec 28 22:18:35 CST 2026, com.google.android.wifi.dialog=Wed Dec 31 18:00:00 CST 1969, com.android.vpndialogs=Wed Dec 31 18:00:00 CST 1969, com.google.android.apps.wallpaper=Mon Dec 28 22:17:35 CST 2026, com.google.android.odad=Wed Dec 31 18:00:00 CST 1969, com.android.phone=Mon Dec 28 22:17:28 CST 2026, com.android.shell=Wed Dec 31 18:00:00 CST 1969, com.android.wallpaperbackup=Wed Dec 31 18:00:00 CST 1969, com.android.providers.blockednumber=Wed Dec 31 18:00:00 CST 1969, com.android.settings.auto_generated_rro_product__=Wed Dec 31 18:00:00 CST 1969, com.android.providers.userdictionary=Wed Dec 31 18:00:00 CST 1969, com.android.emergency=Mon Dec 28 22:18:45 CST 2026, io.github.pacifaist.nihonic.check=Mon Dec 28 22:18:34 CST 2026, com.android.internal.systemui.navbar.gestural=Wed Dec 31 18:00:00 CST 1969, com.android.location.
+12-28 22:18:52.809  5579  5579 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:18:53.064  6165  6165 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:18:53.250  2663  3032 I Finsky  : [62] mcv.g(20): ItemStore: Not cached: io.github.pacifaist.nihonic.check
+12-28 22:18:53.757  6216  6216 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:18:53.884  6234  6234 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:18:53.992  6253  6253 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:02.459  6388  6388 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:02.583  6428  6428 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:05.216  6462  6462 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:19:05.219  6462  6462 I AndroidRuntime: Using default boot image
+12-28 22:19:05.219  6462  6462 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:19:05.313  6462  6462 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:19:06.345  6462  6462 D AndroidRuntime: Shutting down VM
+12-28 22:19:06.817  6476  6476 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:15.879  6555  6555 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:15.959  6572  6572 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:16.050  6589  6589 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:19.354  6606  6606 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:19.441  6622  6622 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:21.461  1457  1482 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic-voicetest.apk. Uid: 10070
+12-28 22:19:21.464  4043  6699 W PackageParser: Unknown element under <manifest>: queries at /data/user/0/io.github.pacifaist.nihonic.check/cache/app.apk Binary XML file line #21
+12-28 22:19:21.467  1400  1400 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pacifaist.nihonic.check fieldId=-1 fieldName=null extras=null}, false)
+12-28 22:19:21.499  6685  6685 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:21.606  6710  6710 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:21.667  6730  6730 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:21.719  6747  6747 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:21.777  6764  6764 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:24.396  6791  6791 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:19:24.399  6791  6791 I AndroidRuntime: Using default boot image
+12-28 22:19:24.399  6791  6791 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:19:24.504  6791  6791 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:19:25.531  6791  6791 D AndroidRuntime: Shutting down VM
+12-28 22:19:30.359  6861  6861 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:30.430  6877  6877 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:30.509  6893  6893 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:30.631  6914  6914 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:19:32.613   469   488 I ActivityTaskManager: START u0 {act=android.content.pm.action.CONFIRM_INSTALL flg=0x2000001 pkg=com.google.android.packageinstaller cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} from uid 10072
+12-28 22:19:32.673   469  2768 D CoreBackPreview: Window{a8bcab9 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a37865f, mPriority=0}
+12-28 22:19:33.282   469   489 I ActivityTaskManager: Displayed com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity: +689ms
+12-28 22:19:35.799  7027  7027 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:19:35.806  7027  7027 I AndroidRuntime: Using default boot image
+12-28 22:19:35.807  7027  7027 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:19:35.904  7027  7027 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:19:36.920  7027  7027 D AndroidRuntime: Shutting down VM
+12-28 22:19:38.627   469   876 W InputManager-JNI: Input channel object 'a8bcab9 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (client)' was disposed without first being removed with the input manager!
+12-28 22:19:38.641  1400  1400 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pacifaist.nihonic.check fieldId=-1 fieldName=null extras=null}, false)
+12-28 22:19:38.707  2663  2663 I Finsky  : [2] yfh.c(8): VerifyApps:, Install-time verification requested for package io.github.pacifaist.nihonic.voicetest, id = 1
+12-28 22:19:39.280  2663  7080 I Finsky  : [245] VerifyPerSourceInstallationConsentInstallTask.adT(2): PSIC verification started with installer uid: 10174 package name: io.github.pacifaist.nihonic.check, originating uid: -1
+12-28 22:19:39.311  2663  2663 I Finsky  : [2] VerifyInstallTask.adS(7): VerifyApps: Verification complete: id=1, package_name=io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.397   469   524 W ziparchive: Unable to open '/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/base.dm': No such file or directory
+12-28 22:19:39.397   469   524 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/base.apk pkg=io.github.pacifaist.nihonic.voicetest isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/oat classLoaderContext=PCL[]{}
+12-28 22:19:39.398   410   595 V installd: DexInv: --- BEGIN '/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/base.apk' ---
+12-28 22:19:39.398   410   595 V installd: Running /apex/com.android.art/bin/dex2oat64 in=base.apk out=/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/oat/x86_64/base.odex
+12-28 22:19:39.433  7088  7088 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=base.apk --oat-fd=8 --oat-location=/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/oat/x86_64/base.odex --input-vdex-fd=-1 --output-vdex-fd=9 --swap-fd=10 --classpath-dir=/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw== --class-loader-context=PCL[]{} --compact-dex-level=none --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m
+12-28 22:19:39.434  7088  7088 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --input-vdex-fd=-1 --output-vdex-fd=9 --classpath-dir=/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw== --class-loader-context=PCL[]{} --compact-dex-level=none --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info
+12-28 22:19:39.575   410   595 V installd: DexInv: --- END '/data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/base.apk' (success) ---
+12-28 22:19:39.576   469   524 V BackupManagerService: [UserID:0] restoreAtInstall pkg=io.github.pacifaist.nihonic.voicetest token=2 restoreSet=0
+12-28 22:19:39.577   469   524 D PackageInstallerSession: Marking session 444273264 as applied
+12-28 22:19:39.600   469   706 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10175, mPackageName='io.github.pacifaist.nihonic.voicetest'}
+12-28 22:19:39.615   897   897 D MediaPlayerList: Name of package changed: io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.625  2663  2663 I Finsky  : [2] pft.n(8): Invalidating cached PackageState for io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.639  2663  3016 I Finsky  : [59] fgn.a(5): AIM: AppInfoManager-Perf > OnDeviceAppInfo > cacheHitCount=0, cacheMissCount=1. Missed  in cache (limit 10) : [io.github.pacifaist.nihonic.voicetest]
+12-28 22:19:39.641   922   922 D CarrierSvcBindHelper: onPackageAdded: io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.645  2663  7098 I Finsky  : [255] ezp.accept(28): Asset module storage cleared for package io.github.pacifaist.nihonic.voicetest.
+12-28 22:19:39.650  2663  3016 I Finsky  : [59] fgi.a(11): AIM: AppInfoManager-Perf > ItemModel > CacheSize=0, cacheHitCount=0, cacheMissCount=1, total appsWithNoServerDataCount=0. Missed  in cache (limit 10) : [io.github.pacifaist.nihonic.voicetest]
+12-28 22:19:39.651   922   922 D ImsResolver: maybeAddedImsService, packageName: io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.654  2663  3016 I Finsky  : [59] mcv.g(20): ItemStore: Not cached: io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.687   897   897 D MediaPlayerList: Name of package changed: io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.705  2663  2663 I Finsky  : [2] pft.n(8): Invalidating cached PackageState for io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.705   922   922 D CarrierSvcBindHelper: onPackageModified: io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.727   469  1458 W BackupTransportManager: Package io.github.pacifaist.nihonic.voicetest enabled setting: 0
+12-28 22:19:39.730  2663  3032 I Finsky  : [62] fgn.a(5): AIM: AppInfoManager-Perf > OnDeviceAppInfo > cacheHitCount=0, cacheMissCount=1. Missed  in cache (limit 10) : [io.github.pacifaist.nihonic.voicetest]
+12-28 22:19:39.739  2663  2968 I Finsky  : [50] fgi.a(11): AIM: AppInfoManager-Perf > ItemModel > CacheSize=0, cacheHitCount=0, cacheMissCount=1, total appsWithNoServerDataCount=0. Missed  in cache (limit 10) : [io.github.pacifaist.nihonic.voicetest]
+12-28 22:19:39.740  2663  2968 I Finsky  : [50] mcv.g(20): ItemStore: Not cached: io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.745   922   922 D ImsResolver: maybeAddedImsService, packageName: io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.758   469   521 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~WTPSIv8VC5F2RIjJMCB2Zw==/io.github.pacifaist.nihonic.voicetest-j4TgC7CilkmagOxGn1MPxw==/base.apk
+12-28 22:19:39.763  5098  6503 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) io.github.pacifaist.nihonic.voicetest
+12-28 22:19:39.974  1456  1456 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [21] apps [time=4, reason=io.github.pacifaist.nihonic.voicetest is added]
+12-28 22:19:41.289  7151  7151 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:19:41.293  7151  7151 I AndroidRuntime: Using default boot image
+12-28 22:19:41.293  7151  7151 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:19:41.387  7151  7151 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:19:42.411  7151  7151 D AndroidRuntime: Shutting down VM
