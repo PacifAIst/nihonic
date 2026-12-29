@@ -115,7 +115,7 @@ select, input[type=text], input[type=search], input[type=password], input[type=n
 .chats .on { background: var(--shade); font-weight: 700; }
 .chats .more { display: flex; gap: .5rem; padding: 0 .75rem .5rem 0; }
 .links { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .5rem; font-size: .875rem; } .links a, .plain { min-height: 2.75rem; display: inline-flex; align-items: center; }
-.plain { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.plain { min-width: 2.75rem; white-space: nowrap; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 
 .panel { width: min(32rem, 100vw); max-width: none; height: fit-content; max-height: min(44rem, 100%); padding: .25rem .75rem 1rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; overflow-y: auto; }
 .panel::backdrop { background: rgba(0, 0, 0, .45); }
