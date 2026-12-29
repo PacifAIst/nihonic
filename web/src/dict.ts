@@ -169,14 +169,18 @@ export class Dictionary {
     else {
       const all = tokens(q), words = all.filter(t => !STOP.has(t));
       const use = words.length ? words : all;
+      const unfinished: number[] = [];
       for (const l of new Set([lang, 'en'])) {
         if (!use.length) break;
+        let whole = true;
         const lists = await Promise.all(use.map(async (t, i) => {
           const exact = await this.exactly(`w-${l}`, t);
           // The last word may not be finished yet.
+          if (!exact.length) whole = false;
           return i === use.length - 1 && exact.length < 5 ? [...exact, ...(await this.starting(`w-${l}`, t, 30)).flatMap(h => h[1])] : exact;
         }));
-        add(lists.reduce((a, b) => { const s = new Set(b); return a.filter(i => s.has(i)); }).slice(0, most));
+        const hits = lists.reduce((a, b) => { const s = new Set(b); return a.filter(i => s.has(i)); }).slice(0, most);
+        if (whole) add(hits); else unfinished.push(...hits);
       }
       let kana = fromRomaji(q);
       // koohii is こおひい by the letter, but the word is コーヒー.
@@ -188,6 +192,8 @@ export class Dictionary {
         found.splice(before > 5 ? 3 : 0, 0, ...exact.filter(i => !found.includes(i)).slice(0, before > 5 ? 3 : most));
         if (found.length < most) await written(kana);
       }
+      // "tabe" is the start of 食べる before it is the start of tabernacle.
+      add(unfinished);
     }
     return Promise.all(found.slice(0, most).map(i => this.entry(i, lang)));
   }

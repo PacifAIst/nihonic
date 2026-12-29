@@ -2,7 +2,8 @@ node_modules/
 dist/
 out/
 *.jks
-!android/voicetest/test.jks
+!android/test.jks
+__pycache__/
 *.apk
 .env
 .dev.vars

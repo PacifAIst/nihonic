@@ -64,7 +64,7 @@ async function open(width: number, height: number, more: object = {}, ears = tru
 const shot = (p: Page, name: string) => p.screenshot({ path: `${OUT}/${name}.png` });
 async function fits(p: Page, what: string) {
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${what}: scrolls sideways`);
-  const small = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, select, a.button')].filter(e => !e.matches('.q, .acts .icon, .word .icon, .newer') && e.offsetParent && getComputedStyle(e).visibility === 'visible').map(e => [e.getBoundingClientRect(), e.ariaLabel || e.textContent] as const)
+  const small = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, select, a.button')].filter(e => !e.matches('.q, .fix .icon, .acts .icon, .word .icon, .newer') && e.offsetParent && getComputedStyle(e).visibility === 'visible').map(e => [e.getBoundingClientRect(), e.ariaLabel || e.textContent] as const)
     .filter(([r]) => r.width && (r.height < 43.5 || r.width < 43.5)).map(([r, n]) => `${n} ${r.width}x${r.height}`));
   assert.deepEqual(small, [], `${what}: too small for a thumb`);
 }
@@ -89,9 +89,10 @@ assert.equal(await p.locator('.fix [lang=ja]').evaluate(e => [...e.childNodes].m
 assert.equal(await p.locator('.answer .tr').isVisible(), false);
 await p.getByRole('button', { name: 'Translation' }).click();
 assert.match(await p.locator('.answer .tr').innerText(), /What movie/);
-await p.getByRole('button', { name: 'Copy' }).click();
+assert.equal(await p.locator('.fix').getByRole('button', { name: 'Copy' }).count(), 1);
+await p.locator('.answer').getByRole('button', { name: 'Copy' }).click();
 assert.match(await p.evaluate(() => navigator.clipboard.readText()), /^いいですね。何\(なん\)の映画\(えいが\)/);
-await p.getByRole('button', { name: 'Copy' }).click({ delay: 700 });
+await p.locator('.answer').getByRole('button', { name: 'Copy' }).click({ delay: 700 });
 assert.match(await p.evaluate(() => navigator.clipboard.readText()), /<ruby>映画<rt>えいが<\/rt><\/ruby>/);
 await p.getByRole('button', { name: 'Save as MP3' }).click();
 await p.waitForFunction(() => /Android app/.test(document.getElementById('pop')!.innerText));
@@ -106,7 +107,7 @@ await p.waitForFunction(() => /movie/.test(document.getElementById('pop')!.inner
 await shot(p, 'phone-touch');
 await p.keyboard.press('Escape');
 await p.getByRole('button', { name: 'Dictionary' }).click();
-await p.fill('input[type=search]', 'taberu');
+await p.fill('input[type=search]', 'tabe');
 await p.waitForFunction(() => /食/.test(document.querySelector('.word h3')?.textContent ?? ''));
 await p.fill('input[type=search]', 'station');
 await p.waitForFunction(() => /駅/.test(document.querySelectorAll('.word h3')[1]?.textContent ?? ''));

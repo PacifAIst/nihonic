@@ -1,7 +1,7 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Builds the website into web/dist, or with --app the page inside the Android app into android/app/out/www.
+ * Builds the website into web/dist, or with --app the page inside the Android app into android/out/www.
  * Fails if it gets too heavy for an old phone.
  */
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import { build } from 'esbuild';
 import { buildDict } from '../dict/build.mjs';
 
 const app = process.argv.includes('--app');
-const at = p => fileURLToPath(new URL(p, import.meta.url)), out = p => at((app ? '../android/app/out/www/' : 'dist/') + p);
+const at = p => fileURLToPath(new URL(p, import.meta.url)), out = p => at((app ? '../android/out/www/' : 'dist/') + p);
 const SCRIPT = 26_000, PAGE = 40_000;
 /** Browsers of about 2020. Android updates its browser even on old phones. */
 const target = ['chrome80', 'firefox78', 'safari15'];

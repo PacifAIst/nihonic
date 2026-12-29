@@ -1,7 +1,7 @@
 name: android
 
 on:
-  push: { branches: [main], paths: ["android/**", ".github/workflows/android.yml", ".github/androids.json"] }
+  push: { branches: [main], paths: ["android/**", "web/src/**", "web/static/**", ".github/workflows/android.yml", ".github/androids.json"] }
   workflow_dispatch:
 
 permissions: { contents: read }
@@ -18,20 +18,22 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: actions/cache@v4
-        with: { path: parts, key: "parts-${{ hashFiles('android/voicetest/fetch.sh') }}" }
-      - run: android/voicetest/fetch.sh "$PWD/parts"
+        with: { path: parts, key: "parts-${{ hashFiles('android/fetch.sh') }}" }
+      - run: android/fetch.sh "$PWD/parts"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && node web/build.mjs --app
       - name: Build with Google's own tools
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' > /dev/null
           T=$ANDROID_HOME/build-tools/36.0.0; export PATH="$T:$PATH"
           export ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar R8_JAR=$T/lib/d8.jar
           export SHERPA=$PWD/parts/sherpa JNILIBS=$PWD/parts/jniLibs MODELS=$PWD/parts/models
-          android/voicetest/build.sh
-          ABIS=x86_64 OUT=out/emulator.apk android/voicetest/build.sh
-          ID=io.github.pacifaist.kaiwa.check ABIS="" PACK="" OUT=out/check.apk android/voicetest/build.sh
-          for a in android/voicetest/out/*.apk; do apksigner verify -v "$a"; aapt2 dump badging "$a" | grep -E "^package|native-code"; done
+          android/build.sh
+          DEBUG=1 ABIS=x86_64 OUT=out/emulator.apk android/build.sh
+          for a in android/out/*.apk; do apksigner verify -v "$a"; aapt2 dump badging "$a" | grep -E "^package|native-code"; done
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: "android/voicetest/out/*.apk", compression-level: 0 }
+        with: { name: apk, path: "android/out/*.apk", compression-level: 0 }
 
   # Real Android. Three of them for every change, all in androids.json when started by hand. "By hand" means a download in
   # Chrome and Android's own installer. "Phone file" is the very APK that phones get, on images that can run ARM apps.
@@ -62,7 +64,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: python3 android/voicetest/try.py apk/${{ matrix.file || 'emulator.apk' }} "shots/${{ matrix.name }}" ${{ matrix.how }}
+          script: pip install -q websocket-client; python3 android/try.py apk/${{ matrix.file || 'emulator.apk' }} "shots/${{ matrix.name }}" ${{ matrix.how }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ matrix.name }}", path: shots, if-no-files-found: ignore }

@@ -12,9 +12,9 @@ export function call<T = unknown>(name: string, arg: unknown = null): T {
   return JSON.parse(bridge?.call(name, JSON.stringify(arg)) || 'null') as T;
 }
 
-type Listener = (o: any) => void;
+type Listener = (o: any) => unknown;
 const listeners = new Map<string, Listener>();
-export const on = (name: string, f: Listener) => { listeners.set(name, f); };
+export const on = (name: string, f: (o: any) => unknown) => { listeners.set(name, f); };
 if (inApp) (globalThis as unknown as { nihonic: (name: string, o: unknown) => void }).nihonic = (name, o) => listeners.get(name)?.(o);
 
 /**

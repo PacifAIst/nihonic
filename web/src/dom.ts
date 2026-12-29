@@ -51,9 +51,9 @@ export const $ = <T extends HTMLElement>(id: string) => document.getElementById(
 
 // ---- The small box ----
 
-const pop = $('pop');
+export const pop = $('pop');
 let shut = 0, owner: Element | null = null;
-export const unpop = () => { pop.hidden = true; owner = null; clearTimeout(shut); };
+export const unpop = () => { pop.hidden = true; if (pop.parentNode !== document.body) document.body.append(pop); owner = null; clearTimeout(shut); };
 /** Shows a small box next to something. The same press again closes it. */
 export function box(at: Element | DOMRect, seconds: number, ...children: Child[]) {
   if (!pop.hidden && owner && owner === at && !seconds) return unpop();

@@ -4,7 +4,7 @@ import { inline, plain, ruby as asHtml, type Level, type Tone } from '../../brai
 import { address, answer, dollars, models, Refused, spent, type Choice, type Failure, type Kind } from './brain.ts';
 import { filename, fresh, markdown, ordered, soundname, turns, type Chat, type Line } from './chats.ts';
 import { Dictionary, kind, type Entry } from './dict.ts';
-import { $, box, button, h, icon, japanese, label, put, ruby, tool, unpop, why } from './dom.ts';
+import { $, box, button, h, icon, japanese, label, pop, put, ruby, tool, unpop, why } from './dom.ts';
 import type { Icon } from './icons.ts';
 import { call, inApp, on } from './native.ts';
 import { install, local, record, talker, type Mode, type State, type Trouble } from './voice.ts';
@@ -62,7 +62,7 @@ const note = (s: string, at: Element = mic) => box(at, 5, h('p', {}, s));
 
 function lineOf(l: Line, i: number): HTMLElement {
   if (l.role === 'user') {
-    return h('section', {}, h('p', { class: 'mine' }, l.text), l.fix && h('div', { class: 'fix' }, icon('pen'), japanese(l.fix.ja)), l.fix?.why ? h('p', { class: 'why' }, l.fix.why) : null);
+    return h('section', {}, h('p', { class: 'mine' }, l.text), l.fix && h('div', { class: 'fix' }, icon('pen'), japanese(l.fix.ja), fixed(l.fix.ja)), l.fix?.why ? h('p', { class: 'why' }, l.fix.why) : null);
   }
   const tr = h('p', { class: 'tr', id: `tr${i}`, lang: chat.language, hidden: !l.open }, l.translation ?? '');
   const show = tool('translate', t.translate, () => {
@@ -82,6 +82,11 @@ async function copy(s: string, done: string, at: Element) {
   } catch {
     note(t.noCopy, at);
   }
+}
+/** The corrected sentence, ready to be sent to somebody. */
+function fixed(ja: string) {
+  const b = tool('copy', t.copy, () => void copy(plain(ja), t.copied, b));
+  return b;
 }
 /** A tap copies 漢字(かんじ). Holding it, or Shift, copies HTML with the readings above. */
 function copier(ja: string) {
@@ -190,6 +195,7 @@ async function reply() {
   if (chat !== here) return face();
   if (failed || !got) {
     stop();
+    if (inApp) call('sorry');
     const again = failed === 'errYou' || failed === 'errDay' || failed === 'errBad' ? null : button(null, t.again, () => { trouble.remove(); void reply(); });
     const set = failed === 'errAuth' || failed === 'errCredit' || failed === 'errLimit' || failed === 'errLocal' ? button('gear', t.settings, openSettings) : null;
     const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, t[failed ?? 'errBusy']), again, set);
@@ -212,11 +218,17 @@ const talk = talker({
     state = s;
     // With the volume key, a sentence can begin without this page.
     if (s === 'hearing' && speaking) { talk.hush(); speaking = false; }
+    if (s === 'hearing' && waiting) waiting.abort();
     if (s === 'idle' && inApp) live = false;
     face();
   },
   words: s => write(s),
-  heard(s) { spoke = true; void send(s); },
+  heard(s) {
+    // Not listening any more, until the answer is there. The app doesn't say so.
+    state = 'idle';
+    spoke = true;
+    void send(s);
+  },
   trouble(w: Trouble) {
     write('');
     if (w !== 'nothing') live = false;
@@ -227,7 +239,7 @@ const talk = talker({
     speaking = false;
     face();
     // The room still echoes for a moment. The app takes care of that itself.
-    if (live) setTimeout(() => { if (live && !speaking && !waiting && state === 'idle' || live && inApp) listen(); }, inApp ? 0 : 300);
+    if (live) setTimeout(() => { if (live && !speaking && !waiting && (inApp || state === 'idle')) listen(); }, inApp ? 0 : 300);
   },
   level(x) { mic.style.setProperty('--loud', String(Math.round(x * 100) / 100)); },
   voices() { if (panel.open && panel.dataset.is === 'settings') drawSettings(); },
@@ -246,14 +258,14 @@ function listen() {
 function stop() {
   live = speaking = held = false;
   talk.hush();
-  if (state !== 'idle') talk.cancel();
+  if (state !== 'idle' || inApp) talk.cancel();
   face();
 }
 const recording = () => state === 'hearing' || state === 'loading' || (state === 'listening' && (prefs.mode !== 'free' ? !inApp : live));
 
 /** What a press means depends on what is going on. */
 function press() {
-  if (waiting) return waiting.abort();
+  if (waiting) { waiting.abort(); return stop(); }
   if (speaking) return stop();
   if (recording() || state === 'writing') return prefs.mode === 'free' || state === 'writing' ? stop() : talk.finish();
   if (text.value.trim()) { spoke = false; return void send(text.value); }
@@ -296,6 +308,7 @@ function explain() {
 modeButton.addEventListener('click', () => {
   stop();
   save({ mode: MODES[(MODES.indexOf(prefs.mode) + 1) % MODES.length]! });
+  if (inApp) call('arm', prefs.mode);
   face();
   explain();
 });
@@ -329,7 +342,7 @@ $('say').addEventListener('submit', e => e.preventDefault());
 newer.addEventListener('click', toEnd);
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (!$('pop').hidden) unpop(); else if (drawer.classList.contains('open')) openDrawer(false); else if (!panel.open) stop();
+  if (!pop.hidden) unpop(); else if (drawer.classList.contains('open')) openDrawer(false); else if (!panel.open) stop();
 });
 
 // ---- The dictionary ----
@@ -405,7 +418,7 @@ function openDict() {
   const ask = why(t.dict, '…');
   ask.addEventListener('click', async () => {
     const info = await dict.info().catch(() => null);
-    if (!info || $('pop').hidden) return;
+    if (!info || pop.hidden) return;
     box(ask, 60, h('p', {}, fill(t.dictHelp, { date: info.date, n: info.entries.toLocaleString(prefs.language) })), !inApp && 'caches' in window && keeper(ask));
   });
   open('dict', t.dict, ask, field, list);
@@ -452,7 +465,7 @@ function open(is: string, title: string, extra: Node | null, ...children: (Node 
 }
 function closePanel() { unpop(); if ('close' in panel) panel.close(); else (panel as HTMLElement).toggleAttribute('open', false); }
 panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });
-panel.addEventListener('close', () => { document.body.append($('pop')); unpop(); if (speaking && !live) stop(); });
+panel.addEventListener('close', () => { unpop(); if (speaking && !live) stop(); });
 
 // ---- The drawer ----
 
@@ -571,7 +584,7 @@ function voiceList() {
   if (!all.length) return h('div', {}, h('p', {}, t.voiceNone), inApp && button('save', t.voiceGet, () => call('voiceData')));
   const now = all.find(v => v.id === prefs.voice) ?? all[0]!;
   return h('ul', { class: 'list' }, ...all.map(v => h('li', {}, h('label', { class: 'check' }, h('input', { type: 'radio', name: 'voice', checked: v === now, onchange: () => save({ voice: v.id }) }),
-    h('span', {}, v.name, h('small', {}, [v.local ? t.onDevice : t.online, v.quality === undefined ? '' : quality[v.quality]!, v.engine ?? ''].filter(Boolean).join(', ')))),
+    h('span', {}, v.name.length < 5 ? `${t.voice} ${v.name}` : v.name, h('small', {}, [v.local ? t.onDevice : t.online, v.quality === undefined ? '' : quality[v.quality]!, v.engine ?? ''].filter(Boolean).join(', ')))),
     tool('play', `${t.test}: ${v.name}`, () => { stop(); speaking = true; talk.say(TEST, v.id, prefs.rate); }))));
 }
 
@@ -586,7 +599,12 @@ function brainFields(): Node[] {
     i.value = '';
     drawSettings();
   } });
-  const fetchModels = async () => put(names, ...(await models(own ? 'https://openrouter.ai/api/v1' : address(prefs.url), own ? '' : '{{server}}')).map(id => h('option', { value: id })));
+  const fetchModels = async () => {
+    const all = await models(own ? 'https://openrouter.ai/api/v1' : address(prefs.url), own ? '' : '{{server}}');
+    put(names, ...all.map(id => h('option', { value: id })));
+    // A computer at home often has one model. Nobody should have to type its name.
+    if (!own && !prefs.serverModel && all[0]) { save({ serverModel: all[0] }); drawBrain(); drawSettings(); }
+  };
   if (!own) out.push(field(t.address, t.addressHelp, h('input', { type: 'url', value: prefs.url, placeholder: 'http://192.168.1.20:1234', onchange: (e: Event) => { save({ url: (e.target as HTMLInputElement).value.trim() }); void fetchModels(); } })));
   out.push(field(t.key, null, secret), field(t.model, null, h('div', {}, h('input', { type: 'text', list: 'models', autocapitalize: 'off', spellcheck: 'false', value: own ? prefs.model : prefs.serverModel, onfocus: () => { if (!names.childElementCount) void fetchModels(); },
     onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); save(own ? { model: v } : { serverModel: v }); drawBrain(); } }), names)));
@@ -656,7 +674,7 @@ function everything() {
   text.setAttribute('aria-label', t.boxLabel);
   put(newer, icon('down'), t.newer);
   document.body.classList.toggle('side', prefs.side);
-  if (inApp) call('words', { listening: t.listening, stop: t.stop, get: t.voiceGet });
+  if (inApp) call('words', { free: t.listening, hold: t.lockHold, tap: t.lockTap, stop: t.stop });
   paint();
   drawBrain();
   drawDrawer();
@@ -664,6 +682,10 @@ function everything() {
   face();
 }
 
+if (inApp) on('back', () => {
+  if (!pop.hidden) unpop(); else if (panel.open) closePanel(); else if (drawer.classList.contains('open')) openDrawer(false); else return false;
+  return true;
+});
 // The app can bring a sentence along, from the menu for selected text in any other app.
 if (inApp) on('saved', (name: string) => name ? note(fill(t.saved, { name })) : note(t.failed));
 if (inApp) on('open', (s: string) => { begin(fresh(prefs)); spoke = false; void send(s.slice(0, 500)); });
@@ -671,7 +693,7 @@ if (inApp) on('open', (s: string) => { begin(fresh(prefs)); spoke = false; void 
 void words(prefs.language).then(w => {
   t = w;
   everything();
-  if (inApp) call('ready');
+  if (inApp) { call('ready'); call('arm', prefs.mode); }
 });
 void local().then(s => {
   onDevice = s;
