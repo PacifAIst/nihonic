@@ -11,7 +11,8 @@ export interface Provider {
   model: string;
   /** Ask a second time for wrong tone and missing readings too. Off where every request counts against a free quota. */
   strict?: boolean;
-  timeoutMs?: number;
+  /** For the first try and for the second. */
+  timeoutMs?: [number, number];
   fetch?: typeof fetch;
   /** Gets what every request cost, in dollars, if the provider says so. OpenRouter does. */
   cost?(usd: number): void;
@@ -45,11 +46,12 @@ export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answ
   for (let attempt = 0; attempt < 2; attempt++) {
     let got: { text: string; model: string };
     try {
-      got = await call(p, sent, attempt === 0 ? 0.7 : 0, plain);
+      got = await call(p, sent, attempt === 0 ? 0.7 : 0, plain, (p.timeoutMs ?? [40_000, 40_000])[attempt]!);
     } catch (e) {
       // A reply with a small flaw beats an error message.
       if (best) break;
-      if (attempt === 0 && e instanceof BrainError && e.kind === 'busy') {
+      // 403 can also mean that one company behind OpenRouter did not want this request.
+      if (attempt === 0 && e instanceof BrainError && (e.kind === 'busy' || e.status === 403)) {
         // Not every server knows all options. The prompt alone says everything too.
         plain = e.status === 400 || e.status === 422;
         continue;
@@ -66,8 +68,8 @@ export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answ
   return { ...s.nudge ? { ...best.reply, fix: null, said: '' } : dropEmptyFix(best.reply, said), model: best.model, flaws: best.problems.map(x => x.text) };
 }
 
-async function call(p: Provider, msgs: Message[], temperature: number, plain: boolean): Promise<{ text: string; model: string }> {
-  let res: Response;
+async function call(p: Provider, msgs: Message[], temperature: number, plain: boolean, timeout: number): Promise<{ text: string; model: string }> {
+  let res: Response, body: string;
   try {
     res = await (p.fetch ?? fetch)(`${p.url.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST',
@@ -79,13 +81,14 @@ async function call(p: Provider, msgs: Message[], temperature: number, plain: bo
         ...(plain ? {} : { temperature, max_tokens: 3000, response_format: { type: 'json_schema', json_schema: { name: 'reply', strict: true, schema: SCHEMA } } }),
         ...p.extra,
       }),
-      signal: p.signal ?? AbortSignal.timeout(p.timeoutMs ?? 40_000),
+      signal: p.signal ?? AbortSignal.timeout(timeout),
     });
+    // OpenRouter says 200 at once and sends the answer much later, so time can also run out here.
+    body = await res.text();
   } catch (e) {
     if (p.signal?.aborted) throw e;
     throw new BrainError('busy', String(e));
   }
-  const body = await res.text();
   if (!res.ok) {
     const detail = `HTTP ${res.status} ${body.slice(0, 300)}`;
     let words = '';

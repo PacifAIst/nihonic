@@ -58,7 +58,7 @@ export async function talk(req: Request, brain: Provider | null, gate: Gate): Pr
     const { ja, translation, fix, said } = await ask(brain, wish.settings, wish.turns);
     return Response.json({ ja, translation, fix, said, left: pass.left }, { headers: { 'cache-control': 'no-store' } });
   } catch (e) {
-    const kind = e instanceof BrainError ? e.kind : 'auth';
+    const kind = e instanceof BrainError ? e.kind : 'busy';
     console.error('site', String(e));
     await gate.giveBack(visitor);
     if (kind === 'quota') {

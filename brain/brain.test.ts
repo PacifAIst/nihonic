@@ -137,3 +137,13 @@ test('what the learner said comes translated, unless it already was in that lang
   assert.equal(read(good()).reply?.said, '');
   assert.equal(dropEmptyFix(read(good({ you_tr: 'I like trains!' })).reply!, 'I like trains').said, '');
 });
+
+test('a model that says 200 and then nothing is slow, not a wrong key, and another one gets a chance', async () => {
+  let n = 0;
+  const p: Provider = { url: 'https://ai.test/v1', model: 'm', timeoutMs: [50, 50], fetch: (async (_u: string, init: RequestInit) => ++n === 2 ? Response.json({ choices: [{ message: { content: good() } }] })
+    : new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(' ')); init.signal!.addEventListener('abort', () => c.error(init.signal!.reason)); } }))) as typeof fetch };
+  const awake = setInterval(() => {}, 20);
+  assert.equal((await ask(p, S, say)).ja, JA);
+  await assert.rejects(ask(p, S, say), kind('busy'));
+  clearInterval(awake);
+});

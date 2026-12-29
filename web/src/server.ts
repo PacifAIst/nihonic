@@ -11,6 +11,7 @@ export default {
     if (new URL(req.url).pathname !== '/api/talk') return env.ASSETS.fetch(req);
     if (req.method !== 'POST') return new Response('Not found', { status: 404 });
     gate ??= new MemoryGate(Number(env.DAILY_PER_VISITOR) || 20);
-    return talk(req, env.OPENROUTER_KEY ? { url: env.BRAIN_URL ?? 'https://openrouter.ai/api/v1', model: env.BRAIN_MODEL ?? 'openrouter/free', key: env.OPENROUTER_KEY } : null, gate);
+    // Every try gets another free model at random. Some think for a minute, so the first one doesn't get long.
+    return talk(req, env.OPENROUTER_KEY ? { url: env.BRAIN_URL ?? 'https://openrouter.ai/api/v1', model: env.BRAIN_MODEL ?? 'openrouter/free', key: env.OPENROUTER_KEY, timeoutMs: [22_000, 35_000], extra: { reasoning: { effort: 'low' } } } : null, gate);
   },
 };
