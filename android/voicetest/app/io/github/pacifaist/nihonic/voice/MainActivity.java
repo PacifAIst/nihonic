@@ -48,6 +48,7 @@ public final class MainActivity extends Activity {
     private long notesAt;
     private List<Notes> notes;
     private boolean overLock;
+    private android.widget.ProgressBar sound;
     private Runnable watch;
 
     @Override protected void onCreate(Bundle b) {
@@ -96,6 +97,11 @@ public final class MainActivity extends Activity {
         add(box, 18);
         state = in(box, 24, true);
         state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        sound = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        sound.setMax(100);
+        sound.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.BLACK));
+        sound.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        box.addView(sound, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         facts = in(box, 15, false);
         heard = in(box, 22, false);
         heard.setTextLocale(java.util.Locale.JAPAN);
@@ -223,7 +229,7 @@ public final class MainActivity extends Activity {
         // Without the notification it still works. Without the microphone it can't.
         prefs.edit().putBoolean("asked", true).apply();
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) toggle();
-        else Toast.makeText(this, "Nihonic needs the microphone. Allow it in Settings > Apps > Nihonic test.", Toast.LENGTH_LONG).show();
+        else Toast.makeText(this, "Nihonic needs the microphone. Allow it in Settings > Apps > Kaiwa.", Toast.LENGTH_LONG).show();
     }
 
     /** With this screen in front, even over the lock screen, the volume key comes here first. */
@@ -265,8 +271,11 @@ public final class MainActivity extends Activity {
             default: set(state, keys ? (VoiceService.HOLD.equals(s.mode) ? "Hold the key and talk" : "Press the key and talk") : "Listening. Say something in Japanese.");
         }
         set(facts, !on ? VoiceService.problem.isEmpty() ? "Choose below, then start. The first start takes a little longer." : VoiceService.problem
-                : Notes.clock(SystemClock.elapsedRealtime() - s.startedAt) + (s.memoryMb > 0 ? "  ·  " + s.memoryMb + " MB" : "")
+                : (!keys && s.silence() > 8 ? "No voice yet. Speak a little louder or closer.\n" : "")
+                + Notes.clock(SystemClock.elapsedRealtime() - s.startedAt) + (s.memoryMb > 0 ? "  ·  " + s.memoryMb + " MB" : "")
                 + (VoiceService.voiceInfo.isEmpty() ? "" : "\nVoice: " + VoiceService.voiceInfo));
+        sound.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) sound.setProgress(Math.round(s.level() * 100));
         set(heard, VoiceService.lastText);
         heard.setVisibility(VoiceService.lastText.isEmpty() ? View.GONE : View.VISIBLE);
         set(start, on ? "Stop" : "Start");
@@ -277,7 +286,7 @@ public final class MainActivity extends Activity {
             c.setAlpha(on ? 0.45f : 1);
             c.setEnabled(!on);
         }
-        ui.postDelayed(this::refresh, 300);
+        ui.postDelayed(this::refresh, on ? 120 : 300);
     }
 
     private String tries() {

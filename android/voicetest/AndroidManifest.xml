@@ -28,7 +28,8 @@
         android:allowBackup="false"
         android:extractNativeLibs="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="Nihonic test"
+        android:label="Kaiwa"
+        android:networkSecurityConfig="@xml/network"
         android:supportsRtl="true"
         android:theme="@style/App">
 

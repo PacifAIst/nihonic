@@ -62,6 +62,7 @@ public final class Speech implements Ear.Detector {
 
     /** Sound in, Japanese out. */
     public String write(float[] pcm) {
+        pcm = Loudness.whole(pcm);
         String text = decode(pcm);
         // Few words for so much sound: after a pause, the model sometimes drops the rest. The halves come out well.
         float seconds = pcm.length / (float) Ear.RATE - 1.7f;
@@ -118,6 +119,7 @@ public final class Speech implements Ear.Detector {
      * the models make up a word. Not for hands-free, where the detector is busy with the microphone.
      */
     public boolean speechIn(float[] pcm) {
+        pcm = Loudness.whole(pcm);
         reset();
         for (int i = 0; i + 512 <= pcm.length; i += 512) {
             vad.acceptWaveform(Arrays.copyOfRange(pcm, i, i + 512));

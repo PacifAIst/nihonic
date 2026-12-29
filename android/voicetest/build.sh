@@ -10,20 +10,20 @@
 #   ABIS          default: "arm64-v8a armeabi-v7a", because some phones run 32-bit Android on a 64-bit chip
 #   PACK          default: accurate. "accurate small" adds the second recognizer.
 #   ID            the app's identity on the phone. Builds with different ones live side by side.
-#   OUT           default: out/nihonic-voicetest.apk
+#   OUT           default: out/kaiwa.apk. "Kaiwa" (conversation) is what the test builds are called on the phone.
 set -eu
 cd "$(dirname "$0")"
 ABIS=${ABIS-arm64-v8a armeabi-v7a}
 PACK=${PACK-accurate}
-ID=${ID:-io.github.pacifaist.nihonic.voicetest}
-OUT=${OUT:-out/nihonic-voicetest.apk}
+ID=${ID:-io.github.pacifaist.kaiwa}
+OUT=${OUT:-out/kaiwa.apk}
 W=out/work
 MIN=24  # Android 7, the oldest that Capacitor 8 supports
 rm -rf $W; mkdir -p $W/gen $W/classes $W/dex $W/apk/assets/models "$(dirname "$OUT")"
 
 aapt2 compile --dir res -o $W/res.zip
 aapt2 link -I "${RES_JAR:-$ANDROID_JAR}" --manifest AndroidManifest.xml --min-sdk-version $MIN --target-sdk-version 36 \
-    --version-code 7 --version-name 0.7 --rename-manifest-package $ID --java $W/gen -o $W/base.apk $W/res.zip
+    --version-code 8 --version-name 0.8 --rename-manifest-package $ID --java $W/gen -o $W/base.apk $W/res.zip
 
 # javac wants to see this method before it compiles a lambda, but android.jar hides it. d8 removes every trace of it.
 mkdir -p $W/stub/java/lang/invoke $W/stubs

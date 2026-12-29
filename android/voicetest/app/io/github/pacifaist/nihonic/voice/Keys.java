@@ -101,7 +101,7 @@ final class Keys {
             }
         };
         IntentFilter f = new IntentFilter(VOLUME_CHANGED);
-        if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(watcher, f, null, handler, Context.RECEIVER_EXPORTED);
+        if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(watcher, f, null, handler, Context.RECEIVER_NOT_EXPORTED);
         else context.registerReceiver(watcher, f, null, handler);
 
         short[] nothing = new short[8000];

@@ -37,8 +37,12 @@ Two lessons that are now in the code:
 - After a pause inside a sentence, ReazonSpeech sometimes drops the other half. A blank penalty of 3 made that rare: 5 of
   46 test sentences before, none after. If a sentence still comes back suspiciously short, `Speech` cuts it at the pause
   and writes both halves.
-- In almost perfect silence, the detector took the last bit of noise for speech and never stopped listening to it. Sound
-  now has to be louder than any voice's minimum, and a sentence ends after 20 seconds at the latest.
+- In almost perfect silence, the detector took the last bit of noise for speech and never stopped listening to it. A
+  sentence now ends after 1.5 seconds without a voice, and after 20 seconds at the latest.
+- The first real phone (moto g72, 29 December 2026) heard nobody: Android gives speech apps the microphone without
+  amplification, and there a voice stayed below half a percent of the full range. Every emulator and every recording had
+  been far louder. `Loudness` now raises quiet sound up to 100 times and calls a voice what is clearly louder than the
+  room, not what passes a fixed value. The screen shows how loud it is.
 
 **Volume key.** With our screen in front, also over the lock screen, the key arrives like any other. With the screen
 off there are two workarounds, explained in `Keys`. The test app has both, to find out which one works on which phone.
@@ -48,7 +52,12 @@ makes the System UI crash again and again. Nihonic does not do it there. The vol
 
 **Size.** The APK has 22 MB: the engine for 32-bit and 64-bit phones and the small models. The big one (155 MB) is
 downloaded once, on the first start, from the pages of its makers. `Fetch` goes on where a bad connection stopped, and
-the file only counts once its SHA-256 is right. Before, everything was inside, and one phone refused to install it.
+the file only counts once its SHA-256 is right. Before, everything was inside: 145 MB.
+
+**Play Protect.** Google's scanner stops APKs from a developer it has never seen: "Aplicación bloqueada". The big button
+cancels, and the small line above it, *Install anyway*, installs. Only a release under a key that Google knows ends that.
+Test builds are signed with a public key, so they will always get the warning. On the phone they are called Kaiwa, with
+an identity of their own, so that the real Nihonic can be installed next to them later.
 
 **Voice.** Android's `TextToSpeech`, and only a Japanese voice that works offline.
 

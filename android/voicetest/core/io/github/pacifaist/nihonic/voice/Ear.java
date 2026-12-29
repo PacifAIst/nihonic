@@ -18,8 +18,7 @@ public final class Ear {
     static final int LONGEST = 30 * RATE;
     /** Hands-free, in a room with music or a television, a sentence would never end by itself. */
     static final int FREE_LONGEST = 20 * RATE;
-    /** Quieter than any voice. In almost perfect silence, the detector sometimes takes the last bit of noise for speech. */
-    static final float FLOOR = 0.004f;
+    /** So long without a voice ends a sentence. In almost perfect silence, the detector sometimes never lets go. */
     static final int QUIET = RATE * 3 / 2;
     static final int SHORTEST = RATE / 4;
 
@@ -47,8 +46,10 @@ public final class Ear {
     private int ringAt, ringFill;
     private float[] take = new float[4 * RATE];
     private int taken, fresh;
-    /** Samples since the last sound above the floor. */
+    /** Samples since the last sound that was clearly louder than the room. */
     private int quiet = QUIET;
+    private long sinceVoice;
+    private final Loudness loudness = new Loudness();
 
     public Ear(Detector detector, boolean handsFree, Listener listener) {
         this.detector = detector;
@@ -62,10 +63,12 @@ public final class Ear {
         float[] done = null;
         boolean started = false;
         synchronized (this) {
+            float[] louder = loudness.up(frame);
+            sinceVoice = loudness.voice() ? 0 : sinceVoice + frame.length;
             if (handsFree) {
                 if (!open) return;
-                detector.accept(frame);
-                quiet = loud(frame) ? 0 : Math.min(QUIET, quiet + frame.length);
+                detector.accept(louder);
+                quiet = loudness.voice() ? 0 : Math.min(QUIET, quiet + frame.length);
                 if (!speaking && quiet < QUIET && detector.hearsSpeech()) {
                     speaking = started = true;
                     begin();
@@ -94,6 +97,7 @@ public final class Ear {
     public synchronized void setOpen(boolean open) {
         if (open && !this.open) {
             detector.reset();
+            loudness.reset();
             speaking = false;
             ringFill = 0;
         }
@@ -124,9 +128,14 @@ public final class Ear {
         return recording;
     }
 
-    private static boolean loud(float[] frame) {
-        for (float v : frame) if (v > FLOOR || v < -FLOOR) return true;
-        return false;
+    /** How loud it is now, from 0 to 1, so that people see whether the app hears them. */
+    public synchronized float level() {
+        return loudness.shown();
+    }
+
+    /** Seconds since the last sound that could be a voice. */
+    public synchronized float silence() {
+        return sinceVoice / (float) RATE;
     }
 
     private void remember(float[] frame) {

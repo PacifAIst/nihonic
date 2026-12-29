@@ -45,7 +45,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class VoiceService extends Service implements Ear.Listener, Voice.Listener {
 
-    static final String VERSION = "0.7";
+    static final String VERSION = "0.8";
     static final String STOP = "stop", MODE = "mode", MODEL = "model";
     static final String FREE = "free", TAP = "tap", HOLD = "hold";
 
@@ -201,6 +201,18 @@ public final class VoiceService extends Service implements Ear.Listener, Voice.L
         }
     }
 
+    /** How loud it is now, from 0 to 1. */
+    float level() {
+        Ear e = ear;
+        return e == null || state != State.WAITING && state != State.HEARING ? 0 : e.level();
+    }
+
+    /** Seconds without anything that could be a voice, while the app waits for one. */
+    float silence() {
+        Ear e = ear;
+        return e == null || state != State.WAITING ? 0 : e.silence();
+    }
+
     // ---- A turn: hear, write, speak ----
 
     @Override public void speechStarted() {
@@ -336,7 +348,7 @@ public final class VoiceService extends Service implements Ear.Listener, Voice.L
         }
         Journal.add(this, "k", "beat", "screen", screen(), "locked", locked(), "state", state,
                 "heard", Math.round(m[0] * 100_000 / Math.max(1, now - lastBeat)), "zeros", Math.round(m[1] * 100),
-                "peak", Math.round(m[2] * 100), "silenced", micSilenced, "mb", memoryMb, "battery", battery(),
+                "peak", Math.round(m[2] * 10000) / 100f, "silenced", micSilenced, "mb", memoryMb, "battery", battery(),
                 "doze", power.isDeviceIdleMode());
         lastBeat = now;
         handler.postDelayed(this::beat, BEAT_MS);

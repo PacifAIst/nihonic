@@ -10,7 +10,7 @@ import http.server, os, re, subprocess, sys, threading, time
 import xml.etree.ElementTree as xml
 
 APK, OUT, BY_HAND = sys.argv[1], sys.argv[2], "--by-hand" in sys.argv
-APP, SCREEN = "io.github.pacifaist.nihonic.voicetest", "io.github.pacifaist.nihonic.voice.MainActivity"
+APP, SCREEN = "io.github.pacifaist.kaiwa", "io.github.pacifaist.nihonic.voice.MainActivity"
 os.makedirs(OUT, exist_ok=True)
 report = open(OUT + "/report.txt", "w")
 bad = []

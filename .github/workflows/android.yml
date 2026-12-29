@@ -1,0 +1,82 @@
+name: android
+
+on:
+  push: { branches: [main], paths: ["android/**", ".github/workflows/android.yml", ".github/androids.json"] }
+  workflow_dispatch:
+
+permissions: { contents: read }
+concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    outputs: { androids: "${{ steps.pick.outputs.androids }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        run: echo "androids=$(jq -c 'if $all then . else map(select(.always)) end' --argjson all ${{ github.event_name == 'workflow_dispatch' }} .github/androids.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v4
+        with: { path: parts, key: "parts-${{ hashFiles('android/voicetest/fetch.sh') }}" }
+      - run: android/voicetest/fetch.sh "$PWD/parts"
+      - name: Build with Google's own tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' > /dev/null
+          T=$ANDROID_HOME/build-tools/36.0.0; export PATH="$T:$PATH"
+          export ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar R8_JAR=$T/lib/d8.jar
+          export SHERPA=$PWD/parts/sherpa JNILIBS=$PWD/parts/jniLibs MODELS=$PWD/parts/models
+          android/voicetest/build.sh
+          ABIS=x86_64 OUT=out/emulator.apk android/voicetest/build.sh
+          ID=io.github.pacifaist.kaiwa.check ABIS="" PACK="" OUT=out/check.apk android/voicetest/build.sh
+          for a in android/voicetest/out/*.apk; do apksigner verify -v "$a"; aapt2 dump badging "$a" | grep -E "^package|native-code"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: "android/voicetest/out/*.apk", compression-level: 0 }
+
+  # Real Android. Three of them for every change, all in androids.json when started by hand. "By hand" means a download in
+  # Chrome and Android's own installer. "Phone file" is the very APK that phones get, on images that can run ARM apps.
+  android:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.apk.outputs.androids) }}
+    name: "Android ${{ matrix.name }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk }
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          ram-size: ${{ matrix.ram }}
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: python3 android/voicetest/try.py apk/${{ matrix.file || 'emulator.apk' }} "shots/${{ matrix.name }}" ${{ matrix.how }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.name }}", path: shots, if-no-files-found: ignore }
+
+  # The newest results, in a branch of their own.
+  results:
+    needs: android
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: shots-*, path: shots, merge-multiple: true }
+      - run: |
+          cd shots; git init -q -b results; git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Results for ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results

@@ -9,7 +9,7 @@ locked, and a fully offline package for PCs.
 
 | Step | What | State |
 | --- | --- | --- |
-| 1 | Android voice test: locked screen, volume key, memory | built, waiting for a real phone |
+| 1 | Android voice test: locked screen, volume key, memory | runs on a real phone since 29 December 2026 |
 | 2 | Prompt, schema, parser | done, except for the model comparison |
 | + | Telegram bot: [docs/TELEGRAM.md](docs/TELEGRAM.md) | built and tested, not online yet |
 | 3 | Website and proxy | |
@@ -25,8 +25,9 @@ locked, and a fully offline package for PCs.
 
 ## Android versions
 
-Android 7 and newer, 64-bit and 32-bit. Every change is installed and used by a script on emulators from Android 7 to 16;
-the newest pictures and reports are in the branch `results`.
+Android 7 and newer, 64-bit and 32-bit. A script installs and uses every change of the app on
+emulators with Android 7, 13 and 14, and on request on all from 7 to 16. The newest pictures and reports are in the
+branch `results`.
 
 ## Build the voice test
 
