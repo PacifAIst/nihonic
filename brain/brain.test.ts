@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ask, BrainError, type Provider, freeModels } from './client.ts';
+import { ask, BrainError, freeModels, race, type Provider } from './client.ts';
 import { audit, dropEmptyFix, inline, kana, plain, read, ruby, segments, tidy, type Settings } from './contract.ts';
 import { messages, system } from './prompt.ts';
 
@@ -138,19 +138,30 @@ test('what the learner said comes translated, unless it already was in that lang
   assert.equal(dropEmptyFix(read(good({ you_tr: 'I like trains!' })).reply!, 'I like trains').said, '');
 });
 
-test('a model that says 200 and then nothing is slow, not a wrong key, and another one gets a chance', async () => {
-  let n = 0;
-  const p: Provider = { url: 'https://ai.test/v1', model: 'm', timeoutMs: [50, 50], fetch: (async (_u: string, init: RequestInit) => ++n === 2 ? Response.json({ choices: [{ message: { content: good() } }] })
-    : new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(' ')); init.signal!.addEventListener('abort', () => c.error(init.signal!.reason)); } }))) as typeof fetch };
+/** Says 200 at once and nothing more, as OpenRouter does while a model thinks. */
+const silent = (async (_u: string, init: RequestInit) => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(' ')); init.signal!.addEventListener('abort', () => c.error(init.signal!.reason)); } }))) as typeof fetch;
+const does = (model: string, f: () => Response): Provider => ({ url: 'https://ai.test/v1', model, once: true, timeoutMs: 200, fetch: (async () => f()) as unknown as typeof fetch });
+const fine = () => Response.json({ choices: [{ message: { content: good() } }] });
+
+test('a model that says 200 and then nothing is slow, not a wrong key', async () => {
   const awake = setInterval(() => {}, 20);
-  assert.equal((await ask(p, S, say)).ja, JA);
-  await assert.rejects(ask(p, S, say), kind('busy'));
+  await assert.rejects(ask({ url: 'https://ai.test/v1', model: 'm', timeoutMs: 50, fetch: silent }, S, say), kind('busy'));
   clearInterval(awake);
 });
 
-test('free models: the good ones first, then any, and never a paid one', async () => {
-  const sent: Record<string, any>[] = [], p = freeModels({ BRAIN_MODEL: 'a/x:free, b/y:free', OPENROUTER_KEY: 'k' });
-  p.fetch = (async (_u: string, init: RequestInit) => (sent.push(JSON.parse(init.body as string)), sent.length === 1 ? new Response('{}', { status: 429 }) : Response.json({ choices: [{ message: { content: good() } }] }))) as typeof fetch;
-  assert.equal((await ask(p, S, say)).ja, JA);
-  assert.deepEqual(sent.map(x => [x.model, x.models, x.response_format.type, x.reasoning?.effort]), [['a/x:free', ['b/y:free'], 'json_object', undefined], ['openrouter/free', undefined, 'json_object', 'low']]);
+test('free models: whoever refuses or is silent does not hold up the others', async () => {
+  const slow: Provider = { ...does('slow', fine), fetch: silent }, busy = does('busy', () => Response.json({ error: { message: 'Provider returned error', metadata: { raw: 'You exceeded your quota' } } }, { status: 429 }));
+  const began = Date.now(), a = await race([busy, slow, does('good', fine), does('never', () => { throw new Error('asked for nothing'); })], S, say, 50);
+  assert.deepEqual([a.ja, a.model], [JA, 'good']);
+  assert.ok(Date.now() - began < 180);
+  await assert.rejects(race([busy, slow], S, say, 20), (e: unknown) => e instanceof BrainError && e.kind === 'busy' && e.tried.length === 2 && /^busy: HTTP 429 .*quota/.test(e.tried[0]!) && /^slow: .*too slow/.test(e.tried[1]!));
+  let n = 0;
+  const day = does('day', () => (n++, Response.json({ error: { message: 'Rate limit exceeded: free-models-per-day' } }, { status: 429 })));
+  await assert.rejects(race([day, day], S, say), kind('quota'));
+  assert.equal(n, 1, 'the others share the same limit');
+});
+
+test('the vars of the server name the free models', () => {
+  const all = freeModels({ BRAIN_MODEL: 'a/x:free, openrouter/free', OPENROUTER_KEY: 'k' });
+  assert.deepEqual(all.map(p => [p.model, p.key, (p.extra!.reasoning as { effort: string }).effort]), [['a/x:free', 'k', 'none'], ['openrouter/free', 'k', 'low']]);
 });

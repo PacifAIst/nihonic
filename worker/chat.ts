@@ -4,7 +4,7 @@
  * One conversation, whatever app it comes from. The channel (telegram.ts) only fetches and delivers messages.
  * No Cloudflare in here, so that it runs in ordinary tests.
  */
-import { ask, BrainError, type Answer, type Provider } from '../brain/client.ts';
+import { race, BrainError, type Answer, type Provider } from '../brain/client.ts';
 import { escapeHtml, inline, plain, type Level, type Settings, type Tone, type Turn } from '../brain/contract.ts';
 import { languageName } from '../brain/prompt.ts';
 import { words } from './words.ts';
@@ -89,7 +89,7 @@ export function render(a: Answer, readings: boolean): string {
 }
 
 /** The learner says something, Nihonic answers. */
-export async function talk(state: State, text: string, brain: Provider, limits: Limits): Promise<Out> {
+export async function talk(state: State, text: string, brain: Provider[], limits: Limits): Promise<Out> {
   const w = words(state.language);
   text = text.trim();
   if (text.length > LONGEST) return { html: escapeHtml(w.tooLong) };
@@ -98,7 +98,7 @@ export async function talk(state: State, text: string, brain: Provider, limits: 
   if (state.used >= limits.daily) return { html: escapeHtml(w.daily), buttons: [[{ label: w.donate, url: limits.donate }]] };
   const turns: Turn[] = [...state.turns, { role: 'user', text }];
   try {
-    const a = await ask(brain, state, turns);
+    const a = await race(brain, state, turns);
     state.turns = [...turns, { role: 'assistant' as const, text: plain(a.ja) }].slice(-KEEP);
     state.used++;
     return { html: render(a, state.readings) };

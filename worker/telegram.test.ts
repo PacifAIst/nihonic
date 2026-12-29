@@ -20,7 +20,7 @@ function rig(content = JSON.stringify({ ja: JA, tr: 'What will you do <today>?',
   }) as typeof fetch;
   const tools: Tools = {
     telegram: new Telegram('T', f),
-    brain: { url: 'https://ai.test/v1', model: 'm', fetch: (async () => { asked++; return status === 200 ? Response.json({ choices: [{ message: { content } }] }) : new Response('per-day', { status }); }) as typeof fetch },
+    brain: [{ url: 'https://ai.test/v1', model: 'm', fetch: (async () => { asked++; return status === 200 ? Response.json({ choices: [{ message: { content } }] }) : new Response('per-day', { status }); }) as typeof fetch }],
     limits: { daily: 2, donate: 'https://donate.test', now: () => Date.UTC(2026, 11, 28) },
     hear: async () => '学校を行きます',
   };

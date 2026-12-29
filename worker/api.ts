@@ -4,7 +4,7 @@
  * What the website asks for. It sends level, tone, language and the conversation, never a prompt, so the key behind it
  * is of no use for anything but Japanese lessons. No Cloudflare in here, so that it runs in ordinary tests.
  */
-import { ask, BrainError, type Provider } from '../brain/client.ts';
+import { BrainError, race, type Provider } from '../brain/client.ts';
 import type { Settings, Turn } from '../brain/contract.ts';
 import { LEVELS, TONES } from './chat.ts';
 
@@ -43,7 +43,7 @@ export function parse(text: string): { settings: Settings; turns: Turn[] } | nul
 /** Whoever has an IPv6 address usually has 18 quintillion of them. */
 export const network = (ip: string) => ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
 
-export async function talk(req: Request, brain: Provider | null, gate: Gate): Promise<Response> {
+export async function talk(req: Request, brain: Provider[] | null, gate: Gate): Promise<Response> {
   const no = (error: Failure, tried?: string[]) => Response.json({ error, tried }, { status: STATUS[error], headers: { 'cache-control': 'no-store' } });
   // Browsers always say where a request comes from. Other websites can't use the key through their visitors.
   if (req.headers.get('origin') !== new URL(req.url).origin) return no('bad');
@@ -55,8 +55,8 @@ export async function talk(req: Request, brain: Provider | null, gate: Gate): Pr
   const pass = await gate.enter(visitor);
   if ('no' in pass) return no(pass.no);
   try {
-    const { ja, translation, fix, said } = await ask(brain, wish.settings, wish.turns);
-    return Response.json({ ja, translation, fix, said, left: pass.left }, { headers: { 'cache-control': 'no-store' } });
+    const { ja, translation, fix, said, model } = await race(brain, wish.settings, wish.turns);
+    return Response.json({ ja, translation, fix, said, model, left: pass.left }, { headers: { 'cache-control': 'no-store' } });
   } catch (e) {
     const kind = e instanceof BrainError ? e.kind : 'busy';
     const tried = e instanceof BrainError ? e.tried : [];

@@ -7,8 +7,8 @@
   "send_metrics": false,
   "vars": {
     "BRAIN_URL": "https://openrouter.ai/api/v1",
-    // Free models that know Japanese and answer at once. If they are busy: openrouter/free, any free model.
-    "BRAIN_MODEL": "google/gemma-4-31b-it:free, google/gemma-4-26b-a4b-it:free",
+    // Free models, asked one after the other until one answers. openrouter/free is any free model.
+    "BRAIN_MODEL": "particle-ai/particle-1:free, google/gemma-4-31b-it:free, nvidia/nemotron-3.5-super-vl:free, google/gemma-4-26b-a4b-it:free, openrouter/free",
     "DAILY_PER_VISITOR": "20"
   }
   // Secret, never in here: OPENROUTER_KEY

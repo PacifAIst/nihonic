@@ -160,6 +160,8 @@ function added(e: HTMLElement, always = false) {
 addEventListener('scroll', () => { if (atEnd()) newer.hidden = true; }, { passive: true });
 
 let waiting: AbortController | null = null;
+/** Which free model answered last. */
+let lately = '';
 
 async function send(s: string) {
   s = s.trim();
@@ -188,6 +190,7 @@ async function reply(nudge = 0) {
   let failed: Refused | null = null, got: Line | null = null;
   try {
     const a = await answer(prefs, { level: here.level, tone: here.tone, language: here.language, ...(nudge ? { nudge } : {}) }, turns(here), stopper.signal);
+    lately = a.model ?? '';
     if (!nudge) said.fix = a.fix;
     if (a.said) said.translation = a.said;
     got = { role: 'assistant', text: a.ja, translation: a.translation, open: false };
@@ -642,7 +645,7 @@ function drawBrain() {
 }
 brainButton.addEventListener('click', () => {
   const set = button('gear', t.change, openSettings);
-  if (prefs.brain === 'free') return box(brainButton, 0, h('b', {}, t.freeTitle), h('p', {}, t.freeText), !inApp && h('p', {}, t.freeWeb), set);
+  if (prefs.brain === 'free') return box(brainButton, 0, h('b', {}, t.freeTitle), h('p', {}, t.freeText), lately && h('p', {}, fill(t.localText, { model: short(lately) })), !inApp && h('p', {}, t.freeWeb), set);
   const own = prefs.brain === 'own';
   box(brainButton, 0, h('b', {}, own ? t.ownTitle : kindName(prefs.brain)), modelNow() && h('p', {}, fill(own ? t.ownText : t.localText, { model: modelNow(), spent: dollars(spent()), limit: prefs.limit === null ? '∞' : dollars(prefs.limit) })), set);
 });

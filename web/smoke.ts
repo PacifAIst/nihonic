@@ -27,7 +27,7 @@ const server = createServer(async (req, res) => {
   if (req.url === '/api/talk') {
     const parts: Buffer[] = [];
     for await (const p of req) parts.push(p as Buffer);
-    const r = await talk(new Request(url, { method: 'POST', headers: { origin: req.headers.origin ?? '' }, body: Buffer.concat(parts) }), brain, { enter: async () => ({ left: 5 }), giveBack: async () => {}, closeDay: async () => {} });
+    const r = await talk(new Request(url, { method: 'POST', headers: { origin: req.headers.origin ?? '' }, body: Buffer.concat(parts) }), [brain], { enter: async () => ({ left: 5 }), giveBack: async () => {}, closeDay: async () => {} });
     return res.writeHead(r.status, { 'content-type': 'application/json' }).end(await r.text());
   }
   const file = req.url === '/' ? '/index.html' : req.url === '/privacy' ? '/privacy.html' : req.url!;

@@ -63,7 +63,7 @@ export function chatOf(u: Update): number | null {
 
 export interface Tools {
   telegram: Telegram;
-  brain: Provider;
+  brain: Provider[];
   limits: Limits;
   /** Japanese speech to text, or null when it isn't set up. */
   hear: ((sound: ArrayBuffer) => Promise<string>) | null;

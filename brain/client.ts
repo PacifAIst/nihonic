@@ -11,29 +11,15 @@ export interface Provider {
   model: string;
   /** Ask a second time for wrong tone and missing readings too. Off where every request counts against a free quota. */
   strict?: boolean;
-  /** For the first try and for the second. */
-  timeoutMs?: [number, number];
+  timeoutMs?: number;
+  /** No second try. */
+  once?: boolean;
   fetch?: typeof fetch;
   /** Gets what every request cost, in dollars, if the provider says so. OpenRouter does. */
   cost?(usd: number): void;
   signal?: AbortSignal;
   /** More for the body of the request, such as which company behind OpenRouter should answer. */
   extra?: Record<string, unknown>;
-  /** What is different the second time, such as the model. */
-  again?: Pick<Provider, 'model' | 'extra'>;
-}
-
-/**
- * The free models of OpenRouter. First those that BRAIN_MODEL names, separated by commas: OpenRouter takes the next one if the
- * first is overloaded. Then whichever is free (openrouter/free). A strict schema would leave only a few models, and those
- * think for a minute before they answer. Plain JSON is enough, because the prompt says what belongs in it.
- */
-export function freeModels(env: { BRAIN_URL?: string; BRAIN_MODEL?: string; OPENROUTER_KEY?: string }): Provider {
-  const [model, ...more] = (env.BRAIN_MODEL ?? 'openrouter/free').split(',').map(s => s.trim()), json = { response_format: { type: 'json_object' } };
-  return {
-    url: env.BRAIN_URL ?? 'https://openrouter.ai/api/v1', model: model!, timeoutMs: [20_000, 35_000], ...(env.OPENROUTER_KEY ? { key: env.OPENROUTER_KEY } : {}),
-    extra: more.length ? { ...json, models: more } : json, again: { model: 'openrouter/free', extra: { ...json, reasoning: { effort: 'low' } } },
-  };
 }
 
 export type Trouble = 'quota' | 'busy' | 'auth' | 'nonsense';
@@ -60,17 +46,17 @@ export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answ
   const first = messages(s, turns), tried: string[] = [];
   let sent = first, plain = false;
   let best: { reply: Reply; problems: Problem[]; model: string } | null = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < (p.once ? 1 : 2); attempt++) {
     let got: { text: string; model: string };
-    const now = attempt ? { ...p, ...p.again } : p, began = Date.now(), log = (model: string, what: string) => tried.push(`${model}: ${what.replace(/\s+/g, ' ').slice(0, 160)}, ${Math.round((Date.now() - began) / 100) / 10} s`);
+    const began = Date.now(), log = (model: string, what: string) => tried.push(`${model}: ${what.replace(/\s+/g, ' ').slice(0, 160)}, ${Math.round((Date.now() - began) / 100) / 10} s`);
     try {
-      got = await call(now, sent, attempt === 0 ? 0.7 : 0, plain, (p.timeoutMs ?? [40_000, 40_000])[attempt]!);
+      got = await call(p, sent, attempt === 0 ? 0.7 : 0, plain);
     } catch (e) {
-      if (e instanceof BrainError) { log(now.model, e.status ? `HTTP ${e.status} ${e.words}` : e.message); e.tried = tried; }
+      if (e instanceof BrainError) { log(p.model, e.status ? `HTTP ${e.status} ${e.words}` : e.message); e.tried = tried; }
       // A reply with a small flaw beats an error message.
       if (best) break;
       // 403 can also mean that one company behind OpenRouter did not want this request.
-      if (attempt === 0 && e instanceof BrainError && (e.kind === 'busy' || e.status === 403)) {
+      if (!p.once && attempt === 0 && e instanceof BrainError && (e.kind === 'busy' || e.status === 403)) {
         // Not every server knows all options. The prompt alone says everything too.
         plain = e.status === 400 || e.status === 422;
         continue;
@@ -84,11 +70,11 @@ export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answ
     sent = [...first, { role: 'assistant', content: got.text.slice(0, 4000) },
       { role: 'user', content: `Your JSON has these problems: ${problems.map(x => x.text).join('; ')}. Send the whole JSON object again with only these fixed.` }];
   }
-  if (!best) throw Object.assign(new BrainError('nonsense', 'no usable answer after two attempts'), { tried });
+  if (!best) throw Object.assign(new BrainError('nonsense', 'no usable answer'), { tried });
   return { ...s.nudge ? { ...best.reply, fix: null, said: '' } : dropEmptyFix(best.reply, said), model: best.model, flaws: best.problems.map(x => x.text) };
 }
 
-async function call(p: Provider, msgs: Message[], temperature: number, plain: boolean, timeout: number): Promise<{ text: string; model: string }> {
+async function call(p: Provider, msgs: Message[], temperature: number, plain: boolean): Promise<{ text: string; model: string }> {
   let res: Response, body: string;
   try {
     res = await (p.fetch ?? fetch)(`${p.url.replace(/\/$/, '')}/chat/completions`, {
@@ -101,7 +87,7 @@ async function call(p: Provider, msgs: Message[], temperature: number, plain: bo
         ...(plain ? {} : { temperature, max_tokens: 3000, response_format: { type: 'json_schema', json_schema: { name: 'reply', strict: true, schema: SCHEMA } } }),
         ...p.extra,
       }),
-      signal: p.signal ?? AbortSignal.timeout(timeout),
+      signal: p.signal ?? AbortSignal.timeout(p.timeoutMs ?? 40_000),
     });
     // OpenRouter says 200 at once and sends the answer much later, so time can also run out here.
     body = await res.text();
@@ -113,7 +99,7 @@ async function call(p: Provider, msgs: Message[], temperature: number, plain: bo
     const detail = `HTTP ${res.status} ${body.slice(0, 300)}`;
     let words = '';
     try { const o = JSON.parse(body) as { error?: { message?: string; metadata?: { raw?: unknown } } | string; message?: string }, raw = typeof o.error === 'object' ? o.error?.metadata?.raw : ''; words = [(typeof o.error === 'object' ? o.error?.message : o.error) ?? o.message, typeof raw === 'string' && raw.slice(0, 120)].filter(Boolean).join(': '); } catch { /* Then only the number. */ }
-    if (res.status === 429) throw new BrainError(/per-day|daily|quota/i.test(body) ? 'quota' : 'busy', detail, 429, words);
+    if (res.status === 429) throw new BrainError(/per-day/i.test(body) ? 'quota' : 'busy', detail, 429, words);
     if (res.status === 402) throw new BrainError('quota', detail, 402, words);
     throw new BrainError(res.status === 401 || res.status === 403 ? 'auth' : 'busy', detail, res.status, words);
   }
@@ -126,4 +112,45 @@ async function call(p: Provider, msgs: Message[], temperature: number, plain: bo
   } catch (e) {
     throw e instanceof BrainError ? e : new BrainError('busy', 'the server did not send JSON');
   }
+}
+
+/**
+ * The free models of OpenRouter, from the vars of the server: those that BRAIN_MODEL names, separated by commas. No schema,
+ * because few free models take one, and those think for a minute. The prompt says what belongs into the JSON. Thinking is off.
+ */
+export function freeModels(env: { BRAIN_URL?: string; BRAIN_MODEL?: string; OPENROUTER_KEY?: string }): Provider[] {
+  return (env.BRAIN_MODEL ?? 'openrouter/free').split(',').map(s => ({
+    url: env.BRAIN_URL ?? 'https://openrouter.ai/api/v1', model: s.trim(), once: true, timeoutMs: 40_000, ...(env.OPENROUTER_KEY ? { key: env.OPENROUTER_KEY } : {}),
+    // The router may pick a model that can't do without thinking.
+    extra: { response_format: { type: 'json_object' }, reasoning: { effort: /^openrouter\//.test(s.trim()) ? 'low' : 'none' } },
+  }));
+}
+
+/** Free models are often overloaded or slow. If one refuses, the next is asked at once; if it is silent, after a while. The first good answer counts. */
+export function race(all: Provider[], s: Settings, turns: Turn[], patience = 7000): Promise<Answer> {
+  return new Promise((resolve, reject) => {
+    const tried: string[] = [], stops: (() => void)[] = [];
+    let next = 0, running = 0, over = false, timer: ReturnType<typeof setTimeout> | undefined;
+    const end = () => { over = true; clearTimeout(timer); for (const stop of stops) stop(); };
+    const start = () => {
+      clearTimeout(timer);
+      const p = all[next++];
+      if (!p) return;
+      running++;
+      const stop = new AbortController(), late = setTimeout(() => stop.abort(), p.timeoutMs ?? 40_000), began = Date.now();
+      stops.push(() => { clearTimeout(late); stop.abort(); });
+      timer = setTimeout(start, patience);
+      ask({ ...p, signal: stop.signal }, s, turns).then(a => { if (!over) { end(); resolve(a); } }, (e: unknown) => {
+        clearTimeout(late);
+        running--;
+        if (over) return;
+        const known = e instanceof BrainError ? e : new BrainError('busy', stop.signal.aborted ? 'too slow' : String(e));
+        tried.push(...known.tried.length ? known.tried : [`${p.model}: ${known.message}, ${Math.round((Date.now() - began) / 1000)} s`]);
+        known.tried = tried;
+        // The key and the share of a day are the same for all of them.
+        if (known.kind === 'quota' || known.status === 401 || next >= all.length && !running) { end(); reject(known); } else start();
+      });
+    };
+    start();
+  });
 }
