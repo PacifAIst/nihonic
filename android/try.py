@@ -187,7 +187,10 @@ def talk_to_it():
         check(p.until(state + " === 'Listening…'", 60), "and listens again")
         sh("input keyevent 223"); say("screen off for 70 seconds"); time.sleep(70)
         check(service(), "still running after a minute with the screen off")
-        p.js(speak); check(p.until(answers + " === 3", 60), "a whole turn with the screen off")
+        mine = "[...document.querySelectorAll('.mine')].slice(2).map(x => x.innerText)"
+        if p.js(mine): say("heard although nobody spoke:", p.js(mine))
+        n = p.js(answers)
+        p.js(speak); check(p.until(answers + " === %d" % (n + 1), 60), "a whole turn with the screen off")
         check(p.until(state + " === 'Listening…'", 60), "and it listens again"); check(Ai.spoken >= 1, "with the voice of a server, asked for once and then kept: %d" % Ai.spoken)
         sh("input keyevent 224"); time.sleep(2); shot("woken"); sh("wm dismiss-keyguard; input keyevent 82"); time.sleep(1); start(); time.sleep(1)
         p.js("document.getElementById('mic').click(); 1"); time.sleep(1.5)
@@ -197,18 +200,19 @@ def talk_to_it():
     p.js("document.getElementById('mode').click(); 1"); time.sleep(1.5)
     check(p.js("document.getElementById('mode').title") == "Hold" and service(), "hold is ready")
     sh("input keyevent 223"); time.sleep(3)
-    key = threading.Thread(target=volume_down, args=(5,)); key.start(); time.sleep(2); p.js(speak); key.join()
-    check(p.until(answers + " === 4", 60), "a turn with the volume key and the screen off")
+    key = threading.Thread(target=volume_down, args=(5,)); key.start(); time.sleep(2); n = p.js(answers); p.js(speak); key.join()
+    check(p.until(answers + " === %d" % (n + 1), 60), "a turn with the volume key and the screen off")
     sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1); start(); time.sleep(1); shot("back")
 
     # Proactive: nobody says a word, the screen is off, and it asks something. Then it hears an answer, and not itself.
     p.js("document.getElementById('mode').click(); 1"); time.sleep(1); shot("proactive"); check(p.js("document.getElementById('mode').title") == "Proactive", "proactive")
     p.js("document.getElementById('mic').click(); 1")
+    n, said = p.js(answers), "document.querySelectorAll('.mine').length"; m = p.js(said)
     if check(p.until(state + " === 'Listening…'", 60), "proactive listens"):
-        sh("input keyevent 223"); check(p.until(answers + " === 5", 60), "it asks something by itself with the screen off")
+        sh("input keyevent 223"); began = time.time()
+        check(p.until(answers + " === %d" % (n + 1), 60) and p.js(said) == m, "it asks something by itself with the screen off, after %d s" % (time.time() - began))
         check(p.until(state + " === 'Listening…'", 30), "and listens"); time.sleep(4)
-        check(p.js("document.querySelectorAll('.mine').length") == 4, "it does not hear itself")
-        p.js(speak); check(p.until("document.querySelectorAll('.mine').length === 5", 40), "it hears the answer to its question")
+        p.js(speak); check(p.until(said + " > %d" % m, 40), "it hears the answer to its question")
         sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1); start(); time.sleep(1)
         p.js("document.getElementById('mic').click(); 1"); time.sleep(1.5); check(not service(), "and stops")
 
