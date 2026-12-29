@@ -1,6 +1,6 @@
 # Put Nihonic online
 
-The website is the Cloudflare Pages project `nihonic`, https://nihonic.pages.dev. It is connected to this repository: every
+The website https://nihonic.com is the Cloudflare Pages project `nihonic`, also at https://nihonic.pages.dev. It is connected to this repository: every
 change on GitHub goes live by itself. What is missing in a new account is the key:
 
 1. **OpenRouter:** create an API key at https://openrouter.ai/settings/keys and copy it. The account needs a

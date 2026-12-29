@@ -1,5 +1,5 @@
 {
-  // The website, nihonic.pages.dev. The Telegram bot is in worker/wrangler.jsonc
+  // The website, nihonic.com and nihonic.pages.dev. The Telegram bot is in worker/wrangler.jsonc
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "nihonic",
   "pages_build_output_dir": "web/dist",
