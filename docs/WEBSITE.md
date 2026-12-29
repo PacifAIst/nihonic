@@ -12,7 +12,8 @@ change on GitHub goes live by itself. What is missing in a new account is the ke
 Never paste the key into a chat, an issue or a file in the repository. If it leaks, delete it at OpenRouter.
 
 A project from scratch: Workers & Pages > Create > Pages > import the repository, build command `npm run build`, output
-`web/dist`. Your own domain: Custom domains in the same project. The Telegram bot is a Worker of its own: [TELEGRAM.md](TELEGRAM.md).
+`web/dist`. Updates by itself: GitHub > Settings > Applications > Cloudflare Workers and Pages > Configure has to list the
+repository. Your own domain: Custom domains in the same project. The Telegram bot is a Worker of its own: [TELEGRAM.md](TELEGRAM.md).
 
 ## What it costs
 
