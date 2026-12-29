@@ -20,7 +20,7 @@ const brain: Provider = { url: 'https://ai.test/v1', model: 'm', fetch: async (_
     : { ja: 'そうですか。それは{楽|たの}しそうですね。<b>', tr: 'I see. That sounds fun.', fix_ja: '', fix_why: '' };
   return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(o) } }] }), { status });
 } };
-const TYPES: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8' };
+const TYPES: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.wasm': 'application/wasm' };
 const headers = Object.fromEntries(readFileSync('web/dist/_headers', 'utf8').split('\n').slice(1).filter(Boolean).map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }).filter(([k]) => !/Strict/.test(k!)));
 const server = createServer(async (req, res) => {
   const url = `http://localhost:8790${req.url}`;
@@ -30,9 +30,10 @@ const server = createServer(async (req, res) => {
     const r = await talk(new Request(url, { method: 'POST', headers: { origin: req.headers.origin ?? '' }, body: Buffer.concat(parts) }), brain, { enter: async () => ({ left: 5 }), giveBack: async () => {}, closeDay: async () => {} });
     return res.writeHead(r.status, { 'content-type': 'application/json' }).end(await r.text());
   }
-  if (req.url === '/api/voice') return res.writeHead(501, { 'content-type': 'application/json' }).end('{"error":"off"}');
   const file = req.url === '/' ? '/index.html' : req.url === '/privacy' ? '/privacy.html' : req.url!;
-  try { res.writeHead(200, { ...headers, 'content-type': TYPES[extname(file)]! }).end(readFileSync('web/dist' + file)); } catch { res.writeHead(404).end(); }
+  let body: Buffer;
+  try { body = readFileSync('web/dist' + file); } catch { console.log('missing', file); return res.writeHead(404).end(); }
+  res.writeHead(200, { ...headers, 'content-type': TYPES[extname(file)]! }).end(body);
 }).listen(8790);
 
 const chrome = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
@@ -60,7 +61,7 @@ async function open(width: number, height: number, more: object = {}, ears = tru
   const context = await chrome.newContext({ viewport: { width, height }, locale: 'en-GB', permissions: ['clipboard-read', 'clipboard-write'], ...more });
   const p = await context.newPage();
   p.on('pageerror', e => { throw e; });
-  p.on('console', m => { if (m.type() === 'error' && !/status of (429|501|503)/.test(m.text())) throw new Error(m.text()); });
+  p.on('console', m => { if (m.type() === 'error' && !/status of (404|429|501|503)/.test(m.text())) throw new Error(m.text()); });
   if (ears) await p.addInitScript(pretend); else await p.addInitScript(() => { delete (window as any).SpeechRecognition; delete (window as any).webkitSpeechRecognition; });
   await p.goto('http://localhost:8790/');
   return p;
@@ -227,6 +228,132 @@ await shot(p, 'phone-dark');
 await p.goto('http://localhost:8790/privacy');
 await shot(p, 'phone-privacy');
 
+
+// ---- An AI of one's own ----
+p = await open(375, 720);
+const asked: { url: string; auth: string | undefined; body: any }[] = [];
+const reply = JSON.stringify({ ja: '{駅|えき}ですね。', tr: 'The station, right.', fix_ja: '', fix_why: '' });
+/** Half a second of sound, as a voice server sends it. */
+const wav = Buffer.alloc(44 + 24000);
+wav.write('RIFF', 0); wav.writeUInt32LE(24036, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(24000, 24); wav.writeUInt32LE(48000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(24000, 40);
+await p.route(/https:\/\/(openrouter\.ai|api\.test|mcp\.test|vox\.test)\//, async r => {
+  const q = r.request(), url = q.url(), o = q.postDataJSON() as any;
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization' };
+  if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+  asked.push({ url, auth: q.headers().authorization, body: o });
+  const json = (x: unknown, status = 200) => r.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(x) });
+  const sound = () => r.fulfill({ status: 200, headers: cors, contentType: 'audio/wav', body: wav });
+  if (url.includes('output_modalities=speech')) return json({ data: [{ id: 'dear/voice', supported_voices: ['x'], pricing: { prompt: '0.00002' } }, { id: 'hexgrad/kokoro-82m', supported_voices: ['af_alloy', 'jm_kumo', 'jf_alpha'], pricing: { prompt: '0.00000062' } }] });
+  if (url.endsWith('/audio/speech')) return o.voice === 'nobody' ? json({ error: { message: 'no such voice' } }, 404) : sound();
+  if (url.endsWith('/speakers') && url.includes('vox.test')) return json([{ name: 'ずんだもん', styles: [{ name: 'ノーマル', id: 3 }, { name: 'ささやき', id: 22 }] }]);
+  if (url.includes('/audio_query')) return json({ speedScale: 1, accent_phrases: [] });
+  if (url.includes('/synthesis')) return sound();
+  if (/\/(speakers|voices)$/.test(url)) return json({ detail: 'Not Found' }, 404);
+  if (url.includes('mcp.test/say')) return json({ jsonrpc: '2.0', id: o.id, result: o.method === 'tools/list' ? { tools: [{ name: 'speak', inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } }] } : { content: [{ type: 'audio', mimeType: 'audio/wav', data: wav.toString('base64') }] } });
+  if (url.endsWith('/endpoints')) return json({ data: { endpoints: [{ provider_name: 'Costly', tag: 'costly', pricing: { prompt: '0.0000002', completion: '0.000001' } }, { provider_name: 'DeepInfra', tag: 'deepinfra/fp8', pricing: { prompt: '0.00000002', completion: '0.0000001' } }] } });
+  if (url.endsWith('/models')) return json({ data: [{ id: 'some/model' }] });
+  if (url.includes('mcp.test')) return json({ jsonrpc: '2.0', id: o.id, result: o.method === 'tools/list' ? { tools: [{ name: 'ask_model', inputSchema: { type: 'object', properties: { prompt: { type: 'string' } }, required: ['prompt'] } }] } : { content: [{ type: 'text', text: reply }] } });
+  if (o.model === 'wrong') return json({ error: { message: 'model "wrong" not found' } }, 404);
+  return json({ model: o.model, usage: { cost: 0.001 }, choices: [{ message: { content: reply } }] });
+});
+await p.waitForSelector('.starter');
+await p.locator('#brain').click();
+await p.locator('#pop').getByRole('button', { name: 'Change' }).click();
+const choose = (kind: string) => p.selectOption('select[name=brain]', kind), test = p.locator('.panel > .button', { hasText: 'Test' }).first();
+const says = (r: RegExp) => p.waitForFunction(x => new RegExp(x).test(document.getElementById('pop')!.innerText), r.source);
+const put = async (name: string, value: string) => { await p.fill(`[name=${name}]`, value); await p.press(`[name=${name}]`, 'Tab'); };
+await choose('own');
+await test.click();
+await says(/neither an API key/);
+await put('key-openrouter', 'sk-or-1');
+await p.waitForFunction(() => document.querySelectorAll('select[name=provider] option').length === 3);
+assert.deepEqual(await p.locator('select[name=provider] option').allInnerTexts(), ['The cheapest', 'DeepInfra (fp8): $0.02 / $0.1', 'Costly: $0.2 / $1']);
+await shot(p, 'phone-own-key');
+await p.selectOption('select[name=provider]', 'deepinfra/fp8');
+await test.click();
+await says(/It works/);
+assert.deepEqual([asked.at(-1)!.auth, asked.at(-1)!.body.provider], ['Bearer sk-or-1', { only: ['deepinfra/fp8'], allow_fallbacks: false }]);
+await choose('api');
+await put('apiUrl', 'api.test');
+await put('key-api', 'k2');
+await put('apiModel', 'wrong');
+await test.click();
+await says(/404 model "wrong" not found/);
+await put('apiModel', 'right');
+await test.click();
+await says(/It works: right/);
+assert.deepEqual([asked.at(-1)!.url, asked.at(-1)!.auth], ['https://api.test/v1/chat/completions', 'Bearer k2']);
+await fits(p, 'phone, another API');
+await choose('local');
+await shot(p, 'phone-local');
+await choose('mcp');
+await put('mcpUrl', 'https://mcp.test/mcp');
+await p.waitForFunction(() => document.querySelector<HTMLSelectElement>('select[name=mcpTool]')!.value === 'ask_model');
+await test.click();
+await says(/It works: ask_model/);
+await shot(p, 'phone-mcp');
+await p.getByRole('button', { name: 'Close', exact: true }).click();
+await p.fill('#text', '駅');
+await p.press('#text', 'Enter');
+await p.waitForSelector('.answer');
+assert.equal(await p.locator('#brain').innerText(), 'ask_model');
+
+// ---- And a voice of one's own ----
+await p.locator('#brain').click();
+await p.locator('#pop').getByRole('button', { name: 'Change' }).click();
+const speaker = (kind: string) => p.selectOption('select[name=speaker]', kind), hear = p.locator('[data-say]');
+const last_ = (what: string) => asked.filter(x => x.url.includes(what)).at(-1)!, count = (what: string) => asked.filter(x => x.url.includes(what)).length;
+const until = async (f: () => boolean, what: string) => { for (let i = 0; i < 60 && !f(); i++) await p.waitForTimeout(50); assert.ok(f(), what); };
+await speaker('own');
+await p.waitForFunction(() => document.querySelectorAll('select[name=sayVoice] option').length === 3);
+assert.deepEqual(await p.locator('select[name=sayVoice] option').allInnerTexts(), ['jm_kumo', 'jf_alpha', 'af_alloy']);
+assert.equal(await p.locator('select[name=sayVoice]').inputValue(), 'jf_alpha');
+await hear.click();
+await until(() => count('/audio/speech') === 1, 'it asks OpenRouter for a voice');
+assert.deepEqual([last_('/audio/speech').auth, last_('/audio/speech').body.model, last_('/audio/speech').body.voice, last_('/audio/speech').body.speed], ['Bearer sk-or-1', 'hexgrad/kokoro-82m', 'jf_alpha', 0.9]);
+await shot(p, 'phone-voice-own');
+await speaker('api');
+await put('sayApiUrl', 'https://api.test/v1');
+await put('sayApiModel', 'tts');
+await put('sayApiVoice', 'nobody');
+await hear.click();
+await says(/404 no such voice/);
+await put('sayApiVoice', 'somebody');
+await hear.click();
+await until(() => last_('api.test/v1/audio').body.voice === 'somebody', 'another API');
+await speaker('local');
+await put('sayLocalUrl', 'https://vox.test');
+await p.waitForFunction(() => document.querySelector('select[name=sayLocalVoice]')?.textContent === 'ずんだもん (ノーマル)ずんだもん (ささやき)');
+await hear.click();
+await until(() => count('/synthesis?speaker=3') === 1, 'VOICEVOX');
+assert.equal(last_('/synthesis').body.speedScale, 0.9);
+await shot(p, 'phone-voice-local');
+await speaker('mcp');
+await put('sayMcpUrl', 'https://mcp.test/say');
+await p.waitForFunction(() => document.querySelector<HTMLSelectElement>('select[name=sayMcpTool]')!.value === 'speak');
+await p.getByRole('button', { name: 'Close', exact: true }).click();
+// The same voice as a file, packed as MP3 in the browser.
+const mp3 = p.waitForEvent('download');
+await p.getByRole('button', { name: 'Save as MP3' }).click();
+const f3 = await mp3;
+assert.match(f3.suggestedFilename(), /\.mp3$/);
+assert.equal(readFileSync(await f3.path())[0], 0xff);
+
+// ---- Many chats: the list scrolls, the buttons stay ----
+await p.getByRole('button', { name: 'Menu' }).click();
+await p.waitForTimeout(250);
+const foot = async () => (await p.locator('.foot').boundingBox())!.y, one = await foot();
+for (let i = 0; i < 14; i++) {
+  await p.getByRole('button', { name: 'New chat' }).click();
+  await p.locator('.starter').first().click();
+  await answers(p, 1);
+  await p.getByRole('button', { name: 'Menu' }).click();
+  await p.waitForTimeout(220);
+}
+assert.equal(await foot(), one);
+assert.ok(await p.locator('.chats').evaluate(e => e.scrollHeight > e.clientHeight + 100));
+await fits(p, 'phone, many chats');
+await shot(p, 'phone-many');
 
 // ---- Every language, on a narrow phone ----
 p = await open(320, 568);

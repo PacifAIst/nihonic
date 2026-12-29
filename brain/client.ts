@@ -16,15 +16,22 @@ export interface Provider {
   /** Gets what every request cost, in dollars, if the provider says so. OpenRouter does. */
   cost?(usd: number): void;
   signal?: AbortSignal;
+  /** More for the body of the request, such as which company behind OpenRouter should answer. */
+  extra?: Record<string, unknown>;
 }
 
 export type Trouble = 'quota' | 'busy' | 'auth' | 'nonsense';
 
 export class BrainError extends Error {
   readonly kind: Trouble;
-  constructor(kind: Trouble, detail: string) {
+  /** What HTTP said, and the server in its own words. 0: no answer at all. */
+  readonly status: number;
+  readonly words: string;
+  constructor(kind: Trouble, detail: string, status = 0, words = '') {
     super(`${kind}: ${detail}`);
     this.kind = kind;
+    this.status = status;
+    this.words = words;
   }
 }
 
@@ -33,16 +40,20 @@ export interface Answer extends Reply { model: string; /** What is still not rig
 export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answer> {
   const said = turns.filter(t => t.role === 'user').pop()?.text ?? '';
   const first = messages(s, turns);
-  let sent = first;
+  let sent = first, plain = false;
   let best: { reply: Reply; problems: Problem[]; model: string } | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     let got: { text: string; model: string };
     try {
-      got = await call(p, sent, attempt === 0 ? 0.7 : 0);
+      got = await call(p, sent, attempt === 0 ? 0.7 : 0, plain);
     } catch (e) {
       // A reply with a small flaw beats an error message.
       if (best) break;
-      if (attempt === 0 && e instanceof BrainError && e.kind === 'busy') continue;
+      if (attempt === 0 && e instanceof BrainError && e.kind === 'busy') {
+        // Not every server knows all options. The prompt alone says everything too.
+        plain = e.status === 400 || e.status === 422;
+        continue;
+      }
       throw e;
     }
     const { reply, problems } = read(got.text, s.tone);
@@ -55,7 +66,7 @@ export async function ask(p: Provider, s: Settings, turns: Turn[]): Promise<Answ
   return { ...dropEmptyFix(best.reply, said), model: best.model, flaws: best.problems.map(x => x.text) };
 }
 
-async function call(p: Provider, msgs: Message[], temperature: number): Promise<{ text: string; model: string }> {
+async function call(p: Provider, msgs: Message[], temperature: number, plain: boolean): Promise<{ text: string; model: string }> {
   let res: Response;
   try {
     res = await (p.fetch ?? fetch)(`${p.url.replace(/\/$/, '')}/chat/completions`, {
@@ -64,10 +75,9 @@ async function call(p: Provider, msgs: Message[], temperature: number): Promise<
       body: JSON.stringify({
         model: p.model,
         messages: msgs,
-        temperature,
         // Generous, because some free models think before they answer.
-        max_tokens: 3000,
-        response_format: { type: 'json_schema', json_schema: { name: 'reply', strict: true, schema: SCHEMA } },
+        ...(plain ? {} : { temperature, max_tokens: 3000, response_format: { type: 'json_schema', json_schema: { name: 'reply', strict: true, schema: SCHEMA } } }),
+        ...p.extra,
       }),
       signal: p.signal ?? AbortSignal.timeout(p.timeoutMs ?? 40_000),
     });
@@ -78,16 +88,18 @@ async function call(p: Provider, msgs: Message[], temperature: number): Promise<
   const body = await res.text();
   if (!res.ok) {
     const detail = `HTTP ${res.status} ${body.slice(0, 300)}`;
-    if (res.status === 429) throw new BrainError(/per-day|daily|quota/i.test(body) ? 'quota' : 'busy', detail);
-    if (res.status === 402) throw new BrainError('quota', detail);
-    throw new BrainError(res.status === 401 || res.status === 403 ? 'auth' : 'busy', detail);
+    let words = '';
+    try { const o = JSON.parse(body) as { error?: { message?: string } | string; message?: string }; words = String((typeof o.error === 'object' ? o.error?.message : o.error) ?? o.message ?? ''); } catch { /* Then only the number. */ }
+    if (res.status === 429) throw new BrainError(/per-day|daily|quota/i.test(body) ? 'quota' : 'busy', detail, 429, words);
+    if (res.status === 402) throw new BrainError('quota', detail, 402, words);
+    throw new BrainError(res.status === 401 || res.status === 403 ? 'auth' : 'busy', detail, res.status, words);
   }
   try {
     const o = JSON.parse(body) as { usage?: { cost?: number }; model?: string; error?: { message?: string }; choices?: { message?: { content?: string | null } }[] };
     if (typeof o.usage?.cost === 'number') p.cost?.(o.usage.cost);
     const text = o.choices?.[0]?.message?.content;
     if (typeof text === 'string' && text) return { text, model: o.model ?? p.model };
-    throw new BrainError('busy', o.error?.message ?? 'empty answer');
+    throw new BrainError('busy', o.error?.message ?? 'empty answer', o.error ? 502 : 0, o.error?.message ?? '');
   } catch (e) {
     throw e instanceof BrainError ? e : new BrainError('busy', 'the server did not send JSON');
   }

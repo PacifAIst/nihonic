@@ -17,7 +17,9 @@ const server = createServer((req, res) => {
   const csp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
   if (req.url!.startsWith('/wav/')) return res.writeHead(200, { 'content-type': 'audio/wav' }).end(wav);
   const file = req.url === '/' ? '/index.html' : req.url!;
-  try { res.writeHead(200, { 'content-security-policy': csp, 'content-type': TYPES[extname(file)]! }).end(readFileSync(WWW + file)); } catch { res.writeHead(404).end(); }
+  let body: Buffer;
+  try { body = readFileSync(WWW + file); } catch { return res.writeHead(404).end(); }
+  res.writeHead(200, { 'content-security-policy': csp, 'content-type': TYPES[extname(file)]! }).end(body);
 }).listen(8791);
 
 /** Does what Bridge.java, VoiceService.java, Voice.java and Net.java do, only without a phone. */
@@ -41,10 +43,11 @@ const android = () => {
     if (name === 'say') emit('spoken', null, 60);
     if (name === 'record') emit(`wav${a.id}`, true);
     if (name === 'save') emit('saved', a.name);
+    if (name === 'http' && a.url.endsWith('/audio/speech')) return emit('http', { id: a.id, status: 200, body: w.wav, base64: a.binary }, 20), 'null';
     if (name === 'http') {
       w.lastHttp = a;
       const ja = { ja: 'そうですか。{駅|えき}は{近|ちか}いです。', tr: 'I see. The station is near.', fix_ja: '', fix_why: '' };
-      const body = a.url.endsWith('/models') ? { data: [{ id: 'gemma-4-12b' }, { id: 'text-embedding-3' }] } : a.url.endsWith('/api/talk') ? { ja: ja.ja, translation: ja.tr, fix: null } : { model: 'deepseek/v4.1', usage: { cost: 0.0004 }, choices: [{ message: { content: JSON.stringify(ja) } }] };
+      const body = a.url.endsWith('/endpoints') ? { data: { endpoints: [] } } : a.url.endsWith('/models') ? { data: [{ id: 'gemma-4-12b' }, { id: 'text-embedding-3' }] } : a.url.endsWith('/api/talk') ? { ja: ja.ja, translation: ja.tr, fix: null } : { model: 'deepseek/v4.1', usage: { cost: 0.0004 }, choices: [{ message: { content: JSON.stringify(ja) } }] };
       emit('http', { id: a.id, status: w.fail || 200, body: JSON.stringify(w.fail ? { error: { message: 'no' } } : body) }, 40);
     }
     return 'null';
@@ -56,6 +59,7 @@ const p = await context.newPage();
 p.on('pageerror', e => { throw e; });
 p.on('console', m => { if (m.type() === 'error') throw new Error(m.text()); });
 await p.addInitScript(android);
+await p.addInitScript(w => { (window as any).wav = w; }, wav.toString('base64'));
 await p.goto('http://localhost:8791/');
 const answers = (n: number) => p.waitForFunction(k => document.querySelectorAll('.answer').length === k, n);
 const calls = (name: string) => p.evaluate(n => (window as any).calls.filter((c: [string]) => c[0] === n).map((c: [string, unknown]) => c[1]), name) as Promise<any[]>;
@@ -131,8 +135,8 @@ await p.locator('input[type=password]').press('Tab');
 assert.deepEqual((await calls('setSecret'))[0], { name: 'openrouter', value: 'sk-or-test' });
 await p.getByRole('button', { name: 'Probar', exact: true }).click();
 await p.waitForFunction(() => /v4\.1/.test(document.getElementById('pop')!.innerText));
-const own = await p.evaluate(() => (window as any).lastHttp);
-assert.deepEqual([own.url, own.headers.authorization], ['https://openrouter.ai/api/v1/chat/completions', 'Bearer {{openrouter}}']);
+const own = (await calls('http')).filter(x => x.body).at(-1), wish = JSON.parse(own.body);
+assert.deepEqual([own.url, own.headers.authorization, wish.provider], ['https://openrouter.ai/api/v1/chat/completions', 'Bearer {{openrouter}}', { sort: 'price' }]);
 await shot('settings');
 await p.getByRole('button', { name: '$1', exact: true }).click();
 await p.evaluate(() => localStorage.setItem('spent', JSON.stringify({ month: new Date().toISOString().slice(0, 7), usd: 1.2 })));
@@ -142,12 +146,25 @@ await p.press('#text', 'Enter');
 await p.waitForSelector('.trouble');
 assert.match(await p.locator('.trouble').innerText(), /límite/i);
 await p.locator('.trouble').getByRole('button', { name: 'Ajustes' }).click();
-await p.selectOption('select[name=brain]', 'server');
+await p.selectOption('select[name=brain]', 'local');
 await p.locator('input[type=url]').fill('192.168.1.20:1234');
 await p.locator('input[type=url]').press('Tab');
 await p.waitForFunction(() => /gemma/.test(document.getElementById('brain')!.innerText));
-assert.equal((await p.evaluate(() => (window as any).lastHttp)).url, 'http://192.168.1.20:1234/v1/models');
+assert.ok((await calls('http')).some(x => x.url === 'http://192.168.1.20:1234/v1/models'));
 await shot('server');
+
+// A voice from a server: no word to Android, and hands-free still goes on after it.
+await p.selectOption('select[name=speaker]', 'api');
+await p.fill('[name=sayApiUrl]', 'https://api.test/v1');
+await p.press('[name=sayApiUrl]', 'Tab');
+await p.fill('[name=sayApiModel]', 'tts');
+await p.press('[name=sayApiModel]', 'Tab');
+const before = (await calls('say')).length;
+await p.locator('[data-say]').click();
+await p.waitForFunction(() => (window as any).calls.some((c: [string, { binary?: boolean }]) => c[0] === 'http' && c[1].binary));
+await p.waitForTimeout(1600);
+assert.equal((await calls('say')).length, before);
+await p.selectOption('select[name=speaker]', 'device');
 
 // Back closes what is open, then leaves the app.
 const back = () => p.evaluate(() => (window as any).nihonic('back', null));

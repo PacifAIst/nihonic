@@ -22,15 +22,15 @@ if (inApp) (globalThis as unknown as { nihonic: (name: string, o: unknown) => vo
  * {{name}} gets the secret of that name on the other side.
  */
 let count = 0;
-const open = new Map<number, (o: { status: number; body: string }) => void>();
-on('http', (o: { id: number; status: number; body: string }) => { open.get(o.id)?.(o); open.delete(o.id); });
+const open = new Map<number, (o: { status: number; body: string; session?: string; base64?: boolean }) => void>();
+on('http', (o: { id: number; status: number; body: string; session?: string; base64?: boolean }) => { open.get(o.id)?.(o); open.delete(o.id); });
 export const nativeFetch: typeof fetch = (url, init) => new Promise((resolve, reject) => {
   const id = ++count, stop = () => { open.delete(id); call('httpStop', id); reject(new DOMException('Aborted', 'AbortError')); };
   if (init?.signal?.aborted) return stop();
   init?.signal?.addEventListener('abort', stop, { once: true });
   open.set(id, o => {
-    if (o.status) resolve(new Response(o.body, { status: o.status }));
+    if (o.status) resolve(new Response(o.base64 ? Uint8Array.from(atob(o.body), c => c.charCodeAt(0)) : o.body || null, { status: o.status, headers: o.session ? { 'mcp-session-id': o.session } : {} }));
     else reject(new TypeError(o.body));
   });
-  call('http', { id, url: String(url), method: init?.method ?? 'GET', headers: init?.headers ?? {}, body: init?.body ?? null });
+  call('http', { id, url: String(url), method: init?.method ?? 'GET', headers: init?.headers ?? {}, body: init?.body ?? null, binary: !!(init as { binary?: boolean } | undefined)?.binary });
 });

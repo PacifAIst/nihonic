@@ -1,17 +1,18 @@
 // Nihonic. Copyright (C) 2026 Manuel Herrador Muñoz. SPDX-License-Identifier: AGPL-3.0-only
 
 import { inline, plain, ruby as asHtml, type Level, type Tone } from '../../brain/contract.ts';
-import { address, answer, dollars, models, Refused, spent, type Choice, type Failure, type Kind } from './brain.ts';
+import { answer, dollars, hasKey, KINDS, mcpAt, models, OPENROUTER, place, providers, Refused, setKey, spent, type Choice, type Kind } from './brain.ts';
 import { filename, fresh, markdown, ordered, soundname, turns, type Chat, type Line } from './chats.ts';
 import { Dictionary, kind, type Entry } from './dict.ts';
 import { $, box, button, h, icon, japanese, label, pop, put, ruby, tool, unpop, why } from './dom.ts';
 import type { Icon } from './icons.ts';
 import { call, inApp, on } from './native.ts';
+import { isMp3, play, quiet, SPEAKERS, speechModels, synth, unlock, voicesOf, type Speaker, type SpeakerChoice } from './speaker.ts';
 import { install, local, record, talker, type Mode, type State, type Trouble } from './voice.ts';
 import { fill, LANGUAGES, STARTERS, words, type Words } from './words.ts';
 
 const DONATE = 'https://whydonate.com/fundraising/support-100-free-open-source-github-repositories';
-const CODE = 'https://github.com/PacifAIst/nihonic';
+const CODE = 'https://github.com/PacifAIst/nihonic', DOWNLOAD = `${CODE}/releases/latest`;
 const LEVELS: Level[] = ['beginner', 'moderate', 'advanced'];
 const TONES: Tone[] = ['formal', 'informal', 'keigo'];
 const MODES: Mode[] = ['free', 'hold', 'tap'];
@@ -19,7 +20,7 @@ const FACE: Record<Mode, Icon> = { free: 'ear', hold: 'hand', tap: 'pointer' };
 
 // ---- What is remembered. The website keeps chats only in this tab, and only if asked. The app keeps them. ----
 
-interface Prefs extends Choice {
+interface Prefs extends Choice, SpeakerChoice {
   language: string; level: Level; tone: Tone; mode: Mode; dark: boolean; readings: boolean; aloud: boolean;
   voice: string; rate: number; keep: boolean; local: boolean; side: boolean; saw: Mode[];
 }
@@ -35,9 +36,12 @@ const mine = (navigator.language || 'en').toLowerCase().split('-')[0]!.replace(/
 const prefs: Prefs = {
   language: LANGUAGES.some(([code]) => code === mine) ? mine : 'en', level: 'beginner', tone: 'formal', mode: 'tap', dark: matchMedia('(prefers-color-scheme: dark)').matches,
   readings: true, aloud: true, voice: '', rate: 0.9, keep: false, local: false, side: true, saw: [],
-  brain: 'free', model: 'deepseek/deepseek-v4.1-flash-1214', limit: 5, url: '', serverModel: '', ...stored<Partial<Prefs>>(settings, 'nihonic'),
+  brain: 'free', model: 'deepseek/deepseek-v4.1-flash-1214', provider: '', limit: 5, apiUrl: '', apiModel: '', localUrl: '', localModel: '', mcpUrl: '', mcpTool: '',
+  speaker: 'device', sayModel: 'hexgrad/kokoro-82m', sayVoice: 'jf_alpha', sayApiUrl: '', sayApiModel: '', sayApiVoice: '', sayLocalUrl: '', sayLocalModel: '', sayLocalVoice: '', sayMcpUrl: '', sayMcpTool: '', ...stored<Partial<Prefs>>(settings, 'nihonic'),
 };
 if (!MODES.includes(prefs.mode)) prefs.mode = 'tap';
+if (!KINDS.includes(prefs.brain)) prefs.brain = 'free';
+if (!SPEAKERS.includes(prefs.speaker)) prefs.speaker = 'device';
 const keeps = () => inApp || prefs.keep;
 let chats: Chat[] = (keeps() && stored<Chat[]>(shelf, 'chats')) || [];
 let chat: Chat = chats[0] ?? fresh(prefs);
@@ -98,27 +102,18 @@ function copier(ja: string) {
   return b;
 }
 
-/** The voice of the phone, written into a file and packed as MP3 on the phone itself. On the website, a server would have to speak. */
+/** The voice as a file. That of the phone is written down by the app; a browser can't do that with its own. */
 function recorder(l: Line, i: number) {
   const b: HTMLButtonElement = tool('save', t.mp3, async () => {
+    if (prefs.speaker === 'device' && !inApp) return box(b, 0, h('p', {}, t.mp3Web), button('gear', t.settings, openSettings));
     b.disabled = true;
     try {
-      let sound: Blob | null = null;
-      if (inApp) {
-        const [wav, wasm, { mp3, base64 }] = await Promise.all([record(plain(l.text), prefs.voice, prefs.rate), fetch('/mp3.wasm').then(r => r.arrayBuffer()), import('./mp3.ts')]);
-        call('save', { name: soundname(chat, i), type: 'audio/mpeg', base64: base64(await mp3(wav, wasm)) });
-      } else {
-        const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: plain(l.text) }) }).catch(() => null);
-        if (res?.ok) sound = await res.blob();
-        if (sound) offer(soundname(chat, i), sound);
-        else {
-          const e = res?.status === 501 ? 'off' : (await res?.json().catch(() => null) as { error?: string } | null)?.error;
-          if (e === 'off') box(b, 9, h('p', {}, t.mp3Web), link(CODE, document.createTextNode(t.getApp)));
-          else note(e === 'you' ? t.errYou : e === 'slow' ? t.errSlow : navigator.onLine ? t.errBusy : t.errOffline, b);
-        }
-      }
-    } catch {
-      note(t.failed, b);
+      let sound = prefs.speaker === 'device' ? await record(plain(l.text), prefs.voice, prefs.rate) : await synth(prefs, plain(l.text), prefs.rate);
+      const { mp3, base64 } = await import('./mp3.ts'), name = soundname(chat, i);
+      if (!isMp3(sound)) sound = (await mp3(sound, await fetch('/mp3.wasm').then(r => r.arrayBuffer()))).buffer as ArrayBuffer;
+      if (inApp) call('save', { name, type: 'audio/mpeg', base64: base64(new Uint8Array(sound)) }); else offer(name, new Blob([sound], { type: 'audio/mpeg' }));
+    } catch (e) {
+      note(e instanceof Refused ? said(e) : t.failed, b);
     }
     b.disabled = false;
   });
@@ -172,14 +167,14 @@ async function reply() {
   // Free models are slow. Say so before somebody thinks that nothing happens.
   const patience = setTimeout(() => { more.textContent = t.slow; }, 6000);
   face();
-  let failed: Failure | null = null, got: Line | null = null;
+  let failed: Refused | null = null, got: Line | null = null;
   try {
     const a = await answer(prefs, { level: here.level, tone: here.tone, language: here.language }, turns(here), stopper.signal);
     said.fix = a.fix;
     got = { role: 'assistant', text: a.ja, translation: a.translation, open: false };
     here.lines.push(got);
   } catch (e) {
-    failed = e instanceof Refused ? e.why : 'errBusy';
+    failed = e instanceof Refused ? e : new Refused('errBusy');
   }
   clearTimeout(patience);
   wait.remove();
@@ -196,9 +191,9 @@ async function reply() {
   if (failed || !got) {
     stop();
     if (inApp) call('sorry');
-    const again = failed === 'errYou' || failed === 'errDay' || failed === 'errBad' || inApp && failed === 'errSetup' && prefs.brain !== 'free' ? null : button(null, t.again, () => { trouble.remove(); void reply(); });
-    const set = failed === 'errAuth' || failed === 'errCredit' || failed === 'errLimit' || failed === 'errLocal' || inApp && (failed === 'errSetup' || failed === 'errKey') ? button('gear', t.settings, openSettings) : null;
-    const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, t[failed ?? 'errBusy']), again, set);
+    const why = failed?.why ?? 'errBusy', slow = /errBusy|errSlow|errOffline|errLocal|errCors|errSaid|errKey|errBroken/.test(why) || why === 'errSetup' && prefs.brain === 'free';
+    const again = slow && button(null, t.again, () => { trouble.remove(); void reply(); }), set = !/errSlow|errBusy|errOffline|errBad/.test(why) && button('gear', t.settings, openSettings);
+    const trouble = h('div', { class: 'trouble', role: 'alert' }, h('p', {}, fill(t[why], { x: failed?.said ?? '' })), again, set);
     added(trouble);
     return face();
   }
@@ -217,7 +212,7 @@ const talk = talker({
   state(s) {
     state = s;
     // With the volume key, a sentence can begin without this page.
-    if (s === 'hearing' && speaking) { talk.hush(); speaking = false; }
+    if (s === 'hearing' && speaking) { shut(); speaking = false; }
     if (s === 'hearing' && waiting) waiting.abort();
     if (s === 'idle' && inApp) live = false;
     face();
@@ -236,21 +231,44 @@ const talk = talker({
     face();
   },
   mute() { note(t.mute); },
-  spoken() {
-    speaking = false;
-    face();
-    // The room still echoes for a moment. The app takes care of that itself.
-    if (live) setTimeout(() => { if (live && !speaking && !waiting && (inApp || state === 'idle')) listen(); }, inApp ? 0 : 300);
-  },
+  spoken: over,
   level(x) { mic.style.setProperty('--loud', String(Math.round(x * 100) / 100)); },
-  voices() { if (panel.open && panel.dataset.is === 'settings') drawSettings(); },
+  voices() { if (panel.open && panel.dataset.is === 'settings' && prefs.speaker === 'device') drawSettings(); },
 }, () => prefs.local);
 
+/** The answer has been read aloud. */
+function over() {
+  speaking = false;
+  face();
+  // The room still echoes for a moment. The app takes care of that itself.
+  if (live) setTimeout(() => { if (live && !speaking && !waiting && (inApp || state === 'idle')) listen(); }, inApp ? 0 : 300);
+}
+
+let turn = 0;
+/** Says it with the voice from the settings. If that one can't, the device does, so that nobody waits in silence. */
 function say(ja: string) {
   speaking = true;
   face();
-  talk.say(plain(ja), prefs.voice, prefs.rate);
+  void speak(plain(ja), prefs.speaker);
 }
+async function speak(ja: string, who: Speaker) {
+  const mine = ++turn;
+  if (who === 'device') return talk.say(ja, prefs.voice, prefs.rate);
+  try {
+    const sound = await synth(prefs, ja, prefs.rate);
+    if (mine !== turn) return;
+    await play(sound);
+    // The room still echoes for a moment.
+    if (mine === turn) setTimeout(() => { if (mine === turn) over(); }, 250);
+  } catch (e) {
+    if (mine !== turn) return;
+    note(said(e), panel.open ? panel.querySelector('[data-say]') ?? panel : mic);
+    talk.say(ja, prefs.voice, prefs.rate);
+  }
+}
+function shut() { turn++; quiet(); talk.hush(); }
+const said = (e: unknown) => e instanceof Refused ? fill(t[e.why], { x: e.said }) : t.errBusy;
+addEventListener('pointerdown', () => { if (prefs.speaker !== 'device') unlock(); }, true);
 function listen() {
   if (waiting) return;
   if (!live || !inApp) navigator.vibrate?.(15);
@@ -258,7 +276,7 @@ function listen() {
 }
 function stop() {
   live = speaking = held = false;
-  talk.hush();
+  shut();
   if (state !== 'idle' || inApp) talk.cancel();
   face();
 }
@@ -532,7 +550,6 @@ function drawChats() {
         tool('pin', c.pinned ? t.unpin : t.pin, again(() => { c.pinned = !c.pinned; }), { 'aria-pressed': String(c.pinned) }),
         tool('save', t.export, () => download(filename(c), markdown(c))), bin));
   }));
-  list.hidden = !chats.length;
 }
 function download(name: string, content: string) {
   if (inApp) return void call('save', { name, type: 'text/markdown', text: content });
@@ -553,9 +570,10 @@ function drawDrawer() {
     field(t.level, t.levelHelp, choose('level', LEVELS, LEVELS.map(l => t[l]), chat.level, v => void change({ level: v as Level }))),
     field(t.tone, t.toneHelp, choose('tone', TONES, TONES.map(x => t[x]), chat.tone, v => void change({ tone: v as Tone }))),
     list,
+    h('div', { class: 'foot' },
     button('gear', t.settings, openSettings, 'full'),
     link(DONATE, h('span', { class: 'heart' }, icon('heart')), document.createTextNode(t.donate)),
-    h('p', { class: 'links' }, h('a', { href: inApp ? 'https://nihonic.pages.dev/privacy' : '/privacy', onclick: (e: Event) => { if (inApp) { e.preventDefault(); call('open', 'https://nihonic.pages.dev/privacy'); } } }, t.privacy), link(CODE, document.createTextNode(t.code))));
+    h('p', { class: 'links' }, h('a', { href: inApp ? 'https://nihonic.pages.dev/privacy' : '/privacy', onclick: (e: Event) => { if (inApp) { e.preventDefault(); call('open', 'https://nihonic.pages.dev/privacy'); } } }, t.privacy), link(CODE, document.createTextNode(t.code)), !inApp && link(DOWNLOAD, document.createTextNode(t.getApp)))));
   drawChats();
 }
 
@@ -563,15 +581,17 @@ function drawDrawer() {
 
 const short = (model: string) => model.split('/').pop()!.split(':')[0]!;
 const brainButton = $('brain');
+const kindName = (k: Kind) => ({ free: t.brainFree, own: t.brainOwn, api: t.brainApi, local: t.brainLocal, mcp: t.brainMcp })[k];
+const modelNow = () => ({ free: '', own: prefs.model, api: prefs.apiModel, local: prefs.localModel, mcp: prefs.mcpTool })[prefs.brain];
 function drawBrain() {
-  const name = prefs.brain === 'free' ? t.free : short(prefs.brain === 'own' ? prefs.model : prefs.serverModel || t.localTitle);
+  const name = prefs.brain === 'free' ? t.free : short(modelNow()) || kindName(prefs.brain);
   label(brainButton, `${t.brain}: ${name}`, h('span', {}, name), icon('help'));
 }
 brainButton.addEventListener('click', () => {
-  const c = prefs.brain, set = inApp ? button('gear', t.change, () => openSettings()) : link(CODE, document.createTextNode(t.getApp));
-  if (c === 'free') return box(brainButton, 0, h('b', {}, t.freeTitle), h('p', {}, t.freeText), !inApp && h('p', {}, t.freeWeb), set);
-  const own = c === 'own';
-  box(brainButton, 0, h('b', {}, own ? t.ownTitle : t.localTitle), h('p', {}, fill(own ? t.ownText : t.localText, { model: own ? prefs.model : prefs.serverModel, spent: dollars(spent()), limit: prefs.limit === null ? '∞' : dollars(prefs.limit) })), set);
+  const set = button('gear', t.change, openSettings);
+  if (prefs.brain === 'free') return box(brainButton, 0, h('b', {}, t.freeTitle), h('p', {}, t.freeText), !inApp && h('p', {}, t.freeWeb), set);
+  const own = prefs.brain === 'own';
+  box(brainButton, 0, h('b', {}, own ? t.ownTitle : kindName(prefs.brain)), modelNow() && h('p', {}, fill(own ? t.ownText : t.localText, { model: modelNow(), spent: dollars(spent()), limit: prefs.limit === null ? '∞' : dollars(prefs.limit) })), set);
 });
 
 // ---- Settings ----
@@ -597,35 +617,66 @@ function voiceList() {
   const now = all.find(v => v.id === prefs.voice) ?? all[0]!;
   return h('ul', { class: 'list' }, ...all.map(v => h('li', {}, h('label', { class: 'check' }, h('input', { type: 'radio', name: 'voice', checked: v === now, onchange: () => save({ voice: v.id }) }),
     h('span', {}, v.name.length < 5 ? `${t.voice} ${v.name}` : v.name, h('small', {}, [v.local ? t.onDevice : t.online, v.quality === undefined ? '' : quality[v.quality]!, v.engine ?? ''].filter(Boolean).join(', ')))),
-    tool('play', `${t.test}: ${v.name}`, () => { stop(); speaking = true; talk.say(TEST, v.id, prefs.rate); }))));
+    tool('play', `${t.test}: ${v.name}`, () => { stop(); speaking = true; turn++; talk.say(TEST, v.id, prefs.rate); }))));
 }
 
-/** In the app: whose model, which one, and how much it may cost. */
-function brainFields(): Node[] {
-  const c = prefs.brain, out: Node[] = [field(t.brain, null, choose('brain', ['free', 'own', 'server'], [t.brainFree, t.brainOwn, t.brainLocal], c, v => { save({ brain: v as Kind }); drawBrain(); drawSettings(); }))];
-  if (c === 'free') return [...out, h('p', {}, h('small', {}, t.freeText))];
-  const own = c === 'own', name = own ? 'openrouter' : 'server', names = h('datalist', { id: 'models' });
-  const secret = h('input', { type: 'password', autocomplete: 'off', placeholder: call<boolean>('hasSecret', name) ? t.keyKept : own ? 'sk-or-…' : '', onchange: (e: Event) => {
-    const i = e.target as HTMLInputElement;
-    call('setSecret', { name, value: i.value.trim() });
-    i.value = '';
-    drawSettings();
+type Name = 'model' | 'apiUrl' | 'apiModel' | 'localUrl' | 'localModel' | 'mcpUrl' | 'sayModel' | 'sayVoice' | 'sayApiUrl' | 'sayApiModel' | 'sayApiVoice' | 'sayLocalUrl' | 'sayLocalModel' | 'sayLocalVoice' | 'sayMcpUrl';
+/** A field that is saved when somebody leaves it. Then the lists that depend on it are loaded again. */
+const line = (name: Name, title: string, type: string, reload: () => void, placeholder = '', list = '') => field(title, null, h('input', { type, name, value: prefs[name], placeholder, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', list: list && list,
+  onchange: (e: Event) => { save({ [name]: (e.target as HTMLInputElement).value.trim() }); drawBrain(); reload(); } }));
+const secret = (name: string, reload: () => void, placeholder = '') => {
+  const kept = () => inApp ? t.keyKept : t.keyWeb, i = h('input', { type: 'password', name: `key-${name}`, autocomplete: 'off', placeholder: hasKey(name) ? kept() : placeholder, onchange: () => {
+    setKey(name, i.value.trim());
+    if (i.value.trim()) { i.value = ''; i.placeholder = kept(); }
+    reload();
   } });
-  const fetchModels = async () => {
-    const all = await models(own ? 'https://openrouter.ai/api/v1' : address(prefs.url), own ? '' : '{{server}}');
-    put(names, ...all.map(id => h('option', { value: id })));
-    // A computer at home often has one model. Nobody should have to type its name.
-    if (!own && !prefs.serverModel && all[0]) { save({ serverModel: all[0] }); drawBrain(); drawSettings(); }
+  return field(t.key, null, i);
+};
+/** The tools of an MCP server. */
+function toolField(name: 'mcpTool' | 'sayMcpTool', url: 'mcpUrl' | 'sayMcpUrl', of: string): [Node, () => void] {
+  const pick = h('select', { name, onchange: () => { save({ [name]: pick.value }); drawBrain(); } }, h('option', {}, prefs[name] || '…'));
+  return [field(t.tool, null, pick), () => {
+    if (prefs[url]) void mcpAt(prefs[url], of).then(({ tools }) => {
+      if (!tools.length) return note(t.noTool, pick);
+      if (!tools.some(x => x.name === prefs[name])) save({ [name]: tools[0]!.name });
+      put(pick, ...tools.map(x => h('option', { value: x.name, selected: x.name === prefs[name] }, x.name)));
+      drawBrain();
+    }).catch(() => note(inApp ? t.errLocal : t.errCors, pick));
+  }];
+}
+const options = (list: Element, all: string[]) => put(list, ...all.map(id => h('option', { value: id })));
+
+/** Whose model, which one, and how much it may cost. */
+function brainFields(): Node[] {
+  const c = prefs.brain, names = h('datalist', { id: 'models' }), out: Node[] = [field(t.brain, { free: t.freeText, own: null, api: t.apiHelp, local: t.addressHelp, mcp: t.mcpHelp }[c], choose('brain', KINDS, KINDS.map(kindName), c, v => { save({ brain: v as Kind }); drawBrain(); drawSettings(); }))];
+  if (c === 'free') return out;
+  const load = () => {
+    const at = c === 'own' ? { url: OPENROUTER } : place({ ...prefs, apiModel: prefs.apiModel || '?' });
+    if (at?.url) void models(at.url, c).then(all => {
+      options(names, all);
+      // A computer at home often has one model. Nobody should have to type its name.
+      const i = panel.querySelector<HTMLInputElement>('[name=localModel]');
+      if (i && !prefs.localModel && all[0]) { save({ localModel: i.value = all[0] }); drawBrain(); }
+    }).catch(() => {});
   };
-  if (!own) out.push(field(t.address, t.addressHelp, h('input', { type: 'url', value: prefs.url, placeholder: 'http://192.168.1.20:1234', onchange: (e: Event) => { save({ url: (e.target as HTMLInputElement).value.trim() }); void fetchModels(); } })));
-  out.push(field(t.key, null, secret), field(t.model, null, h('div', {}, h('input', { type: 'text', list: 'models', autocapitalize: 'off', spellcheck: 'false', value: own ? prefs.model : prefs.serverModel, onfocus: () => { if (!names.childElementCount) void fetchModels(); },
-    onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); save(own ? { model: v } : { serverModel: v }); drawBrain(); } }), names)));
-  if (own) {
-    const most = h('input', { type: 'number', min: 0, step: 1, inputmode: 'decimal', value: prefs.limit ?? '', disabled: prefs.limit === null, 'aria-label': `${t.limit} ($)`, onchange: (e: Event) => save({ limit: Math.max(0, Number((e.target as HTMLInputElement).value) || 0) }) });
-    out.push(field(`${t.limit} ($)`, null, h('div', { class: 'row' }, most, ...[1, 5, 10].map(n => button(null, `$${n}`, e => { e.preventDefault(); save({ limit: n }); drawSettings(); })))),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: prefs.limit === null, onchange: (e: Event) => { save({ limit: (e.target as HTMLInputElement).checked ? null : 5 }); drawSettings(); } }), t.noLimit),
-      h('p', {}, h('small', {}, fill(t.spent, { x: dollars(spent()) }))));
+  if (c === 'mcp') {
+    const [pick, reload] = toolField('mcpTool', 'mcpUrl', 'mcp');
+    out.push(line('mcpUrl', t.address, 'url', reload, 'https://…/mcp'), secret('mcp', reload, t.optional), pick);
+    reload();
   }
+  if (c === 'api') out.push(line('apiUrl', t.address, 'url', load, 'https://api.openai.com/v1'), secret('api', load), line('apiModel', t.model, 'text', load, '', 'models'));
+  if (c === 'local') out.push(line('localUrl', t.address, 'url', load, 'http://localhost:1234'), line('localModel', t.model, 'text', load, '', 'models'), secret('local', load, t.optional));
+  if (c === 'own') {
+    const pick = h('select', { name: 'provider', onchange: () => save({ provider: pick.value }) }, h('option', { value: '' }, t.cheapest), prefs.provider && h('option', { value: prefs.provider, selected: true }, prefs.provider));
+    const reload = () => void providers(prefs.model).then(all => {
+      // Another model, other companies.
+      if (prefs.provider && !all.some(x => x.id === prefs.provider)) save({ provider: '' });
+      put(pick, h('option', { value: '' }, t.cheapest), ...all.map(x => h('option', { value: x.id, selected: x.id === prefs.provider }, x.name)));
+    }).catch(() => {});
+    out.push(secret('openrouter', () => {}, 'sk-or-…'), line('model', t.model, 'text', reload, '', 'models'), field(`${t.provider} (${t.optional})`, null, pick), ...limitFields());
+    reload();
+  }
+  if (c !== 'mcp') load();
   const test = button('play', t.test, async () => {
     test.disabled = true;
     const began = Date.now();
@@ -633,11 +684,60 @@ function brainFields(): Node[] {
       const a = await answer(prefs, { level: 'beginner', tone: 'formal', language: prefs.language }, [{ role: 'user', text: 'こんにちは。' }], new AbortController().signal);
       note(fill(t.works, { model: short(a.model ?? ''), s: ((Date.now() - began) / 1000).toFixed(1) }), test);
     } catch (e) {
-      note(t[e instanceof Refused ? e.why : 'errBusy'], test);
+      note(said(e), test);
     }
     test.disabled = false;
   }, 'full');
-  return [...out, test];
+  return [...out, names, test];
+}
+/** What the key at OpenRouter may spend in a month, for answers and voice together. */
+function limitFields(): Node[] {
+  const most = h('input', { type: 'number', min: 0, step: 1, inputmode: 'decimal', value: prefs.limit ?? '', disabled: prefs.limit === null, 'aria-label': `${t.limit} ($)`, onchange: (e: Event) => save({ limit: Math.max(0, Number((e.target as HTMLInputElement).value) || 0) }) });
+  return [field(`${t.limit} ($)`, null, h('div', { class: 'row' }, most, ...[1, 5, 10].map(n => button(null, `$${n}`, e => { e.preventDefault(); save({ limit: n }); drawSettings(); })))),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: prefs.limit === null, onchange: (e: Event) => { save({ limit: (e.target as HTMLInputElement).checked ? null : 5 }); drawSettings(); } }), t.noLimit),
+    h('p', {}, h('small', {}, fill(t.spent, { x: dollars(spent()) })))];
+}
+
+/** Whose voice. */
+function speakerFields(): Node[] {
+  const c = prefs.speaker, names = { device: t.sayDevice, own: t.brainOwn, api: t.brainApi, local: t.sayLocal, mcp: t.brainMcp };
+  const out: Node[] = [field(t.speaker, { device: null, own: null, api: t.sayApiHelp, local: t.sayLocalHelp, mcp: t.sayMcpHelp }[c], choose('speaker', SPEAKERS, SPEAKERS.map(k => names[k]), c, v => { stop(); save({ speaker: v as Speaker }); drawSettings(); }))];
+  if (c === 'device') return [...out, voiceList()];
+  const list = h('datalist', { id: 'speech' });
+  /** A text field, which becomes a list as soon as the server says which voices it has. */
+  const voice = (name: 'sayVoice' | 'sayApiVoice' | 'sayLocalVoice'): [Node, () => void] => {
+    const place = h('div', {}, h('input', { type: 'text', name, value: prefs[name], 'aria-label': t.voice, autocapitalize: 'off', spellcheck: 'false', onchange: (e: Event) => save({ [name]: (e.target as HTMLInputElement).value.trim() }) }));
+    return [field(t.voice, null, place), () => void voicesOf(prefs).then(all => {
+      if (!all.length) return;
+      if (!all.some(v => v.id === prefs[name])) save({ [name]: all[0]!.id });
+      const pick = h('select', { name, 'aria-label': t.voice, onchange: () => save({ [name]: pick.value }) }, ...all.map(v => h('option', { value: v.id, selected: v.id === prefs[name] }, v.name)));
+      put(place, pick);
+    }).catch(() => {})];
+  };
+  if (c === 'own') {
+    const [pick, reload] = voice('sayVoice');
+    out.push(secret('openrouter', () => {}, 'sk-or-…'), line('sayModel', t.model, 'text', reload, '', 'speech'), pick, ...(prefs.brain === 'own' ? [] : limitFields()));
+    void speechModels().then(all => options(list, all.map(m => m.id))).catch(() => {});
+    reload();
+  }
+  if (c === 'api') {
+    const [pick, reload] = voice('sayApiVoice');
+    out.push(line('sayApiUrl', t.address, 'url', reload, 'https://api.openai.com/v1'), secret('sayapi', reload), line('sayApiModel', t.model, 'text', reload, 'gpt-4o-mini-tts'), pick);
+    reload();
+  }
+  if (c === 'local') {
+    const [pick, reload] = voice('sayLocalVoice');
+    out.push(line('sayLocalUrl', t.address, 'url', reload, 'http://localhost:50021'), pick, line('sayLocalModel', `${t.model} (${t.optional})`, 'text', reload), secret('saylocal', reload, t.optional));
+    reload();
+  }
+  if (c === 'mcp') {
+    const [pick, reload] = toolField('sayMcpTool', 'sayMcpUrl', 'saymcp');
+    out.push(line('sayMcpUrl', t.address, 'url', reload, 'https://…/mcp'), secret('saymcp', reload, t.optional), pick);
+    reload();
+  }
+  const test = button('play', t.test, () => { stop(); unlock(); say(TEST); }, 'full');
+  test.dataset.say = '';
+  return [...out, list, test];
 }
 
 function drawSettings() {
@@ -653,8 +753,8 @@ function drawSettings() {
     drawSettings();
     if (!ok) note(t.failed, panel);
   });
-  open('settings', t.settings, null, ...(inApp ? brainFields() : []),
-    h('div', { class: 'field' }, h('span', {}, t.voice), voiceList()),
+  open('settings', t.settings, null, ...brainFields(),
+    ...speakerFields(),
     h('label', { class: 'field' }, h('span', {}, t.speed, speed), h('input', { type: 'range', min: 0.5, max: 1.3, step: 0.1, value: String(prefs.rate), oninput: (e: Event) => {
       save({ rate: Number((e.target as HTMLInputElement).value) });
       speed.textContent = `${prefs.rate}×`;

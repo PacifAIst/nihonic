@@ -83,17 +83,26 @@ so that a release with a real key can be installed next to them later.
     browser -> POST /api/talk -> web/src/server.ts -> worker/api.ts -> brain/ -> OpenRouter
 
 - **No framework.** Svelte or Preact were the plan. One page with a list and a form needs neither: the whole first visit is
-  29 KB, compressed, against a limit of 400. The build fails above 40.
+  35 KB, compressed, against a limit of 400. The build fails above 40.
 - **Pages, with a single server file.** All other files go out without running any code. The Telegram bot is a Worker of its own.
 - **The same page is the Android app.** `web/build.mjs --app` builds it for the APK. `native.ts` is the only door to Android.
 - **Voice.** The browser writes down the speech and reads the answers aloud. If it can do that on the device (Chrome and Edge
   since version 139, after a download), the website asks for that. Otherwise a pop-up says who gets the sound.
-- **MP3.** In the app, Android writes the voice into a file and `mp3.ts` packs it, on the phone. Browsers can't record their
-  own voices and Cloudflare has no Japanese one left, so on the website it needs a paid model and is off: docs/WEBSITE.md.
+- **Who answers, who speaks.** Two choices in the settings, for the website and the app alike: OpenRouter with an own key, any API
+  with OpenAI's interface, a local server, or an MCP server. `brain.ts` and `speaker.ts` do both. At OpenRouter, people can pick
+  the company that runs the model, with its price; without a choice, the cheapest one answers. The monthly cap covers both.
+- **VOICEVOX** and AivisSpeech have an interface of their own, and `speaker.ts` speaks it, because they are the best known free
+  Japanese voices for a computer at home.
+- **MCP** servers offer tools, not models. One of them gets the whole conversation as a text and answers it, or gets the answer
+  and gives sound back. `brain/mcp.ts` knows the version of July 2026 and the older ones with a handshake.
+- **MP3.** Packed on the device, in `mp3.ts`, unless the voice already comes as one. In the app, Android writes its own voice into a
+  file first. Browsers can't record theirs, so on the website the button needs one of the other voices.
+- **Keys** stay in the browser and go only to the service they belong to. The page may connect to any server for that.
+- **No question about speech on the device outside of Chrome and Edge.** In browsers made from Android's WebView, and in older
+  Electron apps, `SpeechRecognition.available()` ends the page. On 29 December 2026 it made Nihonic crash there.
 - **Chats are never stored** on the website, neither here nor on the device. A setting keeps them in the tab until it is closed.
 - **Fair shares.** 20 answers per visitor and day, 6 a minute, counted in the memory of the server as a hash with a random salt;
   both are gone at midnight UTC. Once OpenRouter says that the day is used up, nobody asks it again until then.
-- Keys of your own are for the apps. A website should not ask for them.
 - How it looks, and why: [docs/DESIGN.md](docs/DESIGN.md).
 
 - The model is `openrouter/free`, which picks a free model at random for every message. The key stays in the proxy.

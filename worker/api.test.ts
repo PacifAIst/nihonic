@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Provider } from '../brain/client.ts';
-import { Counter, MemoryGate, network, parse, talk, voice, type Gate, type Refusal } from './api.ts';
+import { Counter, MemoryGate, network, parse, talk, type Gate, type Refusal } from './api.ts';
 
 const good = { level: 'beginner', tone: 'keigo', language: 'es', turns: [{ role: 'user', text: ' 駅はどこですか。 ' }] };
 const post = (body: unknown, origin = 'https://n.test') => new Request('https://n.test/api/talk', {
@@ -76,15 +76,4 @@ test('the website shares the day fairly, and forgets everybody at midnight', asy
   assert.deepEqual(await g.enter('c'), { no: 'day' });
   now = Date.parse('2026-12-30T00:00:01Z');
   assert.deepEqual(await g.enter('a'), { left: 1 });
-});
-
-test('MP3: off without a model, and only for Japanese', async () => {
-  const gate = new MemoryGate(5), sent: string[] = [];
-  const speaker = { url: 'https://ai.test/v1', key: 'k', model: 'hexgrad/kokoro-82m', fetch: async (_u: unknown, init?: RequestInit) => { sent.push(String(init!.body)); return new Response('ID3', { headers: { 'content-type': 'audio/mpeg' } }); } };
-  const post = (text: unknown, on = true, origin = 'https://nihonic.test') => voice(new Request('https://nihonic.test/api/voice', { method: 'POST', headers: { origin }, body: JSON.stringify({ text }) }), on ? speaker as never : null, gate);
-  assert.equal((await post('はい', false)).status, 501);
-  assert.equal((await post('はい', true, 'https://other.test')).status, 400);
-  assert.equal((await post('Read my book aloud')).status, 400);
-  assert.equal(await (await post('はい、そうです。')).text(), 'ID3');
-  assert.deepEqual(JSON.parse(sent[0]!), { model: 'hexgrad/kokoro-82m', input: 'はい、そうです。', voice: 'jf_alpha', response_format: 'mp3' });
 });

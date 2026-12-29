@@ -13,7 +13,7 @@ import { buildDict } from '../dict/build.mjs';
 
 const app = process.argv.includes('--app');
 const at = p => fileURLToPath(new URL(p, import.meta.url)), out = p => at((app ? '../android/out/www/' : 'dist/') + p);
-const SCRIPT = 26_000, PAGE = 40_000;
+const SCRIPT = 32_000, PAGE = 40_000;
 /** Browsers of about 2020. Android updates its browser even on old phones. */
 const target = ['chrome80', 'firefox78', 'safari15'];
 const common = { bundle: true, minify: true, format: 'esm', target, legalComments: 'none', define: { APP: String(app) } };
@@ -22,9 +22,9 @@ await rm(out(''), { recursive: true, force: true });
 await mkdir(out('dict'), { recursive: true });
 await cp(at('static'), out(''), { recursive: true });
 await cp(at('lang'), out('lang'), { recursive: true });
-// Only the app makes MP3 files itself, so only there the encoder is loaded, and only when somebody wants one.
+// The encoder for MP3 is only loaded when somebody wants a file.
 await build({ ...common, entryPoints: [at('src/app.ts'), at('static/app.css')], outdir: out(''), entryNames: '[name]', chunkNames: '[name]', splitting: true, allowOverwrite: true });
-if (app) await cp(at('../node_modules/wasm-media-encoders/wasm/mp3.wasm'), out('mp3.wasm')); else await rm(out('mp3.js'), { force: true });
+await cp(at('../node_modules/wasm-media-encoders/wasm/mp3.wasm'), out('mp3.wasm'));
 const { meta } = await buildDict(out('dict'));
 
 const files = (await readdir(out(''), { withFileTypes: true })).filter(f => f.isFile() && !f.name.startsWith('_')).map(f => f.name).sort();
@@ -40,7 +40,7 @@ if (app) {
   const hash = createHash('sha256');
   for (const [name, b] of bytes) hash.update(name).update(b);
   for (const f of (await readdir(at('lang'))).sort()) hash.update(await readFile(at(`lang/${f}`)));
-  const shell = files.filter(f => !/512/.test(f)).map(f => f === 'index.html' ? '/' : '/' + f.replace(/\.html$/, ''));
+  const shell = files.filter(f => !/512|mp3/.test(f)).map(f => f === 'index.html' ? '/' : '/' + f.replace(/\.html$/, ''));
   const worker = (await readFile(at('src/sw.js'), 'utf8')).replace("'VERSION'", JSON.stringify(hash.digest('hex').slice(0, 12))).replace("['FILES']", JSON.stringify(shell)).replace("'DICT'", JSON.stringify(meta.date));
   await writeFile(out('sw.js'), worker);
 }

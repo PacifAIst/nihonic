@@ -9,9 +9,7 @@
     "BRAIN_URL": "https://openrouter.ai/api/v1",
     // Picks a free model at random. People see that this means low quality.
     "BRAIN_MODEL": "openrouter/free",
-    "DAILY_PER_VISITOR": "20",
-    // MP3 on the website needs a model that speaks. It costs a little, so it is off. To switch it on: "hexgrad/kokoro-82m"
-    "VOICE_MODEL": ""
+    "DAILY_PER_VISITOR": "20"
   }
   // Secret, never in here: OPENROUTER_KEY
 }

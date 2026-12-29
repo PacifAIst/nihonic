@@ -5,6 +5,8 @@
  */
 package io.github.pacifaist.nihonic.voice;
 
+import android.util.Base64;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -30,7 +32,7 @@ import java.util.regex.Pattern;
  */
 final class Net {
 
-    private static final int MOST = 4_000_000;
+    private static final int MOST = 20_000_000;
     private static final Pattern SECRET = Pattern.compile("\\{\\{(\\w+)\\}\\}");
 
     private final App app;
@@ -45,19 +47,23 @@ final class Net {
         int id = o.optInt("id");
         threads.execute(() -> {
             int status;
-            String body;
+            String body, session = null;
+            boolean binary = o.optBoolean("binary");
             try {
                 HttpURLConnection c = connect(o, id);
                 status = c.getResponseCode();
-                body = read(status < 400 ? c.getInputStream() : c.getErrorStream());
+                session = c.getHeaderField("Mcp-Session-Id");
+                byte[] b = read(status < 400 ? c.getInputStream() : c.getErrorStream());
+                body = binary ? Base64.encodeToString(b, Base64.NO_WRAP) : new String(b, StandardCharsets.UTF_8);
             } catch (IOException | JSONException | RuntimeException e) {
                 status = 0;
+                binary = false;
                 body = String.valueOf(e.getMessage());
             }
             HttpURLConnection c = open.remove(id);
             if (c != null) c.disconnect();
             try {
-                app.emit("http", new JSONObject().put("id", id).put("status", status).put("body", body));
+                app.emit("http", new JSONObject().put("id", id).put("status", status).put("body", body).put("session", session).put("base64", binary));
             } catch (JSONException e) {
                 throw new IllegalStateException(e);
             }
@@ -118,8 +124,8 @@ final class Net {
         return true;
     }
 
-    private static String read(InputStream in) throws IOException {
-        if (in == null) return "";
+    private static byte[] read(InputStream in) throws IOException {
+        if (in == null) return new byte[0];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] b = new byte[1 << 14];
         try (InputStream i = in) {
@@ -128,6 +134,6 @@ final class Net {
                 if (out.size() > MOST) throw new IOException("too long");
             }
         }
-        return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        return out.toByteArray();
     }
 }

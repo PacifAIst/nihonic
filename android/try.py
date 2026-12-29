@@ -94,10 +94,12 @@ def install_by_hand():
     sh("am set-debug-app --persistent com.android.chrome; pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")
     sh("appops set com.android.chrome REQUEST_INSTALL_PACKAGES allow")
     sh("am start -a android.intent.action.VIEW -n com.android.chrome/com.google.android.apps.chrome.Main -d http://10.0.2.2:8000/" + os.path.basename(APK))
-    seen, end = None, time.time() + 420
+    seen, end, calm = None, time.time() + 420, time.time()
     while time.time() < end:
         s = screen(); words = [x[0] for x in s]
-        if words != seen: say("screen:", words); shot("by-hand"); seen = words
+        if words != seen: say("screen:", words); shot("by-hand"); seen = words; calm = time.time()
+        # Chrome's little box with "Open" goes away by itself. Then the file is in the list of downloads.
+        if time.time() - calm > 25: say("open the downloads"); sh("am start -a android.intent.action.VIEW_DOWNLOADS"); time.sleep(3); tap(r"^nihonic.*apk", 3); calm = time.time()
         if find(r"app installed|n.t installed|not installed|can.t (be )?install|couldn.t|problem parsing", s): break
         for button in (r"^install$", r"^more details$", r"^install (anyway|without scanning)$", r"^don.t send$", r"^download( anyway)?$",
                        r"accept . continue|use without|no thanks|^got it$", r"^open$"):
@@ -146,13 +148,17 @@ def look():
     say("can't look into the page:", err)
 
 class Ai(http.server.BaseHTTPRequestHandler):
-    """An AI with one answer."""
+    """An AI with one answer, and a voice with one sentence."""
+    spoken = 0
     def reply(self, o):
         b = json.dumps(o).encode()
         self.send_response(200); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self): self.reply({"data": [{"id": "pretend-1"}]})
     def do_POST(self):
         self.rfile.read(int(self.headers["content-length"])); time.sleep(1)
+        if self.path.endswith("/audio/speech"):
+            Ai.spoken += 1; b = open(os.path.dirname(os.path.abspath(__file__)) + "/sample.wav", "rb").read()
+            self.send_response(200); self.send_header("content-type", "audio/wav"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         self.reply({"choices": [{"message": {"content": json.dumps({"ja": "そうですね。{散歩|さんぽ}に{行|い}きますか。", "tr": "Yes. Shall we go for a walk?", "fix_ja": "", "fix_why": ""}, ensure_ascii=False)}}]})
     def log_message(self, *a): pass
 
@@ -161,7 +167,7 @@ def talk_to_it():
     p = look()
     if not check(p, "the page is there"): return
     say(p.js("navigator.userAgent"))
-    p.js("localStorage.setItem('nihonic', JSON.stringify({language: 'en', brain: 'server', url: '10.0.2.2:8001', serverModel: 'pretend-1', mode: 'tap'})); location.reload(); 1")
+    p.js("localStorage.setItem('nihonic', JSON.stringify({language: 'en', brain: 'local', localUrl: '10.0.2.2:8001', localModel: 'pretend-1', speaker: 'local', sayLocalUrl: '10.0.2.2:8001', mode: 'tap'})); location.reload(); 1")
     time.sleep(3); p = look()
     answers, state = "document.querySelectorAll('.answer').length", "document.getElementById('text').placeholder"
     sound = base64.b64encode(wave.open(os.path.dirname(os.path.abspath(__file__)) + "/sample.wav").readframes(10 ** 7)).decode()
@@ -182,7 +188,7 @@ def talk_to_it():
         sh("input keyevent 223"); say("screen off for 70 seconds"); time.sleep(70)
         check(service(), "still running after a minute with the screen off")
         p.js(speak); check(p.until(answers + " === 3", 60), "a whole turn with the screen off")
-        check(p.until(state + " === 'Listening…'", 60), "and it listens again")
+        check(p.until(state + " === 'Listening…'", 60), "and it listens again"); check(Ai.spoken >= 3, "with the voice of a server: %d" % Ai.spoken)
         sh("input keyevent 224"); time.sleep(2); shot("woken"); sh("wm dismiss-keyguard; input keyevent 82"); time.sleep(1); start(); time.sleep(1)
         p.js("document.getElementById('mic').click(); 1"); time.sleep(1.5)
         check(not service(), "stop means stop")
@@ -195,8 +201,9 @@ def talk_to_it():
     check(p.until(answers + " === 4", 60), "a turn with the volume key and the screen off")
     sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82"); time.sleep(1); start(); time.sleep(1); shot("back")
 
-    # Files, the menu of other apps, and the way out.
-    voices = p.js("new Promise(r => { NihonicApp.call('voices', 'null'); document.querySelector('.drawer .full:not(.solid)').click(); setTimeout(() => r(document.querySelector('.panel').innerText), 1200); })")
+    # Files, the menu of other apps, and the way out. Now with the voice of the phone.
+    p.js("localStorage.setItem('nihonic', JSON.stringify({...JSON.parse(localStorage.getItem('nihonic')), speaker: 'device'})); location.reload(); 1"); time.sleep(3); p = look()
+    voices = p.js("new Promise(r => { NihonicApp.call('voices', 'null'); document.querySelector('.foot .full').click(); setTimeout(() => r(document.querySelector('.panel').innerText), 1200); })")
     shot("settings"); say("voices:", re.findall(r"Voice .*|There is no .*", voices or ""))
     p.js("document.querySelector('.panel .full:last-child').click(); 1")
     if int(sh("getprop ro.build.version.sdk")) >= 29:
@@ -207,6 +214,8 @@ def talk_to_it():
     p.js("nihonic('back'); nihonic('back'); 1"); sh("am start -a android.intent.action.PROCESS_TEXT -t text/plain -n %s/%s --es android.intent.extra.PROCESS_TEXT 明日行きます" % (APP, SCREEN))
     check(p.until("document.querySelectorAll('.mine').length === 1 && " + answers + " === 1", 30), "text from another app"); shot("from another app")
     p.js("nihonic('back'); 1"); sh("input keyevent 4"); time.sleep(2)
+    if APP in front():
+        say("still there. The page says", p.js("String(nihonic('back'))"), "focus:", p.js("document.activeElement.id"), "keyboard:", sh("dumpsys input_method | grep -o mInputShown=.*")); sh("input keyevent 4"); time.sleep(2)
     check(APP not in front(), "back leaves the app: " + front()); time.sleep(1)
     check(not service(), "and takes the volume key back")
 

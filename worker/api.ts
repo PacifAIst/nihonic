@@ -69,30 +69,6 @@ export async function talk(req: Request, brain: Provider | null, gate: Gate): Pr
 }
 
 /**
- * An answer as MP3. Browsers can't record their own voices, so a model has to speak, and that costs money, although little.
- * So this is off until the owner names a model in wrangler.jsonc.
- */
-export async function voice(req: Request, speaker: Provider | null, gate: Gate): Promise<Response> {
-  const no = (error: Failure | 'off', status: number) => Response.json({ error }, { status, headers: { 'cache-control': 'no-store' } });
-  if (req.headers.get('origin') !== new URL(req.url).origin) return no('bad', 400);
-  if (!speaker) return no('off', 501);
-  const o = await req.text().then(s => s.length < 4000 ? JSON.parse(s) as { text?: unknown } : null).catch(() => null);
-  if (typeof o?.text !== 'string' || !o.text.trim() || o.text.length > 400 || !/[\u3040-\u30ff\u3400-\u9fff]/.test(o.text)) return no('bad', 400);
-  const visitor = network(req.headers.get('cf-connecting-ip') ?? ''), pass = await gate.enter(visitor);
-  if ('no' in pass) return no(pass.no, 429);
-  try {
-    const [model, name = 'jf_alpha'] = speaker.model.split('#') as [string, string?];
-    const res = await (speaker.fetch ?? fetch)(`${speaker.url}/audio/speech`, { method: 'POST', headers: { authorization: `Bearer ${speaker.key}`, 'content-type': 'application/json' }, body: JSON.stringify({ model, input: o.text, voice: name, response_format: 'mp3' }) });
-    if (!res.ok || !/^audio|octet/.test(res.headers.get('content-type') ?? '')) throw new Error(`HTTP ${res.status}`);
-    return new Response(res.body, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'no-store' } });
-  } catch (e) {
-    console.error('voice', String(e));
-    await gate.giveBack(visitor);
-    return no('busy', 503);
-  }
-}
-
-/**
  * Shares the free answers of a day between the visitors, in the memory of the server. It knows visitors only as a hash with a
  * random salt, and both are gone at midnight UTC, when OpenRouter starts counting again too. Cloudflare may run several copies
  * or restart one, so somebody can get a few answers more. That costs nothing: OpenRouter's own limit is the one that counts.

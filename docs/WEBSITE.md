@@ -20,10 +20,11 @@ Nothing. OpenRouter allows 50 free answers a day for the whole account, or 1,000
 and the Telegram bot share them, and failed attempts count too. `DAILY_PER_VISITOR` in `wrangler.jsonc` limits how many one
 visitor gets (20). When the day is used up, the website says so until midnight UTC.
 
-**MP3 on the website is off**, because no free service speaks Japanese, and a browser can't record its own voice. With
-`VOICE_MODEL` set to `hexgrad/kokoro-82m` in `wrangler.jsonc`, the button works and uses your OpenRouter credit: $0.62 for a
-million characters in December 2026, so about 3 cents for a thousand answers. Then say so in `web/static/privacy.html` too.
-The Android app makes its MP3 files itself, for nothing.
+**Keys of visitors.** In the settings, everybody can use an own key at OpenRouter, another API, a local server or an MCP server,
+for the answers and for the voice. Those requests go straight from the browser to that service and never touch yours.
+
+**MP3.** A browser can't record its own voice, so on the website the button needs one of those voices. The Android app also saves
+the voices of the phone.
 
 ## Try it on your computer
 

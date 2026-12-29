@@ -72,6 +72,8 @@ final class Page {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setGeolocationEnabled(false);
+        // A voice from a server must also be heard with the screen off, when nobody touches anything.
+        s.setMediaPlaybackRequiresUserGesture(false);
         web.setBackgroundColor(app.dark() ? Color.BLACK : Color.WHITE);
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Bridge(app), "NihonicApp");
