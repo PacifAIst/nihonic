@@ -4,8 +4,11 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "scripts": {
-    "test": "node --test brain/*.test.ts worker/*.test.ts",
-    "check": "tsc --noEmit",
+    "build": "node web/build.mjs",
+    "test": "node web/build.mjs && node --test brain/*.test.ts worker/*.test.ts web/*.test.ts",
+    "smoke": "node web/smoke.ts",
+    "check": "tsc --noEmit && tsc --noEmit -p web",
+    "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
@@ -13,6 +16,7 @@
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "miniflare": "^5.20261217.1",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
   }

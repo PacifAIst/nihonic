@@ -35,6 +35,12 @@ Silero VAD                                     Silero Team                     M
     https://github.com/snakers4/silero-vad
 
 
+PARTS BY OTHER PEOPLE (website)
+
+Lucide icons (web/src/icons.ts)                Lucide Icons and Contributors   ISC
+    https://lucide.dev/license
+
+
 SAMPLE RECORDING (android/voicetest/sample.wav)
 
 Synthetic speech, made with Open JTalk and the voice "NIT ATR503 M001", Nagoya Institute of Technology, CC BY 3.0.

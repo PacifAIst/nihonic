@@ -2,19 +2,25 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "nihonic",
   "main": "worker/index.ts",
+  "build": { "command": "node web/build.mjs", "watch_dir": "web" },
+  // The website. Everything that is not a file in there goes to the Worker.
+  "assets": { "directory": "web/dist", "run_worker_first": ["/api/*", "/telegram", "/telegram/*"] },
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
+  "send_metrics": false,
   // Logs would hold what people write.
   "observability": { "enabled": false },
-  "durable_objects": { "bindings": [{ "name": "CHAT", "class_name": "Chat" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Chat"] }],
+  "durable_objects": { "bindings": [{ "name": "CHAT", "class_name": "Chat" }, { "name": "QUOTA", "class_name": "Quota" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Chat", "Quota"] }],
   // Only for voice messages: Whisper, inside Cloudflare's free daily allowance.
   "ai": { "binding": "AI" },
   "vars": {
     "BRAIN_URL": "https://openrouter.ai/api/v1",
     "BRAIN_MODEL": "openrouter/free",
+    // Telegram and the website share the free answers of your OpenRouter account: 50 a day, or 1,000 after buying $10 once.
     "DAILY_PER_CHAT": "20",
+    "DAILY_PER_VISITOR": "20",
     "DONATE_URL": "https://whydonate.com/fundraising/support-100-free-open-source-github-repositories"
   }
   // Secrets, never in here: TELEGRAM_TOKEN and OPENROUTER_KEY

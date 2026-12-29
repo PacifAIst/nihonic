@@ -1,5 +1,7 @@
 # Put Nihonic on Telegram
 
+Is the [website](WEBSITE.md) already online? Then you only need step 1, the secret `TELEGRAM_TOKEN` of step 4, and step 5.
+
 About five minutes, no terminal. The names of buttons on other people's sites may change.
 
 1. **Telegram:** open @BotFather, send `/newbot`, choose a name. Copy the token that it gives you.
