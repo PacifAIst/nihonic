@@ -18,8 +18,8 @@ const android = (lang: string) => {
   const w = window as any;
   const tr = (en: string, es: string) => lang === 'es' ? es : en;
   const replies = [
-    { ja: 'いいですね！{京都|きょうと}で{何|なに}を{見|み}たいですか。', translation: tr('Nice! What do you want to see in Kyoto?', '¡Qué bien! ¿Qué quieres ver en Kioto?'), fix: { ja: '{来年|らいねん}、{京都|きょうと}へ{行|い}きたいです。', why: tr('Use へ for where you are going.', 'Usa へ para indicar adónde vas.') }, said: tr('Next year I want to go to Kyoto.', 'El año que viene quiero ir a Kioto.') },
-    { ja: '{秋|あき}のお{寺|てら}は{本当|ほんとう}にきれいですよ。{紅葉|こうよう}は{好|す}きですか。', translation: tr('Temples in autumn are really beautiful. Do you like autumn leaves?', 'Los templos en otoño son preciosos. ¿Te gustan las hojas de otoño?'), fix: null, said: tr('I want to see old temples.', 'Quiero ver templos antiguos.') },
+    { ja: 'それはよかったですね！{京都|きょうと}で{何|なに}を{見|み}ましたか。', translation: tr('That sounds great! What did you see in Kyoto?', '¡Qué bien! ¿Qué viste en Kioto?'), fix: { ja: '{京都|きょうと}の{旅行|りょこう}は{楽|たの}しかったです。', why: tr('Past of 楽しい: drop い, add かったです.', 'Pasado de 楽しい: quita い y añade かったです.') }, said: tr('My trip to Kyoto was fun.', 'Mi viaje a Kioto fue divertido.') },
+    { ja: '{秋|あき}のお{寺|てら}は{本当|ほんとう}にきれいですよ。{紅葉|こうよう}は{好|す}きですか。', translation: tr('Temples in autumn are really beautiful. Do you like autumn leaves?', 'Los templos en otoño son preciosos. ¿Te gustan las hojas de otoño?'), fix: null, said: tr('I saw old temples.', 'Vi templos antiguos.') },
   ];
   let n = 0;
   const emit = (name: string, o: unknown, ms = 5) => setTimeout(() => w.nihonic(name, o), ms);
@@ -45,9 +45,9 @@ for (const lang of ['en', 'es']) {
   const shot = async (name: string) => { await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/raw-${lang}/${name}.png` }); };
   const say = async (text: string, n: number) => { await p.fill('#text', text); await p.press('#text', 'Enter'); await p.waitForFunction(k => document.querySelectorAll('.answer').length === k, n); };
   await shot('start');
-  await say('来年、京都に行きたいです。', 1);
+  await say('京都の旅行は楽しいでした。', 1);
   await shot('correct');
-  await say('古いお寺を見たいです。', 2);
+  await say('古いお寺を見ました。', 2);
   await p.locator('.answer button').first().click();
   await shot('talk');
   await p.locator('#mode').click(); await p.locator('#mode').click(); await p.locator('#mode').click();
