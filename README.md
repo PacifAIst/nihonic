@@ -5,31 +5,121 @@
 A light Japanese conversation trainer that corrects you: a website, an Android app that also works with the screen
 locked, and a fully offline package for PCs.
 
-**Website:** https://nihonic.com. ARCHITECTURE.md has the reasons, docs/PLAN.md what comes next.
+**Try it now:** https://nihonic.com  ·  **Android and PC downloads:** [latest release](https://github.com/PacifAIst/nihonic/releases/latest)
 
-| Step | What | State |
-| --- | --- | --- |
-| 1 | Android voice test: locked screen, volume key, memory | done, now part of the app |
-| 2 | Prompt, schema, parser | done, except for the model comparison |
-| 3 | Website and proxy: [docs/WEBSITE.md](docs/WEBSITE.md) | online |
-| 4 | Dictionary, 12 languages | done |
-| 5 | Android app, also from the text menu of WhatsApp and other apps | first version |
-| + | Telegram bot: [docs/TELEGRAM.md](docs/TELEGRAM.md) | built and tested, not online yet |
-| 6 | MP3 and Markdown export | done in the app; MP3 on the website is optional |
-| 7 | Offline package for Windows, macOS and Linux: `pc/` | first version, in the [release](https://github.com/PacifAIst/nihonic/releases/latest) |
-| 8 | Optional ML Kit and Edge TTS voices | |
+[![Donate](https://img.shields.io/badge/%E2%99%A5_Donate-support_Nihonic-D7002A?style=for-the-badge)](https://whydonate.com/fundraising/support-100-free-open-source-github-repositories)
 
-## Test
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/start.png" width="200" alt="Start screen with three example sentences">
+  <img src="docs/screenshots/correct.png" width="200" alt="A correction in red above the answer">
+  <img src="docs/screenshots/talk.png" width="200" alt="Answers with readings and a translation">
+  <img src="docs/screenshots/modes.png" width="200" alt="The Proactive mode explained">
+</p>
+<p align="center">
+  <img src="docs/screenshots/dictionary.png" width="200" alt="The dictionary">
+  <img src="docs/screenshots/dark.png" width="200" alt="Dark colours">
+  <img src="docs/screenshots/menu.png" width="200" alt="Menu: language, level and tone">
+  <img src="docs/screenshots/settings.png" width="200" alt="Settings: who answers and who speaks">
+</p>
+
+<sub>The Android app with example answers.</sub>
+
+## Features
+
+**Conversation**
+- Write or speak, in Japanese or in your own language; the answer is in Japanese.
+- Your mistakes are corrected in red, with a short reason.
+- Readings above kanji, and a translation that shows when you ask for it.
+- Levels: Beginner (JLPT N5–N4), Moderate (N3–N2), Advanced (N1 and above).
+- Tones: Formal, Informal, Keigo.
+- Menus and translations in 12 languages.
+
+**Voice**
+- Four modes: **Tap**, **Hold**, **Hands-free**, and **Proactive** (it asks you something when you stay quiet).
+- The Android app also works with the screen off (Volume Down in Tap and Hold).
+- Read aloud, adjustable speed, save an answer as MP3.
+
+**Tools**
+- Dictionary (JMdict): kanji, kana, romaji or a meaning; it can work offline. Tap any word in an answer.
+- Several chats: rename, pin, export to Markdown.
+- Copy the corrected sentence with one tap.
+- From other Android apps: send text to Nihonic ([WhatsApp](#whatsapp)).
+
+**Your choice of AI**
+- Built in: DeepSeek, 8 answers per person in 24 hours, no key needed.
+- Your own OpenRouter key (model, provider, monthly cap), any OpenAI-compatible API, LM Studio or Ollama, or an MCP server.
+- The voice can come from the device, an API, a local server or MCP.
+- No telemetry and no analytics.
+
+## Usage guide
+
+1. Open https://nihonic.com, or install `nihonic.apk` from the [release](https://github.com/PacifAIst/nihonic/releases/latest) (Android 7 and newer).
+2. Menu ☰: choose your language, level and tone.
+3. Tap an example sentence, write in the box, or press the red button and talk.
+4. Read the correction. Under an answer: translation, read aloud, copy, MP3, report.
+5. The hand (or brain) button at the bottom left changes the voice mode.
+
+### Use your own AI (no daily limit)
+
+Menu ☰ > **Settings** > **Who answers**, then **Test**.
+
+| Choice | What to fill in |
+| --- | --- |
+| My OpenRouter key | Key from https://openrouter.ai/settings/keys, a model, and the most it may spend per month |
+| Another API | Address (often ends in `/v1`), key, model |
+| Local model | LM Studio: start its server and allow CORS, address `http://localhost:1234`. Ollama: start it with `OLLAMA_ORIGINS=*`, port 11434 |
+| MCP server | Address and the tool that answers a text |
+
+The website reaches a local server on the same device only. The Android app also reaches a computer on your Wi-Fi: use its
+address, such as `http://192.168.1.20:1234`, and let the server listen on the network.
+
+### Offline on a PC
+
+Download the zip for Windows, macOS or Linux, unpack it and read `START-HERE.txt`. Speech recognition, voices and the
+dictionary are inside; the AI is your LM Studio or Ollama. The programs are not signed, so the system warns the first time.
+
+## WhatsApp
+
+Nothing to configure and no bot: install the **Android app**, and Nihonic appears in Android's menu for selected text.
+
+**Check what you are about to send**
+1. Write your Japanese in the WhatsApp message box. Don't send it yet.
+2. Select the text, open the menu **⋮** and choose **Nihonic**.
+3. Nihonic opens a new chat with your sentence and corrects it.
+4. Tap the copy button next to the red sentence, go back to WhatsApp and paste.
+
+**Check a message you received:** copy it in WhatsApp and paste it into Nihonic.
+
+The same works from other apps that offer this menu or **Share** for text. Up to 500 characters; each check is one answer
+of your AI. Where the menu entry sits depends on the phone. Not on iPhone or WhatsApp Web.
+
+## Telegram
+
+There is no public Nihonic bot yet. You can run your own on Cloudflare's free plan: **[step-by-step setup](docs/TELEGRAM.md)**.
+
+1. In @BotFather: `/newbot`, copy the token.
+2. Create a separate OpenRouter key **with a credit limit**.
+3. In Cloudflare, deploy this repository as the Worker `nihonic-bot` with the deploy command `npm run deploy-bot`.
+4. Add the secrets `TELEGRAM_TOKEN` and `OPENROUTER_KEY`.
+5. Open `https://nihonic-bot.<your account>.workers.dev/telegram/connect`.
+
+## For developers
+
+[ARCHITECTURE.md](ARCHITECTURE.md) has the reasons, [docs/PLAN.md](docs/PLAN.md) what comes next, [docs/WEBSITE.md](docs/WEBSITE.md) how to host the website.
+
+### Test
 
 `npm install`, then `npm test`, `npm run check` and `npm run smoke` (uses the website in a real Chrome). Node 22 or newer.
 
-## Offline package for PCs
+### Offline package for PCs
 
 `node web/build.mjs --pc`, `python3 pc/pack.py parts parts`, then `cargo build --release` in `pc/` with `SHERPA_ONNX_ARCHIVE_DIR` set to
 the full path of `parts/engine`, and `python3 pc/pack.py zip linux pc/target/release/nihonic parts` (or `windows`, `macos`). `Nihonic check`
 tries everything out.
 
-## Android
+### Android app
 
 Android 7 and newer, 64-bit and 32-bit. A script installs and uses every change of the app on emulators with Android 11, 13 and 14,
 and on request on all from 7 to 16. The newest pictures and reports are in the branch `results`.
