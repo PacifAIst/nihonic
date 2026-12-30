@@ -24,7 +24,7 @@ locked, and a fully offline package for PCs.
   <img src="docs/screenshots/settings.png" width="200" alt="Settings: who answers and who speaks">
 </p>
 
-<sub>The Android app with example answers.</sub>
+<sub>The Google Play build of the Android app, with example answers.</sub>
 
 ## Features
 
@@ -39,7 +39,7 @@ locked, and a fully offline package for PCs.
 **Voice**
 - Four modes: **Tap**, **Hold**, **Hands-free**, and **Proactive** (it asks you something when you stay quiet).
 - The Android app also works with the screen off (Volume Down in Tap and Hold).
-- Read aloud, adjustable speed, save an answer as MP3.
+- Read aloud, adjustable speed, save an answer as MP3 (in a browser, only with an API or local voice).
 
 **Tools**
 - Dictionary (JMdict): kanji, kana, romaji or a meaning; it can work offline. Tap any word in an answer.
@@ -58,7 +58,7 @@ locked, and a fully offline package for PCs.
 1. Open https://nihonic.com, or install `nihonic.apk` from the [release](https://github.com/PacifAIst/nihonic/releases/latest) (Android 7 and newer).
 2. Menu ☰: choose your language, level and tone.
 3. Tap an example sentence, write in the box, or press the red button and talk.
-4. Read the correction. Under an answer: translation, read aloud, copy, MP3, report.
+4. Read the correction. Under an answer: translation, read aloud, copy, MP3.
 5. The hand (or brain) button at the bottom left changes the voice mode.
 
 ### Use your own AI (no daily limit)
