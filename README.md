@@ -135,9 +135,15 @@ There is no public Nihonic bot yet. You can run your own on Cloudflare's free pl
 
 ### Offline package for PCs
 
-`node web/build.mjs --pc`, `python3 pc/pack.py parts parts`, then `cargo build --release` in `pc/` with `SHERPA_ONNX_ARCHIVE_DIR` set to
-the full path of `parts/engine`, and `python3 pc/pack.py zip linux pc/target/release/nihonic parts` (or `windows`, `macos`). `Nihonic check`
-tries everything out.
+| System | Ready to download | Pack it yourself |
+| --- | --- | --- |
+| Windows | [nihonic-offline-windows.zip](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-windows.zip) | `python3 pc/pack.py zip windows pc/target/release/nihonic parts` |
+| macOS | [nihonic-offline-macos.zip](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-macos.zip) | `python3 pc/pack.py zip macos pc/target/release/nihonic parts` |
+| Linux | [nihonic-offline-linux.zip](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-linux.zip) | `python3 pc/pack.py zip linux pc/target/release/nihonic parts` |
+
+To build, first run `node web/build.mjs --pc` and `python3 pc/pack.py parts parts`, then `cargo build --release` in `pc/` with
+`SHERPA_ONNX_ARCHIVE_DIR` set to the full path of `parts/engine`, and then the command of your system above.
+`Nihonic check` tries everything out.
 
 ### Android app
 
