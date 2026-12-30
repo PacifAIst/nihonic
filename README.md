@@ -9,6 +9,15 @@ locked, and a fully offline package for PCs.
 
 [![Donate](https://img.shields.io/badge/%E2%99%A5_Donate-support_Nihonic-D7002A?style=for-the-badge)](https://whydonate.com/fundraising/support-100-free-open-source-github-repositories)
 
+## Downloads
+
+| Download | For |
+| --- | --- |
+| [nihonic-offline-windows.zip](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-windows.zip) | Offline on Windows |
+| [nihonic-offline-macos.zip](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-macos.zip) | Offline on macOS |
+| [nihonic-offline-linux.zip](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-linux.zip) | Offline on Linux |
+| [nihonic.apk](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic.apk) | Android 7 and newer |
+
 ## Screenshots
 
 <p align="center">
@@ -77,23 +86,34 @@ address, such as `http://192.168.1.20:1234`, and let the server listen on the ne
 
 ### Offline on a PC
 
-Download the zip for Windows, macOS or Linux, unpack it and read `START-HERE.txt`. Speech recognition, voices and the
+Download the zip for [Windows](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-windows.zip), [macOS](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-macos.zip) or [Linux](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-linux.zip), unpack it and read `START-HERE.txt`. Speech recognition, voices and the
 dictionary are inside; the AI is your LM Studio or Ollama. The programs are not signed, so the system warns the first time.
 
 ## WhatsApp
 
-Nothing to configure and no bot: install the **Android app**, and Nihonic appears in Android's menu for selected text.
+WhatsApp is set up **on your Android phone**. There is no bot, phone number, token or WhatsApp Business account.
 
-**Check what you are about to send**
-1. Write your Japanese in the WhatsApp message box. Don't send it yet.
-2. Select the text, open the menu **⋮** and choose **Nihonic**.
-3. Nihonic opens a new chat with your sentence and corrects it.
-4. Tap the copy button next to the red sentence, go back to WhatsApp and paste.
+**Set up (once)**
+1. Install [nihonic.apk](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic.apk). Allow your browser to install apps if Android asks. If Play Protect warns, press the small line *Install anyway*.
+2. Open Nihonic once. In the menu ☰ choose your language, level and tone.
+3. Optional: in **Settings > Who answers**, use your own key or server to lift the daily limit.
 
-**Check a message you received:** copy it in WhatsApp and paste it into Nihonic.
+That is all: Nihonic now offers itself in Android's menu for selected text.
 
-The same works from other apps that offer this menu or **Share** for text. Up to 500 characters; each check is one answer
-of your AI. Where the menu entry sits depends on the phone. Not on iPhone or WhatsApp Web.
+**Check a message before you send it**
+1. In WhatsApp, write your Japanese in the message box. Don't send it.
+2. Long-press a word, then tap **Select all**.
+3. In the menu that pops up, tap **⋮** (if needed) and then **Nihonic**.
+4. Nihonic opens a new chat and corrects the sentence.
+5. Tap the copy button next to the red sentence, return to WhatsApp, replace your text and paste.
+
+**Check a message you received:** long-press it, tap the copy icon, open Nihonic, paste into the box and send.
+
+**No "Nihonic" in the menu?** Look behind **⋮**. Restart WhatsApp after installing. Some phones or keyboards don't show
+other apps there; then copy the text and paste it into Nihonic.
+
+The same works in other Android apps with this menu or **Share** for text. Up to 500 characters; each check is one answer
+of your AI. Not on iPhone or WhatsApp Web.
 
 ## Telegram
 

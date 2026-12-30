@@ -1,6 +1,6 @@
-**Android 7 and newer:** `nihonic.apk`. One file with everything inside. If Play Protect says that it doesn't know the developer, press the small line *Install anyway*. The big button cancels.
+**Android 7 and newer:** [nihonic.apk](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic.apk). One file with everything inside. If Play Protect says that it doesn't know the developer, press the small line *Install anyway*. The big button cancels.
 
-**PC, without internet:** `nihonic-offline-windows.zip`, `-macos.zip` or `-linux.zip`. Unpack it and read `START-HERE.txt`. Speech recognition, 10 voices and the dictionary are inside. The AI is your own: LM Studio or Ollama.
+**PC, without internet:** [Windows](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-windows.zip) · [macOS](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-macos.zip) · [Linux](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-linux.zip). Unpack it and read `START-HERE.txt`. Speech recognition, 10 voices and the dictionary are inside. The AI is your own: LM Studio or Ollama.
 
 **Without installing anything:** https://nihonic.com
 
