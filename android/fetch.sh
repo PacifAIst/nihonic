@@ -10,11 +10,14 @@ node ../ears/fetch.mjs "$D/models"
 NDK=${ANDROID_NDK:-${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}}
 BIN=$(echo "$NDK"/toolchains/llvm/prebuilt/*/bin)
 # Android 15 has phones whose memory comes in pages of 16 KB.
-export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
+LINK="-C link-arg=-Wl,-z,max-page-size=16384"
 for a in ${ABIS-arm64-v8a armeabi-v7a x86_64}; do
+    export RUSTFLAGS="$LINK"
     case $a in
         arm64-v8a) t=aarch64-linux-android; cc=aarch64-linux-android24-clang ;;
-        armeabi-v7a) t=armv7-linux-androideabi; cc=armv7a-linux-androideabi24-clang ;;
+        armeabi-v7a) t=armv7-linux-androideabi; cc=armv7a-linux-androideabi24-clang
+            # As Google's own tools do for every 32-bit phone since 2019.
+            export RUSTFLAGS="$LINK -C target-feature=+neon" ;;
         x86_64) t=x86_64-linux-android; cc=x86_64-linux-android24-clang ;;
     esac
     export "CARGO_TARGET_$(echo $t | tr 'a-z-' 'A-Z_')_LINKER=$BIN/$cc"
