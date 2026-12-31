@@ -14,7 +14,7 @@ in red with a short reason.
 
 - Four ways to talk: tap, hands-free, hold, or proactive, where Nihonic asks you about the topic when you go quiet
 - Works with the screen off
-- Your voice is written down on your phone; the sound is not sent anywhere
+- Your voice is written down on your phone with TinyASR; the sound is not sent anywhere
 - Japanese dictionary with 219,000 words, offline
 - Beginner, moderate and advanced; formal, informal and keigo
 - 12 languages for menus and translations
@@ -34,7 +34,7 @@ corregidos en rojo, con una explicación corta.
 
 - Cuatro formas de hablar: tocar, manos libres, mantener pulsado o proactivo, en el que Nihonic te pregunta cuando callas
 - Funciona con la pantalla apagada
-- Tu voz se transcribe en el teléfono; el sonido no se envía a ningún sitio
+- Tu voz se transcribe en el teléfono con TinyASR; el sonido no se envía a ningún sitio
 - Diccionario japonés con 219 000 palabras, sin internet
 - Principiante, intermedio y avanzado; formal, informal y keigo
 - 12 idiomas para menús y traducciones

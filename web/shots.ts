@@ -39,12 +39,16 @@ for (const lang of ['en', 'es']) {
   const context = await chrome.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, locale: lang === 'es' ? 'es-ES' : 'en-US', hasTouch: true, isMobile: true });
   const p: Page = await context.newPage();
   p.on('pageerror', e => { throw e; });
-  await p.addInitScript(() => { if (!localStorage.nihonic) localStorage.nihonic = '{"calm":true}'; });
   await p.addInitScript(android, lang);
   await p.goto('http://localhost:8792/');
-  await p.waitForSelector('.starter');
+  await p.waitForSelector('.splash .hero');
   const shot = async (name: string) => { await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/raw-${lang}/${name}.png` }); };
   const say = async (text: string, n: number) => { await p.fill('#text', text); await p.press('#text', 'Enter'); await p.waitForFunction(k => document.querySelectorAll('.answer').length === k, n); };
+  await p.waitForTimeout(2600);
+  await shot('splash');
+  await p.locator('.splash .check').click();
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('.starter');
   await shot('start');
   await say('京都の旅行は楽しいでした。', 1);
   await shot('correct');
@@ -53,7 +57,7 @@ for (const lang of ['en', 'es']) {
   await shot('talk');
   await p.locator('#mode').click(); await p.locator('#mode').click(); await p.locator('#mode').click();
   await shot('mode');
-  await p.mouse.click(180, 200);
+  await p.keyboard.press('Escape');
   await p.locator('#theme').click();
   await shot('dark');
   await p.locator('#theme').click();

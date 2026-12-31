@@ -30,30 +30,32 @@ special treatment; what differs between makers is handled by trying a second way
 **No Capacitor.** The plan was a Capacitor app. Its bridge would only have wrapped the plugins that had to be written anyway, and
 it brings Gradle and AndroidX along. The shell is about 1,500 lines, and the APK builds in half a minute.
 
-**Recognizer: sherpa-onnx, on the device.** ML Kit needs Android 12, and may refuse to work from a service. It can
-become an option later (step 8).
+**Recognizer: TinyASR, on the device.** Since version 1.1, one engine for the app, the offline package and the website: `ears/`,
+in Rust, with a door for Java, one for WebAssembly, and Silero VAD to find speech. ML Kit needs Android 12, and may refuse to work
+from a service.
 
-Measured on 28 December 2026 on a PC (2 cores): memory with the same engine called from Python, the rest through the
-app's own code. The sentences are synthetic beginner
-Japanese with noise added; no learner has spoken to it yet.
+Measured on 31 December 2026 on a PC (2 cores) with 165 recordings, all but five of them synthetic and with noise added. No learner
+has been measured yet.
 
-| | ReazonSpeech ("accurate") | Vosk small ("small") |
+| | ReazonSpeech (version 1.0) | TinyASR |
 | --- | --- | --- |
-| On disk | 160 MB | 87 MB |
-| Memory, short sentences | about 290 MB | about 250 MB |
-| Time for a 3-second sentence | about 0.13 s | 0.25 to 0.9 s, up to 1.9 s at first |
-| 40 noisy beginner sentences written perfectly | 40 | 22 |
+| Model | 153 MB | 39 MB |
+| Memory | about 400 MB | about 100 MB |
+| Time for a sentence | 0.12 s | 0.23 s |
+| Correct sentences written right | 48 of 50 | 49 of 50 |
+| Learner's mistakes kept | 63 of 80 | 60 of 80 |
 
-So the small model saves disk space, but hardly any memory. ReazonSpeech is the default. Neither is likely to fit on a
-phone with 1 GB of RAM next to a web view: there, the app has to use the recognizer of the phone, with the screen on.
+- **Both repair some mistakes, so nobody sees them.** TinyASR writes 見ました when somebody says 見るました. ReazonSpeech keeps that one, but
+  not 大きいな. The questions on the first page say so.
+- `ears/tinyasr` is a copy of the library, because the project is new and its repository weighs more than a gigabyte. The model comes
+  from there at a fixed version, with a checksum (`ears/fetch.mjs`).
+- **WebAssembly:** `ears/ears.wasm` is in the repository, because Cloudflare builds the website without Rust. After a change in `ears/src`:
+  `RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unknown-unknown` and copy it.
 
-Two lessons that are now in the code:
+Lessons that are now in the code:
 
 - The speech detector cuts off the start of a sentence, and first words went missing ("mainichi gakkou e" became
   "gakkou e"). `Ear` keeps one second of sound from before the detector reacts.
-- After a pause inside a sentence, ReazonSpeech sometimes drops the other half. A blank penalty of 3 made that rare: 5 of
-  46 test sentences before, none after. If a sentence still comes back suspiciously short, `Speech` cuts it at the pause
-  and writes both halves.
 - In almost perfect silence, the detector took the last bit of noise for speech and never stopped listening to it. A
   sentence now ends after 1.5 seconds without a voice, and after 20 seconds at the latest.
 - The first real phone (moto g72, 29 December 2026) heard nobody: Android gives speech apps the microphone without
@@ -91,8 +93,9 @@ so that a release with a real key can be installed next to them later.
   37 KB, compressed, against a limit of 400. The build fails above 40.
 - **Pages, with a single server file.** All other files go out without running any code. The Telegram bot is a Worker of its own.
 - **The same page is the Android app.** `web/build.mjs --app` builds it for the APK. `native.ts` is the only door to Android.
-- **Voice.** The browser writes down the speech and reads the answers aloud. If it can do that on the device (Chrome and Edge
-  since version 139, after a download), the website asks for that. Otherwise a pop-up says who gets the sound.
+- **Voice.** The browser writes down the speech and reads the answers aloud, and a pop-up says who gets the sound. Whoever wants can
+  download TinyASR (41 MB, once): then a worker of the page does it, and the sound stays on the device. That also works in browsers
+  without speech recognition, such as Firefox.
 - **Who answers, who speaks.** Two choices in the settings, for the website and the app alike: OpenRouter with an own key, any API
   with OpenAI's interface, a local server, or an MCP server. `brain.ts` and `speaker.ts` do both. At OpenRouter, people can pick
   the company that runs the model, with its price; without a choice, the cheapest one answers. The monthly cap covers both.
@@ -103,8 +106,6 @@ so that a release with a real key can be installed next to them later.
 - **MP3.** Packed on the device, in `mp3.ts`, unless the voice already comes as one. In the app, Android writes its own voice into a
   file first. Browsers can't record theirs, so on the website the button needs one of the other voices.
 - **Keys** stay in the browser and go only to the service they belong to. The page may connect to any server for that.
-- **No question about speech on the device outside of Chrome and Edge.** In browsers made from Android's WebView, and in older
-  Electron apps, `SpeechRecognition.available()` ends the page. On 29 December 2026 it made Nihonic crash there.
 - **Chats are never stored** on the website, neither here nor on the device. A setting keeps them in the tab until it is closed.
 - **Limits.** 8 answers per internet address in 24 hours and 2,000 for all together, counted in Cloudflare's database D1. A count in
   the memory of the server would not do, because Cloudflare runs many copies of it, and these answers cost money. The address is
@@ -120,7 +121,7 @@ so that a release with a real key can be installed next to them later.
 
 ## Offline package for PCs (`pc/`)
 
-A zip each for Windows, macOS and Linux, about 280 MB. Nobody has to use it: the website and the app don't need it.
+A zip each for Windows, macOS and Linux, about 200 MB. Nobody has to use it: the website and the app don't need it.
 
 | Without internet | |
 |---|---|
@@ -130,8 +131,7 @@ A zip each for Windows, macOS and Linux, about 280 MB. Nobody has to use it: the
 - **A small launcher in Rust instead of opening `index.html`.** Browsers don't let a page from `file://` load modules or use the
   microphone properly. The launcher shows the same page as the website at `http://127.0.0.1:47811`, always the same address, because
   the browser keeps the chats for it.
-- **ReazonSpeech instead of Whisper.** The same recognizer as in the Android app: Japanese only, a third
-  of the size of Whisper small. The browser only lends its microphone.
+- **TinyASR**, the same as in the Android app. The browser only lends its microphone.
 - **Supertonic 3 instead of Piper or the voices of the system.** Windows and Linux often have no Japanese voice at all, and eSpeak can't
   read kanji. This one reads them right, takes less than a second for a sentence, and has 10 voices. Its licence allows passing it on with
   its rules of use, which are in the zip.

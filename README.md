@@ -11,6 +11,8 @@ locked, and a fully offline package for PCs.
 
 ## Downloads
 
+Version 1.1 is lighter: the app went from 163 to about 45 MB. Older versions stay in the [list of releases](https://github.com/PacifAIst/nihonic/releases).
+
 | Download | For |
 | --- | --- |
 | [nihonic-offline-windows.zip](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic-offline-windows.zip) | Offline on Windows |
@@ -21,7 +23,7 @@ locked, and a fully offline package for PCs.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/start.png" width="200" alt="Start screen with three example sentences">
+  <img src="docs/screenshots/splash.png" width="200" alt="The first page: how it works">
   <img src="docs/screenshots/correct.png" width="200" alt="A correction in red above the answer">
   <img src="docs/screenshots/talk.png" width="200" alt="Answers with readings and a translation">
   <img src="docs/screenshots/modes.png" width="200" alt="The Proactive mode explained">
@@ -46,6 +48,7 @@ locked, and a fully offline package for PCs.
 - Menus and translations in 12 languages.
 
 **Voice**
+- Listens with [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), on your device: always in the Android app and the PC version, and on the website after one download of 41 MB (Settings).
 - Four modes: **Tap**, **Hold**, **Hands-free**, and **Proactive** (it asks you something when you stay quiet).
 - The Android app also works with the screen off (Volume Down in Tap and Hold).
 - Read aloud, adjustable speed, save an answer as MP3 (in a browser, only with an API or local voice).
@@ -65,7 +68,7 @@ locked, and a fully offline package for PCs.
 ## Usage guide
 
 1. Open https://nihonic.com, or install `nihonic.apk` from the [release](https://github.com/PacifAIst/nihonic/releases/latest) (Android 7 and newer).
-2. Menu ☰: choose your language, level and tone.
+2. The first page shows how it works. It comes back with **FAQ** in the menu ☰, where you also choose your language, level and tone.
 3. Tap an example sentence, write in the box, or press the red button and talk.
 4. Read the correction. Under an answer: translation, read aloud, copy, MP3.
 5. The hand (or brain) button at the bottom left changes the voice mode.
@@ -150,10 +153,10 @@ To build, first run `node web/build.mjs --pc` and `python3 pc/pack.py parts part
 Android 7 and newer, 64-bit and 32-bit. A script installs and uses every change of the app on emulators with Android 11, 13 and 14,
 and on request on all from 7 to 16. The newest pictures and reports are in the branch `results`.
 
-To build it: `npm install`, `node web/build.mjs --app`, `android/fetch.sh parts` (the speech engine, 750 MB once), then
+To build it: `npm install`, `node web/build.mjs --app`, `android/fetch.sh parts` (builds the speech engine, needs Rust and the NDK), then
 `android/build.sh`, which needs javac, aapt2, d8, apksigner and the files named at its top. No Gradle.
 
-`android/core` has no Android in it and is tested on a PC, with real audio: `java ... CoreTest <models> <folder with 1.wav, 2.wav...>`
+`android/core` has no Android in it and is tested on a PC, with real audio: `java -Djava.library.path=ears/target/release ... CoreTest <models> <folder with 1.wav, 2.wav...>`
 
 ## Support
 

@@ -23,20 +23,20 @@ OTHER TERMS
 There is a commercial licence for schools and companies that can't or don't want to follow the AGPL: COMMERCIAL.md.
 
 
-PARTS BY OTHER PEOPLE (Android voice engine)
+PARTS BY OTHER PEOPLE (speech recognition: Android, offline package and website)
+
+TinyASR, engine (ears/tinyasr) and model       Copyright its authors, Telegram Apache-2.0
+    https://github.com/dkaraush/tinyasr          https://huggingface.co/TelegramMessenger/TinyASR
+    Unchanged. Trained mostly on YODAS v3 (ESPnet), CC BY 3.0: https://huggingface.co/datasets/espnet/yodas3
+Silero VAD                                     Silero Team                     MIT
+    https://github.com/snakers4/silero-vad
+jni-sys (Android only)                         its authors                     MIT or Apache-2.0
+
+
+PARTS BY OTHER PEOPLE (offline package for PCs, besides TinyASR and Silero VAD)
 
 sherpa-onnx 2.0.4, with ONNX Runtime inside    Copyright Xiaomi Corporation    Apache-2.0
     https://github.com/k2-fsa/sherpa-onnx
-ReazonSpeech Zipformer, 2024-08-01             Reazon Human Interaction Lab    Apache-2.0
-    https://github.com/reazon-research/ReazonSpeech
-vosk-model-small-ja-0.22                       Alpha Cephei Inc.               Apache-2.0
-    https://alphacephei.com/vosk/models
-Silero VAD                                     Silero Team                     MIT
-    https://github.com/snakers4/silero-vad
-
-
-PARTS BY OTHER PEOPLE (offline package for PCs, besides sherpa-onnx, ReazonSpeech and Silero VAD)
-
 Supertonic 3, the voices                       Copyright Supertone Inc.        BigScience Open RAIL-M
     https://huggingface.co/Supertone/supertonic-3
     Whoever uses or passes on this model has to keep to the restrictions in paragraph 5 and attachment A of its licence:
@@ -63,6 +63,6 @@ Taken from jmdict-simplified 3.6.2 by Dmitry Shpika. The packed file and the sma
     https://github.com/scriptin/jmdict-simplified
 
 
-SAMPLE RECORDING (android/voicetest/sample.wav)
+SAMPLE RECORDING (android/sample.wav)
 
 Synthetic speech, made with Open JTalk and the voice "NIT ATR503 M001", Nagoya Institute of Technology, CC BY 3.0.

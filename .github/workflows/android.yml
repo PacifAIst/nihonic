@@ -78,12 +78,14 @@ jobs:
   # The newest results, in a branch of their own.
   results:
     needs: android
-    if: always() && github.ref == 'refs/heads/main'
+    if: always()
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
         with: { pattern: shots-*, path: shots, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: ears, path: shots/jniLibs }
       - run: |
           cd shots; git init -q -b results; git add .
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Results for ${GITHUB_SHA::7}"
