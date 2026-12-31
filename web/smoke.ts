@@ -30,7 +30,7 @@ const server = createServer(async (req, res) => {
     const r = await talk(new Request(url, { method: 'POST', headers: { origin: req.headers.origin ?? '' }, body: Buffer.concat(parts) }), [brain], { enter: async () => ({ left: 5 }), giveBack: async () => {}, closeDay: async () => {} });
     return res.writeHead(r.status, { 'content-type': 'application/json' }).end(await r.text());
   }
-  const file = req.url === '/' ? '/index.html' : req.url === '/privacy' ? '/privacy.html' : req.url!;
+  const file = req.url === '/' ? '/index.html' : req.url === '/privacy' ? '/privacy.html' : req.url!.split('?')[0]!;
   let body: Buffer;
   try { body = readFileSync('web/dist' + file); } catch { console.log('missing', file); return res.writeHead(404).end(); }
   res.writeHead(200, { ...headers, 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);

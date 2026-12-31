@@ -64,8 +64,11 @@ if (app || pc) {
   for (const f of ['ears.js', 'tiny.js']) { files.push(f); bytes.set(f, await readFile(out(f))); }
   for (const [name, b] of bytes) hash.update(name).update(b);
   for (const f of (await readdir(at('lang'))).sort()) hash.update(await readFile(at(`lang/${f}`)));
+  const version = hash.digest('hex').slice(0, 12);
+  // A new address with every version, or browsers and Cloudflare go on with the old files.
+  for (const f of ['index.html', 'privacy.html']) await writeFile(out(f), (await readFile(out(f), 'utf8')).replace(/(["/])(app\.(?:js|css))"/g, `$1$2?${version}"`));
   const shell = files.filter(f => !/512|mp3/.test(f)).map(f => f === 'index.html' ? '/' : '/' + f.replace(/\.html$/, ''));
-  const worker = (await readFile(at('src/sw.js'), 'utf8')).replace("'VERSION'", JSON.stringify(hash.digest('hex').slice(0, 12))).replace("['FILES']", JSON.stringify(shell)).replace("'DICT'", JSON.stringify(meta.date));
+  const worker = (await readFile(at('src/sw.js'), 'utf8')).replace("'VERSION'", JSON.stringify(version)).replace("['FILES']", JSON.stringify(shell)).replace("'DICT'", JSON.stringify(meta.date));
   await writeFile(out('sw.js'), worker);
 }
 const first = ['index.html', 'app.css', 'app.js', 'icon.svg'].reduce((n, f) => n + gz(f), 0);

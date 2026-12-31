@@ -3,7 +3,7 @@
 /* Keeps the page, its languages and what was looked up in the dictionary on the device, so that they work without a network.
    Never what people write. */
 const NAME = 'nihonic-' + 'VERSION', DICT = 'dict-' + 'DICT', FILES = ['FILES'];
-addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES))); });
+addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n !== NAME && n !== DICT && !n.startsWith('tiny-')).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
   const u = new URL(e.request.url), dict = u.pathname.startsWith('/dict/');

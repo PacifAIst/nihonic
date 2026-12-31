@@ -9,7 +9,7 @@ const waiting = new Map<number, [(x: any) => void, (e: Error) => void]>();
 
 function ask(what: string, pcm?: Slice): Promise<any> {
   if (!worker) {
-    worker = new Worker('/tiny.js');
+    worker = new Worker(`/tiny.js?${globalThis.TINY.version}`);
     worker.onmessage = ({ data }) => {
       if (data.part) return progress?.(data.part);
       const [yes, no] = waiting.get(data.id) ?? [];
