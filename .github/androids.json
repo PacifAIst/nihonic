@@ -1,6 +1,6 @@
 [
-  {"api": 24, "target": "default", "ram": "2048M", "name": "7"},
-  {"api": 26, "target": "default", "ram": "1024M", "name": "8 with 1 GB"},
+  {"api": 24, "target": "default", "ram": "2048M", "name": "7", "always": true},
+  {"api": 26, "target": "default", "ram": "1024M", "name": "8 with 1 GB", "always": true},
   {"api": 28, "target": "default", "ram": "2048M", "name": "9"},
   {"api": 30, "target": "google_apis", "ram": "2048M", "name": "11", "always": true},
   {"api": 31, "target": "google_apis", "ram": "3072M", "name": "12"},
