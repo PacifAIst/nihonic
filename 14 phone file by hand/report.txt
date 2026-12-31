@@ -1,0 +1,19 @@
+08:24:19 sdk_gphone64_x86_64 Android 14 x86_64,arm64-v8a MemTotal:        4016524 kB
+08:24:31 screen: ['Web View', 'Home', 'Your connection to this site is not secure', '10.0.2.2:8000/nihonic.apk', 'Switch or close tabs', 'More options', 'File might be harmful', 'Do you want to download nihonic.apk anyway?', 'Cancel', 'Download anyway']
+08:24:31 tap Download anyway
+08:24:37 screen: ['Web View', 'Home', 'Your connection to this site is not secure', '10.0.2.2:8000/nihonic.apk', 'Switch or close tabs', 'More options', 'File downloaded', '(56.62 MB) 10.0.2.2:8000', 'Open']
+08:24:56 tap Open
+08:25:02 screen: ['Web View', 'Home', 'Your connection to this site is not secure', '10.0.2.2:8000/nihonic.apk', 'Switch or close tabs', 'More options']
+08:25:24 screen: ['Thu, Dec 31', 'Home', 'Phone', 'Messages', 'Play Store', 'Chrome', 'Camera', 'Search', 'Google app', 'Voice search', 'Google Lens']
+08:25:50 open the downloads
+08:26:04 screen: ['Sounds', 'For your security, your phone currently isn’t allowed to install unknown apps from this source. You can change this in Settings.', 'Cancel', 'Settings']
+08:26:29 open the downloads
+08:27:03 open the downloads
+08:27:36 open the downloads
+08:28:09 open the downloads
+08:28:43 open the downloads
+08:29:16 open the downloads
+08:29:49 open the downloads
+08:30:22 open the downloads
+08:30:56 open the downloads
+08:31:22 FAIL installed

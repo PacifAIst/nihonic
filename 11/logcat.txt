@@ -1,0 +1,175 @@
+12-31 08:24:14.277  1137  2328 I anhw    : Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-31 08:24:16.366  3268  3310 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-31 08:24:17.347   491   548 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~xMOy8hpvfi4oONKvIMNqhg==/io.github.pacifaist.kaiwa-U8Zb8-bxfCHEXg8oYK30sA==/base.apk pkg=io.github.pacifaist.kaiwa isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~xMOy8hpvfi4oONKvIMNqhg==/io.github.pacifaist.kaiwa-U8Zb8-bxfCHEXg8oYK30sA==/oat classLoaderContext=PCL[]{}
+12-31 08:24:17.349   421   429 V installd: DexInv: --- BEGIN '/data/app/~~xMOy8hpvfi4oONKvIMNqhg==/io.github.pacifaist.kaiwa-U8Zb8-bxfCHEXg8oYK30sA==/base.apk' ---
+12-31 08:24:17.869  3441  3441 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~xMOy8hpvfi4oONKvIMNqhg==/io.github.pacifaist.kaiwa-U8Zb8-bxfCHEXg8oYK30sA== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-31 08:24:18.796   421   429 V installd: DexInv: --- END '/data/app/~~xMOy8hpvfi4oONKvIMNqhg==/io.github.pacifaist.kaiwa-U8Zb8-bxfCHEXg8oYK30sA==/base.apk' (success) ---
+12-31 08:24:19.019  1630  1630 I MediaProvider: Invalidating LocalCallingIdentity cache for package io.github.pacifaist.kaiwa. Reason: package android.intent.action.PACKAGE_ADDED
+12-31 08:24:19.025  1624  1624 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 (has extras) }
+12-31 08:24:19.026   685   685 D AvrcpMediaPlayerList: Name of package changed: io.github.pacifaist.kaiwa
+12-31 08:24:19.041  1137  2278 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-31 08:24:19.042  1137  2390 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-31 08:24:19.059  1382  1563 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-31 08:24:19.060  1382  2827 I FontsPackageChangeOp: Package io.github.pacifaist.kaiwa has no metadata
+12-31 08:24:19.079  1382  1563 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://VMXUmKFhw8uboKBe9Xh9K2irdFx1uBs372_ZkTNEdlm9QRYLEFBiZCqKjAUh_hRHCadtYQsw8UvxWCW9qY0K6w==@io.github.pacifaist.kaiwa/ was not found. Marking affiliation data as stale...
+12-31 08:24:24.860  4046  4085 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-31 08:24:24.940  4045  4045 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:24.954  4045  4045 I AndroidRuntime: Using default boot image
+12-31 08:24:24.954  4045  4045 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:24:25.122  4045  4045 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:24:25.137  4045  4045 D AndroidRuntime: Shutting down VM
+12-31 08:24:25.279  4201  4226 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-31 08:24:25.684  4309  4309 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:25.685  4309  4309 I AndroidRuntime: Using default boot image
+12-31 08:24:25.685  4309  4309 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:24:25.808  4309  4309 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-31 08:24:25.811  4309  4309 D AndroidRuntime: Shutting down VM
+12-31 08:24:25.868   491   531 I ActivityManager: Start proc 4349:com.android.chrome/u0a131 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-31 08:24:26.272   491  3434 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:24:26.389   491   531 I ActivityManager: Start proc 4521:io.github.pacifaist.kaiwa/u0a167 for pre-top-activity {io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity}
+12-31 08:24:26.422  4483  4483 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-31 08:24:26.672   491   531 I ActivityManager: Start proc 4569:com.google.android.webview:webview_service/u0a144 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-31 08:24:26.707  4521  4521 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/io.github.pacifaist.kaiwa/cache/WebView/Crashpad: No such file or directory (2)
+12-31 08:24:26.722  4521  4521 I TetheringManager: registerTetheringEventCallback:io.github.pacifaist.kaiwa
+12-31 08:24:26.745  4521  4589 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
+12-31 08:24:26.754   491   531 I ActivityManager: Start proc 4622:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.pacifaist.kaiwa/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 08:24:26.832  4521  4521 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-31 08:24:26.835  4521  4521 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-31 08:24:27.114   491   529 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.pacifaist.kaiwa/11/io.github.pacifaist.nihonic.voice.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-31 08:24:27.221   491   529 I ActivityTaskManager: Displayed io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity: +832ms
+12-31 08:24:27.655  4521  4521 I chromium: [INFO:CONSOLE(6)] "The key "interactive-widget" is not recognized and ignored.", source: https://appassets.androidplatform.net/ (6)
+12-31 08:24:27.671  4521  4521 I TextToSpeech: Connected to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-31 08:24:27.729  4521  4803 I TextToSpeech: Set up connection to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-31 08:24:28.547   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:24:28.548   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:24:28.561   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:24:28.561   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:24:28.567   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:24:28.567   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:24:29.654  4882  4921 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-31 08:24:30.472   491  3813 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-31 08:24:30.472   491   530 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-31 08:24:30.472   491   530 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-31 08:24:30.472   491   530 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-31 08:24:30.472   491   530 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-31 08:24:30.472   491   530 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-31 08:24:32.621   422  4513 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/io.github.pacifaist.kaiwa/11/io.github.pacifaist.nihonic.voice.MainActivity/raw_traces/1798705472394031938.perfetto_trace.pb
+12-31 08:24:35.436  5352  5384 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-31 08:24:36.776  5479  5479 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-31 08:24:37.008  5513  5540 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-31 08:24:38.347  5736  5736 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:38.354  5736  5736 I AndroidRuntime: Using default boot image
+12-31 08:24:38.354  5736  5736 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:24:38.607  5736  5736 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 08:24:39.754  5736  5736 D AndroidRuntime: Shutting down VM
+12-31 08:24:43.522  4521  4521 I chromium: [INFO:CONSOLE(6)] "The key "interactive-widget" is not recognized and ignored.", source: https://appassets.androidplatform.net/ (6)
+12-31 08:24:50.680   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:24:50.681   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:24:50.686   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:24:50.687   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:24:50.687   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:24:50.687   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:24:56.267  4622  4671 I chromium: [INFO:audio_latency.cc(143)] audioHardwareBufferSize = 2048
+12-31 08:24:59.585  5953  5953 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:59.590  5953  5953 I AndroidRuntime: Using default boot image
+12-31 08:24:59.590  5953  5953 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:24:59.687  5953  5953 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:24:59.696  5953  5953 D AndroidRuntime: Shutting down VM
+12-31 08:25:12.611  6021  6061 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-31 08:26:17.726  6331  6331 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:26:17.727  6331  6331 I AndroidRuntime: Using default boot image
+12-31 08:26:17.727  6331  6331 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:26:17.773  6331  6331 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:26:17.782  6331  6331 D AndroidRuntime: Shutting down VM
+12-31 08:26:17.799  4521  4521 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-31 08:26:17.818   491   530 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
+12-31 08:26:17.843  4521  4521 I TextToSpeech: Connected to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-31 08:26:17.853  4521  4803 I TextToSpeech: Set up connection to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-31 08:26:20.379  6370  6370 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:26:20.380  6370  6370 I AndroidRuntime: Using default boot image
+12-31 08:26:20.380  6370  6370 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:26:20.423  6370  6370 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:26:20.432  6370  6370 D AndroidRuntime: Shutting down VM
+12-31 08:26:21.860   491   777 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:26:24.588   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:26:24.589   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:26:24.592   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:26:24.593   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:26:24.595   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:26:24.595   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:26:25.942  6400  6400 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:26:25.943  6400  6400 I AndroidRuntime: Using default boot image
+12-31 08:26:25.943  6400  6400 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:26:25.987  6400  6400 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:26:25.992  6400  6400 D AndroidRuntime: Shutting down VM
+12-31 08:26:26.099   491  1704 D MediaSessionService: Media button session is changed to io.github.pacifaist.kaiwa/Nihonic (userId=0)
+12-31 08:26:26.106   685   685 I AvrcpMediaPlayerList: Adding wrapped media player: io.github.pacifaist.kaiwa at key: 1
+12-31 08:26:26.106   685   685 I AvrcpMediaPlayerList: onMediaKeyEventSessionChanged: token=io.github.pacifaist.kaiwa
+12-31 08:26:26.111   703   912 D vol.VolumeDialogControl: onRemoteUpdate: Nihonic: 50 of 100
+12-31 08:26:26.116   685   685 D AvrcpMediaPlayerList: setActivePlayer(): setting player to io.github.pacifaist.kaiwa
+12-31 08:26:26.120   685   685 D AvrcpMediaPlayerList: onActiveSessionsChanged: controller: io.github.pacifaist.kaiwa
+12-31 08:26:26.120   685   685 D AvrcpMediaPlayerList: Already have a controller for the player: io.github.pacifaist.kaiwa, updating instead
+12-31 08:26:29.774   491   586 D MediaSessionService: Adjusting io.github.pacifaist.kaiwa/Nihonic (userId=0) by -1. flags=4608, suggestedStream=-2147483648, preferSuggestedStream=false
+12-31 08:26:29.775   703   912 D vol.VolumeDialogControl: onRemoteUpdate: Nihonic: 49 of 100
+12-31 08:26:30.776   703   912 D vol.VolumeDialogControl: onRemoteUpdate: Nihonic: 50 of 100
+12-31 08:26:34.809   491   586 D MediaSessionService: Adjusting io.github.pacifaist.kaiwa/Nihonic (userId=0) by 0. flags=4608, suggestedStream=-2147483648, preferSuggestedStream=false
+12-31 08:26:36.372  6432  6432 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:26:36.373  6432  6432 I AndroidRuntime: Using default boot image
+12-31 08:26:36.373  6432  6432 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:26:36.416  6432  6432 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:26:36.424  6432  6432 D AndroidRuntime: Shutting down VM
+12-31 08:26:36.437   491   530 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
+12-31 08:26:36.450   685   685 W AvrcpMediaPlayerWrapper: The session was destroyed io.github.pacifaist.kaiwa
+12-31 08:26:36.450   685   685 D AvrcpMediaPlayerList: sessionUpdatedCallback(): packageName: io.github.pacifaist.kaiwa
+12-31 08:26:36.450   685   685 D AvrcpMediaPlayerList: Removing media player io.github.pacifaist.kaiwa
+12-31 08:26:36.450   685   685 D AvrcpMediaPlayerList: io.github.pacifaist.kaiwa doesn't have a browse service. Recycle player ID.
+12-31 08:26:36.882  6458  6458 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:26:36.883  6458  6458 I AndroidRuntime: Using default boot image
+12-31 08:26:36.883  6458  6458 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:26:36.925  6458  6458 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:26:36.931  6458  6458 D AndroidRuntime: Shutting down VM
+12-31 08:26:38.353   491   774 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:26:40.679  6505  6505 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:26:40.680  6505  6505 I AndroidRuntime: Using default boot image
+12-31 08:26:40.680  6505  6505 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:26:40.725  6505  6505 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:26:40.727  6505  6505 D AndroidRuntime: Shutting down VM
+12-31 08:26:40.808   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:26:40.808   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:26:40.814   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:26:40.814   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:26:40.816   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:26:40.816   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:27:06.655  6530  6530 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:27:06.656  6530  6530 I AndroidRuntime: Using default boot image
+12-31 08:27:06.656  6530  6530 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:27:06.700  6530  6530 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:27:06.704  6530  6530 D AndroidRuntime: Shutting down VM
+12-31 08:27:06.729   491  1263 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
+12-31 08:27:07.185  6555  6555 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:27:07.186  6555  6555 I AndroidRuntime: Using default boot image
+12-31 08:27:07.186  6555  6555 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:27:07.230  6555  6555 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:27:07.234  6555  6555 D AndroidRuntime: Shutting down VM
+12-31 08:27:08.655   491   774 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:27:11.190  4521  4521 I chromium: [INFO:CONSOLE(6)] "The key "interactive-widget" is not recognized and ignored.", source: https://appassets.androidplatform.net/ (6)
+12-31 08:27:11.419   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:27:11.419   491   491 D NotificationService: 0|io.github.pacifaist.kaiwa|1|null|10167: granting content://settings/system/notification_sound
+12-31 08:27:11.422   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:27:11.422   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:27:11.425   703   703 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:27:11.425   703   703 D InterruptionStateProvider: No heads up: unimportant notification: 0|io.github.pacifaist.kaiwa|1|null|10167
+12-31 08:27:15.513  1630  1649 I MediaProvider: Using lower FS for /storage/emulated/0/Download/nihonic-chats.md
+12-31 08:27:15.780  1630  1649 I MediaProvider: Using lower FS for /storage/emulated/0/Download/nihonic-2026-12-31-08-24-2.mp3
+12-31 08:27:15.912   491  1263 I ActivityTaskManager: START u0 {act=android.intent.action.PROCESS_TEXT typ=text/plain flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity (has extras)} from uid 0
+12-31 08:27:17.353  6621  6621 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:27:17.354  6621  6621 I AndroidRuntime: Using default boot image
+12-31 08:27:17.354  6621  6621 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:27:17.396  6621  6621 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:27:17.399  6621  6621 D AndroidRuntime: Shutting down VM
+12-31 08:27:19.942  6648  6648 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:27:19.943  6648  6648 I AndroidRuntime: Using default boot image
+12-31 08:27:19.943  6648  6648 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:27:19.985  6648  6648 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:27:19.988  6648  6648 D AndroidRuntime: Shutting down VM
+12-31 08:27:19.988   491   519 I ActivityTaskManager: moveTaskToBack: Task{afb787c #9 visible=true type=standard mode=fullscreen translucent=false A=10167:io.github.pacifaist.kaiwa U=0 StackId=9 sz=1}

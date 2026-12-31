@@ -1,0 +1,49 @@
+08:24:15 sdk_gphone_x86_64 Android 11 x86_64,x86,arm64-v8a,armeabi-v7a,armeabi MemTotal:        2028632 kB
+08:24:19 Performing Streamed Install
+Success
+08:24:20 ok   installed
+08:24:28 Starting: Intent { cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity
+TotalTime: 832
+WaitTime: 844
+Complete
+08:24:41 ok   the page is there
+08:24:41 Mozilla/5.0 (Linux; Android 11; sdk_gphone_x86_64 Build/RSR1.240422.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36
+08:24:41 ok   the first page
+08:24:44 ok   how it works is all there
+08:24:48 ok   an answer over the network
+08:24:50 ok   the dictionary knows the word that was touched
+08:24:50 ok   ready for the volume key
+08:24:51 ok   hands-free listens: Listening…
+08:24:56 ok   it hears a sentence and answers: もう一度ゆっくり話してください。
+08:25:00 ok   and listens again
+08:25:01 screen off for 70 seconds
+08:26:11 ok   still running after a minute with the screen off
+08:26:15 ok   a whole turn with the screen off
+08:26:18 ok   and it listens again
+08:26:18 ok   with the voice of a server, asked for once and then kept: 1
+08:26:25 ok   stop means stop
+08:26:26 ok   hold is ready
+08:26:30 volume key on /dev/input/event1
+08:26:37 ok   a turn with the volume key and the screen off
+08:26:41 ok   proactive
+08:26:41 ok   proactive listens
+08:26:56 ok   it asks something by itself with the screen off, after 14 s
+08:26:59 ok   and listens
+08:27:07 ok   it hears the answer to its question
+08:27:12 ok   and stops
+08:27:16 voices: ['Voice of this device', 'Voice HTM', 'Voice JAB', 'Voice JAC', 'Voice JAD', 'Voice HTM', 'Voice JAB', 'Voice JAC', 'Voice JAD']
+08:27:16 ok   saves a file
+08:27:16 nihonic-chats.md
+08:27:16 ok   saves an MP3
+08:27:16 total 40
+-rwx------ 1 u0_a164 u0_a164 26331 2026-12-31 08:27 nihonic-2026-12-31-08-24-2.mp3
+-rwx------ 1 u0_a164 u0_a164  1141 2026-12-31 08:27 nihonic-chats.md
+08:27:18 ok   text from another app
+08:27:20 still there. The page says false focus:  keyboard: mInputShown=false
+08:27:23 ok   back leaves the app: 4477720 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity
+08:27:24 ok   and takes the volume key back
+08:27:24 ok   no crash of ours
+08:27:24 ALL GOOD

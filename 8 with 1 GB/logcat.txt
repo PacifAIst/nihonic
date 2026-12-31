@@ -1,0 +1,70 @@
+12-31 08:24:11.191  1591  1662 I PackageManager.DexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/vmdl1628057026.tmp/base.apk pkg=io.github.pacifaist.kaiwa isa=x86_64 dexoptFlags=boot_complete,public target-filter=quicken oatDir=/data/app/vmdl1628057026.tmp/oat sharedLibraries=null
+12-31 08:24:11.299  1591  2795 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.pacifaist.kaiwa flg=0x4000010 (has extras) } to com.svox.pico/.VoiceDataInstallerReceiver
+12-31 08:24:11.315  1932  1932 D ImsResolver: maybeAddedImsService, packageName: io.github.pacifaist.kaiwa
+12-31 08:24:11.399  2880  2880 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:24:11.432  2880  2880 D AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+12-31 08:24:11.434  2880  2880 I AndroidRuntime: VM exiting with result code 0.
+12-31 08:24:11.540  2904  2904 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:24:11.587  2904  2904 D AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+12-31 08:24:11.590  2904  2904 I AndroidRuntime: VM exiting with result code 0.
+12-31 08:24:17.011  2935  2935 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:17.042  2935  2935 D AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+12-31 08:24:17.043  2935  2935 I AndroidRuntime: VM exiting with result code 0.
+12-31 08:24:17.132  2946  2946 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:17.163  2946  2946 D AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+12-31 08:24:17.166  2946  2946 I AndroidRuntime: VM exiting with result code 1.
+12-31 08:24:17.259  2959  2959 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:17.289  2959  2959 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 08:24:17.292  2959  2959 D AndroidRuntime: Shutting down VM
+12-31 08:24:17.380  2968  2968 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:17.414  2968  2968 D AndroidRuntime: Calling main entry com.android.commands.wm.Wm
+12-31 08:24:17.414  2968  2968 D AndroidRuntime: Shutting down VM
+12-31 08:24:17.504  2977  2977 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:17.536  2977  2977 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-31 08:24:17.537  2977  2977 D AndroidRuntime: Shutting down VM
+12-31 08:24:17.556  1591  2795 I ActivityManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:24:17.576  1591  2333 I ActivityManager: Start proc 2991:io.github.pacifaist.kaiwa/u0a65 for activity io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity
+12-31 08:24:18.599  2991  2991 E WebViewFactory: 	at io.github.pacifaist.nihonic.voice.Page$Web.<init>(Page.java:53)
+12-31 08:24:18.599  2991  2991 E WebViewFactory: 	at io.github.pacifaist.nihonic.voice.Page.<init>(Page.java:64)
+12-31 08:24:18.599  2991  2991 E WebViewFactory: 	at io.github.pacifaist.nihonic.voice.App.page(App.java:53)
+12-31 08:24:18.599  2991  2991 E WebViewFactory: 	at io.github.pacifaist.nihonic.voice.MainActivity.onCreate(MainActivity.java:61)
+12-31 08:24:18.599  2991  2991 E Nihonic : web view
+12-31 08:24:18.599  2991  2991 E Nihonic : android.util.AndroidRuntimeException: android.webkit.WebViewFactory$MissingWebViewPackageException: Failed to load WebView provider: No WebView installed
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebViewFactory.getProviderClass(WebViewFactory.java:438)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebViewFactory.getProvider(WebViewFactory.java:211)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebView.getFactory(WebView.java:2467)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebView.ensureProviderCreated(WebView.java:2462)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebView.setOverScrollMode(WebView.java:2527)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.view.View.<init>(View.java:4536)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.view.View.<init>(View.java:4668)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.view.ViewGroup.<init>(ViewGroup.java:597)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.widget.AbsoluteLayout.<init>(AbsoluteLayout.java:55)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebView.<init>(WebView.java:636)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebView.<init>(WebView.java:581)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebView.<init>(WebView.java:564)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebView.<init>(WebView.java:551)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebView.<init>(WebView.java:541)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at io.github.pacifaist.nihonic.voice.Page$Web.<init>(Page.java:53)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at io.github.pacifaist.nihonic.voice.Page.<init>(Page.java:64)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at io.github.pacifaist.nihonic.voice.App.page(App.java:53)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at io.github.pacifaist.nihonic.voice.MainActivity.onCreate(MainActivity.java:61)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.app.Activity.performCreate(Activity.java:6975)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1213)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2770)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2892)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.app.ActivityThread.-wrap11(Unknown Source:0)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1593)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.os.Handler.dispatchMessage(Handler.java:105)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.os.Looper.loop(Looper.java:164)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.app.ActivityThread.main(ActivityThread.java:6541)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at com.android.internal.os.Zygote$MethodAndArgsCaller.run(Zygote.java:240)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:767)
+12-31 08:24:18.599  2991  2991 E Nihonic : Caused by: android.webkit.WebViewFactory$MissingWebViewPackageException: Failed to load WebView provider: No WebView installed
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebViewFactory.getWebViewContextAndSetProvider(WebViewFactory.java:334)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	at android.webkit.WebViewFactory.getProviderClass(WebViewFactory.java:398)
+12-31 08:24:18.599  2991  2991 E Nihonic : 	... 29 more
+12-31 08:24:18.971  1591  1646 I ActivityManager: Displayed io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity: +1s405ms
+12-31 08:24:27.038  3035  3035 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:24:27.070  3035  3035 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 08:24:28.082  3035  3035 D AndroidRuntime: Shutting down VM

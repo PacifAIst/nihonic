@@ -1,0 +1,48 @@
+08:25:03 sdk_gphone64_x86_64 Android 13 x86_64 MemTotal:        4008348 kB
+08:25:07 Performing Streamed Install
+Success
+08:25:07 ok   installed
+08:25:15 Starting: Intent { cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity
+TotalTime: 909
+WaitTime: 918
+Complete
+08:25:35 ok   the page is there
+08:25:35 Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64 Build/TE1A.240213.009; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/109.0.5414.123 Mobile Safari/537.36
+08:25:35 ok   the first page
+08:25:40 ok   how it works is all there
+08:25:44 ok   an answer over the network
+08:25:48 ok   the dictionary knows the word that was touched
+08:25:50 ok   ready for the volume key
+08:25:54 ok   hands-free listens: Listening…
+08:25:59 ok   it hears a sentence and answers: もう一度ゆっくり話してください。
+08:26:03 ok   and listens again
+08:26:03 screen off for 70 seconds
+08:27:13 ok   still running after a minute with the screen off
+08:27:18 ok   a whole turn with the screen off
+08:27:21 ok   and it listens again
+08:27:21 ok   with the voice of a server, asked for once and then kept: 1
+08:27:27 ok   stop means stop
+08:27:28 ok   hold is ready
+08:27:31 volume key on /dev/input/event1
+08:28:02 ok   a turn with the volume key and the screen off
+08:28:06 ok   proactive
+08:28:06 ok   proactive listens
+08:28:21 ok   it asks something by itself with the screen off, after 14 s
+08:28:24 ok   and listens
+08:28:32 ok   it hears the answer to its question
+08:28:35 ok   and stops
+08:28:40 voices: ['Voice of this device', 'Voice HTM', 'Voice JAB', 'Voice JAC', 'Voice JAD', 'Voice HTM', 'Voice JAB', 'Voice JAC', 'Voice JAD']
+08:28:40 ok   saves a file
+08:28:40 nihonic-chats.md
+08:28:40 ok   saves an MP3
+08:28:40 total 40
+-rwxrwx--- 1 u0_a166 media_rw 25728 2026-12-31 08:28 nihonic-2026-12-31-08-25-2.mp3
+-rwxrwx--- 1 u0_a166 media_rw  1141 2026-12-31 08:28 nihonic-chats.md
+08:28:41 ok   text from another app
+08:28:44 ok   back leaves the app: 2f18be u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity
+08:28:45 ok   and takes the volume key back
+08:28:45 ok   no crash of ours
+08:28:45 ALL GOOD

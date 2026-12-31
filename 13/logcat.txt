@@ -1,0 +1,170 @@
+12-31 08:25:06.827   484   542 W ziparchive: Unable to open '/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/base.dm': No such file or directory
+12-31 08:25:06.827   484   542 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/base.apk pkg=io.github.pacifaist.kaiwa isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/oat classLoaderContext=PCL[]{}
+12-31 08:25:06.828   420   638 V installd: DexInv: --- BEGIN '/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/base.apk' ---
+12-31 08:25:06.828   420   638 V installd: Running /apex/com.android.art/bin/dex2oat64 in=base.apk out=/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/oat/x86_64/base.odex
+12-31 08:25:06.851  3363  3363 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=8 --zip-location=base.apk --oat-fd=9 --oat-location=/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/oat/x86_64/base.odex --input-vdex-fd=-1 --output-vdex-fd=10 --swap-fd=11 --classpath-dir=/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA== --class-loader-context=PCL[]{} --compact-dex-level=none --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m
+12-31 08:25:06.851  3363  3363 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --input-vdex-fd=-1 --output-vdex-fd=10 --classpath-dir=/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA== --class-loader-context=PCL[]{} --compact-dex-level=none --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info
+12-31 08:25:06.914   420   638 V installd: DexInv: --- END '/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/base.apk' (success) ---
+12-31 08:25:06.921   484   542 V BackupManagerService: [UserID:0] restoreAtInstall pkg=io.github.pacifaist.kaiwa token=1 restoreSet=0
+12-31 08:25:07.677   484   741 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='io.github.pacifaist.kaiwa'}
+12-31 08:25:07.683   953   953 D MediaPlayerList: Name of package changed: io.github.pacifaist.kaiwa
+12-31 08:25:07.689   972   972 D CarrierSvcBindHelper: onPackageAdded: io.github.pacifaist.kaiwa
+12-31 08:25:07.703   972   972 D ImsResolver: maybeAddedImsService, packageName: io.github.pacifaist.kaiwa
+12-31 08:25:07.947   953   953 D MediaPlayerList: Name of package changed: io.github.pacifaist.kaiwa
+12-31 08:25:07.950   972   972 D CarrierSvcBindHelper: onPackageModified: io.github.pacifaist.kaiwa
+12-31 08:25:07.951   972   972 D ImsResolver: maybeAddedImsService, packageName: io.github.pacifaist.kaiwa
+12-31 08:25:08.103   484  1562 W BackupTransportManager: Package io.github.pacifaist.kaiwa enabled setting: 0
+12-31 08:25:08.327  1050  2775 I FontLog : Package io.github.pacifaist.kaiwa has no metadata [CONTEXT service_id=132 ]
+12-31 08:25:08.376  1288  2861 I BlockstoreStorage: Clearing Blockstore Data for package io.github.pacifaist.kaiwa [CONTEXT service_id=258 ]
+12-31 08:25:10.703   484   519 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.texttospeech.TextToSpeechManagerService
+12-31 08:25:10.703   484   519 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.texttospeech.TextToSpeechManagerService took to complete: 0ms
+12-31 08:25:13.410  4035  4035 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:25:13.429  4035  4035 I AndroidRuntime: Using default boot image
+12-31 08:25:13.429  4035  4035 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:25:13.740  4035  4035 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-31 08:25:13.743  4035  4035 D AndroidRuntime: Shutting down VM
+12-31 08:25:13.748  4035  4072 I AndroidRuntime: NOTE: attach of thread 'binder:4035_2' failed
+12-31 08:25:14.671   484  2223 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:25:14.719  4177  4177 I pacifaist.kaiwa: Using CollectorTypeCC GC.
+12-31 08:25:14.719  4177  4177 W pacifaist.kaiwa: Unexpected CPU variant for x86: x86_64.
+12-31 08:25:14.719  4177  4177 W pacifaist.kaiwa: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-31 08:25:14.747   484   520 I ActivityManager: Start proc 4177:io.github.pacifaist.kaiwa/u0a174 for next-top-activity {io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity}
+12-31 08:25:14.786  4177  4177 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/lib/x86_64:/data/app/~~7Oq5eT2lqKQ145SH-Acfeg==/io.github.pacifaist.kaiwa-rP2xTnIFLEfHZKXYT139nA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.pacifaist.kaiwa
+12-31 08:25:14.795  4177  4177 V GraphicsEnvironment: ANGLE Developer option for 'io.github.pacifaist.kaiwa' set to: 'default'
+12-31 08:25:14.795  4177  4177 V GraphicsEnvironment: ANGLE GameManagerService for io.github.pacifaist.kaiwa: false
+12-31 08:25:14.874  4177  4177 W pacifaist.kaiwa: Entry not found
+12-31 08:25:14.907  4177  4214 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.pacifaist.kaiwa/app_webview/variations_seed_new"
+12-31 08:25:14.907  4177  4214 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.pacifaist.kaiwa/app_webview/variations_seed"
+12-31 08:25:14.929   484   520 I ActivityManager: Start proc 4224:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.pacifaist.kaiwa/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 08:25:14.940  4177  4219 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-31 08:25:15.120   484   520 I ActivityManager: Start proc 4255:com.google.android.webview:webview_apk/u0a124 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-31 08:25:15.154  4177  4177 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-31 08:25:15.155   484   830 D TextToSpeechManagerPerUserService: Trying to start connection to TTS engine: com.google.android.tts
+12-31 08:25:15.157  4177  4177 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-31 08:25:15.170   484   830 D TextToSpeechManagerPerUserService: Trying to start connection to TTS engine: com.google.android.tts
+12-31 08:25:15.265   484   830 D CoreBackPreview: Window{c4e045c u0 io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3c0da60, mPriority=-1}
+12-31 08:25:15.265   484   830 D CoreBackPreview: Window{c4e045c u0 io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1e66b19, mPriority=0}
+12-31 08:25:15.303  4224  4224 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-31 08:25:15.599   484   506 I ActivityTaskManager: Displayed io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity: +909ms
+12-31 08:25:15.630  1495  1495 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pacifaist.kaiwa fieldId=-1 fieldName=null extras=null}, false)
+12-31 08:25:15.636   484  2581 W InputManager-JNI: Input channel object '920598c Splash Screen io.github.pacifaist.kaiwa (client)' was disposed without first being removed with the input manager!
+12-31 08:25:15.777   484  4333 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.texttospeech.TextToSpeechManagerService
+12-31 08:25:15.777   484  4333 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.texttospeech.TextToSpeechManagerService took to complete: 0ms
+12-31 08:25:15.900  4255  4342 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-31 08:25:16.018  4255  4342 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-31 08:25:16.019  4255  4343 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-31 08:25:16.123   484   484 D TextToSpeechManagerPerUserService: Connected successfully to TTS engine: com.google.android.tts
+12-31 08:25:16.124   484   484 D TextToSpeechManagerPerUserService: Connected successfully to TTS engine: com.google.android.tts
+12-31 08:25:16.124  4177  4200 I TextToSpeech: Connected to TTS engine
+12-31 08:25:16.131  4177  4201 I TextToSpeech: Connected to TTS engine
+12-31 08:25:16.186  4255  4343 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-31 08:25:16.327  4177  4394 I TextToSpeech: Setting up the connection to TTS engine...
+12-31 08:25:16.509  4177  4403 I TextToSpeech: Setting up the connection to TTS engine...
+12-31 08:25:18.021  1551  1551 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [19] apps [time=18, reason=io.github.pacifaist.kaiwa is added]
+12-31 08:25:22.814  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 08:25:22.814  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 08:25:22.814  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.814  2655  2796 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.817  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 08:25:22.817  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 08:25:22.817  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.817  2655  2796 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.818  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 08:25:22.818  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 08:25:22.818  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.818  2655  2796 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.818  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 08:25:22.818  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 08:25:22.818  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.818  2655  2796 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.819  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 08:25:22.819  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 08:25:22.819  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.819  2655  2796 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.819  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 08:25:22.819  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 08:25:22.819  2655  2796 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 08:25:22.819  2655  2796 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 08:25:23.285  2655  4781 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@e8be52d
+12-31 08:25:33.022  5330  5330 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 08:25:33.028  5330  5330 I AndroidRuntime: Using default boot image
+12-31 08:25:33.028  5330  5330 I AndroidRuntime: Leaving lock profiling enabled
+12-31 08:25:33.220  5330  5330 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 08:25:33.444  4501  4501 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.507  5368  5368 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.574  5387  5387 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.621  5405  5405 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.675  5425  5425 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.733  5443  5443 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.785  5461  5461 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.821  5479  5479 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.879  5497  5497 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.955  5515  5515 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:33.993  5532  5532 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:34.044  5549  5549 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:34.115  5566  5566 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:34.181  5584  5584 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:34.260  5330  5330 D AndroidRuntime: Shutting down VM
+12-31 08:25:34.282  5602  5602 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:34.369  5625  5625 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:34.426  5642  5642 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:34.535  5659  5659 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:36.187  1021  1021 I ContentCaptureHelper: Setting logging level to DEBUG
+12-31 08:25:38.068  5869  5869 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:38.122  5887  5887 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:38.181  5904  5904 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:38.238  5923  5923 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:51.050  6542  6542 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:51.097  6559  6559 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:51.142  6576  6576 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:55.820  6678  6678 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:55.883  6696  6696 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:56.005  6713  6713 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:25:56.058  6730  6730 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 08:26:00.372  4224  4292 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 2116
+12-31 08:26:00.376  4177  4225 D pacifaist.kaiwa: PlayerBase::PlayerBase()
+12-31 08:26:29.620  1724  2343 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.r.run(PG:5)
+12-31 08:27:18.065  4177  4225 D pacifaist.kaiwa: PlayerBase::PlayerBase()
+12-31 08:27:21.101   484  3036 D TextToSpeechManagerPerUserService: Unbinding TTS engine: com.google.android.tts. Reason: client disconnection request
+12-31 08:27:21.102  4177  4177 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-31 08:27:21.103   484  3036 D TextToSpeechManagerPerUserService: Trying to start connection to TTS engine: com.google.android.tts
+12-31 08:27:21.104   484   484 W TextToSpeechManagerPerUserService: Disconnected from TTS engine
+12-31 08:27:21.104  4177  4188 I TextToSpeech: Disconnected from TTS engine
+12-31 08:27:21.105   484   484 D TextToSpeechManagerPerUserService: Connected successfully to TTS engine: com.google.android.tts
+12-31 08:27:21.105  4177  4188 I TextToSpeech: Connected to TTS engine
+12-31 08:27:21.110  4177  4403 I TextToSpeech: Setting up the connection to TTS engine...
+12-31 08:27:21.132   484   519 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
+12-31 08:27:21.276  1495  1495 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pacifaist.kaiwa fieldId=-1 fieldName=null extras=null}, false)
+12-31 08:27:24.286   484  2581 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:27:28.518   484   504 I MediaSessionStack: addSession to bottom of stack | record: io.github.pacifaist.kaiwa/Nihonic (userId=0)
+12-31 08:27:28.518   484   504 D MediaSessionService: Media button session is changed to io.github.pacifaist.kaiwa/Nihonic (userId=0)
+12-31 08:27:28.519   484   504 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: io.github.pacifaist.kaiwa/Nihonic (userId=0)
+12-31 08:27:28.526   762  1066 D vol.VolumeDialogControl: No routing session for io.github.pacifaist.kaiwa
+12-31 08:27:28.527   762  1066 D vol.VolumeDialogControl: No routing session for io.github.pacifaist.kaiwa
+12-31 08:27:28.527   762  1066 D vol.VolumeDialogControl: No routing session for io.github.pacifaist.kaiwa
+12-31 08:27:28.532   953   953 I MediaPlayerList: Adding wrapped media player: io.github.pacifaist.kaiwa at key: 2
+12-31 08:27:28.532   953   953 I MediaPlayerList: onMediaKeyEventSessionChanged: token=io.github.pacifaist.kaiwa
+12-31 08:27:28.532   953   953 D MediaPlayerList: setActivePlayer(): setting player to io.github.pacifaist.kaiwa
+12-31 08:27:28.533   762  1066 D vol.VolumeDialogControl: No routing session for io.github.pacifaist.kaiwa
+12-31 08:27:28.534   762  1066 D vol.VolumeDialogControl: No routing session for io.github.pacifaist.kaiwa
+12-31 08:27:28.535   953   953 D MediaPlayerList: onActiveSessionsChanged: controller: io.github.pacifaist.kaiwa
+12-31 08:27:28.535   953   953 D MediaPlayerList: Already have a controller for the player: io.github.pacifaist.kaiwa, updating instead
+12-31 08:27:31.612   484   592 D MediaSessionRecord: No routing session for io.github.pacifaist.kaiwa
+12-31 08:27:36.659   484   592 D MediaSessionRecord: No routing session for io.github.pacifaist.kaiwa
+12-31 08:28:02.467  4177  4225 D pacifaist.kaiwa: PlayerBase::PlayerBase()
+12-31 08:28:02.630   484  1592 I MediaSessionStack: removeSession | record: io.github.pacifaist.kaiwa/Nihonic (userId=0)
+12-31 08:28:02.630   953   953 W AudioMediaPlayerWrapper: The session was destroyed io.github.pacifaist.kaiwa
+12-31 08:28:02.631   953   953 D MediaPlayerList: sessionUpdatedCallback(): packageName: io.github.pacifaist.kaiwa
+12-31 08:28:02.632   953   953 D MediaPlayerList: Removing media player io.github.pacifaist.kaiwa
+12-31 08:28:02.632   953   953 D MediaPlayerList: io.github.pacifaist.kaiwa doesn't have a browse service. Recycle player ID.
+12-31 08:28:02.634   484   519 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
+12-31 08:28:02.650   762  1066 D vol.VolumeDialogControl: No routing session for io.github.pacifaist.kaiwa
+12-31 08:28:02.663  1495  1495 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pacifaist.kaiwa fieldId=-1 fieldName=null extras=null}, false)
+12-31 08:28:03.712   484   693 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:28:32.051   484   519 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
+12-31 08:28:32.061  1495  1495 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pacifaist.kaiwa fieldId=-1 fieldName=null extras=null}, false)
+12-31 08:28:33.103   484  1368 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity} from uid 0
+12-31 08:28:40.021  1610  5818 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic-chats.md. Uid: 10174
+12-31 08:28:40.226  1610  5818 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic-2026-12-31-08-25-2.mp3. Uid: 10174
+12-31 08:28:40.410   484  3030 I ActivityTaskManager: START u0 {act=android.intent.action.PROCESS_TEXT typ=text/plain flg=0x10000000 cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity (has extras)} from uid 0
+12-31 08:28:41.941   484  3035 I ActivityTaskManager: moveTaskToBack: Task{9c9831d #9 type=standard A=10174:io.github.pacifaist.kaiwa}

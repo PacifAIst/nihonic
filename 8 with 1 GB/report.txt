@@ -1,0 +1,14 @@
+08:24:10 Android SDK built for x86_64 Android 8.0.0 x86_64,x86 MemTotal:        1530892 kB
+08:24:15 Performing Streamed Install
+Success
+08:24:15 ok   installed
+08:24:22 Starting: Intent { cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity }
+Status: ok
+Activity: io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity
+ThisTime: 1405
+TotalTime: 1405
+WaitTime: 1416
+Complete
+08:24:28 ok   an old WebView gets an explanation
+08:24:28 ok   no crash of ours
+08:24:28 ALL GOOD

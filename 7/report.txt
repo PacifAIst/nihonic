@@ -1,0 +1,15 @@
+08:23:56 Android SDK built for x86_64 Android 7.0 x86_64,x86 MemTotal:        2050064 kB
+08:27:16 adb install hangs
+08:27:17 Performing Streamed Install
+Success
+08:27:17 ok   installed
+08:27:23 Starting: Intent { cmp=io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity }
+Status: ok
+Activity: io.github.pacifaist.kaiwa/io.github.pacifaist.nihonic.voice.MainActivity
+ThisTime: 431
+TotalTime: 431
+WaitTime: 433
+Complete
+08:27:29 ok   an old WebView gets an explanation
+08:27:29 ok   no crash of ours
+08:27:29 ALL GOOD

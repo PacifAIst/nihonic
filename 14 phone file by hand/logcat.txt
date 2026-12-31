@@ -1,0 +1,333 @@
+173 I MlBenchmarkInstaller: (REDACTED) COMMITTED Extra package name: %s
+12-31 08:30:24.416  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.416  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.417  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.419  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.420  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.422  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.422  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.422  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.422  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.422  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.423  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.424  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.424  5722  8150 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.435  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.436  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.436  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.436  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.436  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.436  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.438  5819  8198 I MlBenchmarkInstaller: (REDACTED) Intent: %s
+12-31 08:30:24.438  5819  8198 I MlBenchmarkInstaller: (REDACTED) COMMITTED Extra package name: %s
+12-31 08:30:24.441  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.441  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.441  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.441  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.441  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.442  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.443  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.444  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.444  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.444  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.444  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.444  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.444  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.444  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.444  5722  8155 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.445  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.445  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.446  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.446  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.446  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.446  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.446  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.446  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.447  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.447  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.447  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.447  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.447  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.447  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.447  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.447  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.448  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.448  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.448  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.448  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.448  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.449  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.449  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.449  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.449  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.449  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.449  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.450  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.450  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.451  5722  8156 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.455  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.456  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.456  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.456  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.456  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.456  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.456  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.456  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.456  5722  8193 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.462  5819  6834 I Pay     : (REDACTED) Wallet install state %s
+12-31 08:30:24.471  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.471  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.471  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.472  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.473  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.473  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.473  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.473  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.473  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.504  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.506  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.506  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.506  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.506  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.506  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.507  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.508  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.508  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.508  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.508  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.508  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.508  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.508  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.508  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.509  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.513  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.514  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.514  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.514  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.514  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.516  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.518  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.518  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.519  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.520  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.520  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.520  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.520  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.520  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.520  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.520  5722  8209 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.libraries.consentverifier#com.google.android.gms [CONTEXT service_id=204 ]
+12-31 08:30:24.520  5722  8209 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.libraries.consentverifier#com.google.android.gms
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.523  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.524  5722  8194 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.525  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.525  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.525  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.525  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.525  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:24.526  5722  8209 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-31 08:30:25.718  8221  8221 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:30:27.230   990   990 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+12-31 08:30:27.231   965   965 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-31 08:30:27.231   965   965 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-31 08:30:27.303  1490  1490 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-31 08:30:27.306  1490  8250 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-31 08:30:27.712   499   886 I ActivityTaskManager: START u0 {act=android.provider.action.MANAGE_DOCUMENT dat=content://com.android.providers.downloads.documents/... cmp=com.android.providers.downloads.ui/.TrampolineActivity} with LAUNCH_MULTIPLE from uid 10098 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:30:27.727   499   777 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=content://com.android.providers.downloads.documents/... typ=application/vnd.android.package-archive flg=0x3 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallStart (has extras)} with LAUNCH_MULTIPLE from uid 10082 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:30:27.742   499  1913 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=content://com.android.providers.downloads.documents/... typ=application/vnd.android.package-archive flg=0x2000001 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging (has extras)} with LAUNCH_MULTIPLE from uid 10084 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:30:27.763  1484  4851 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic.apk. Uid: 10082
+12-31 08:30:27.768  1484  4851 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic.apk. Uid: 10082
+12-31 08:30:27.770  5722  8209 I Fitness : (REDACTED) OnPackageChangedOperation got intent: %s
+12-31 08:30:27.776  1484  4851 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic.apk. Uid: 10082
+12-31 08:30:27.781   499   777 D CoreBackPreview: Window{e068d36 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a7d04c9, mPriority=0, mIsAnimationCallback=false}
+12-31 08:30:27.790  1484  4851 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic.apk. Uid: 10082
+12-31 08:30:27.793   797   827 V WindowManagerShell: onTransitionReady android.os.BinderProxy@d181134: {id=32 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{c215c9d u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xc0e81a3 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1}]}
+12-31 08:30:27.795   797   827 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=32 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{c215c9d u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xc0e81a3 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1}]}
+12-31 08:30:27.795   797   827 V WindowManagerShell: start default transition animation, info = {id=32 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{c215c9d u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xc0e81a3 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1}]}
+12-31 08:30:27.808   499   515 I ActivityTaskManager: Displayed com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging for user 0: +83ms
+12-31 08:30:27.809   499   515 V WindowManager:     info={id=32 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{c215c9d u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xd53b239 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1}]}
+12-31 08:30:27.871  5819  5868 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-31 08:30:28.072   797   827 V WindowManagerShell: Transition requested: android.os.BinderProxy@97d94ff TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW_DOWNLOADS flg=0x10080000 cmp=com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity } baseActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.files.FilesActivity} topActivity=ComponentInfo{com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult} origActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity} realActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.files.FilesActivity} numActivities=3 lastActiveTime=406283 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a1852cc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{b5d9915 com.android.packageinstaller.DeleteStagedFileOnResult} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 08:30:28.072   499  1472 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x2010001 cmp=com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult (has extras)} with LAUNCH_MULTIPLE from uid 10084 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:30:28.084   499   513 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x10000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10084 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:30:28.101   499   512 D CoreBackPreview: Window{1f3803c u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7a5e24b, mPriority=0, mIsAnimationCallback=false}
+12-31 08:30:28.107  4155  4155 I PackageInstaller: Multiple packages found for source uid 10082
+12-31 08:30:28.108  4155  4155 W PackageParser: Unknown element under <manifest>: queries at /data/app/vmdl1300649573.tmp/PackageInstaller Binary XML file line #22
+12-31 08:30:28.119   499   512 D CoreBackPreview: Window{a7d0541 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d479040, mPriority=0, mIsAnimationCallback=false}
+12-31 08:30:28.126   499   513 D CoreBackPreview: Window{fd01f72 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6ec1b79, mPriority=0, mIsAnimationCallback=false}
+12-31 08:30:28.143   797   827 V WindowManagerShell: onTransitionReady android.os.BinderProxy@97d94ff: {id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{f5c9e09 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x6bcc42a sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{6603337 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0x4a0821b sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{c215c9d u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xbddcfb8 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:30:28.143   797   827 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{f5c9e09 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x6bcc42a sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{6603337 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0x4a0821b sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{c215c9d u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xbddcfb8 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:30:28.144   797   827 V WindowManagerShell: start default transition animation, info = {id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{f5c9e09 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x6bcc42a sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{6603337 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0x4a0821b sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{c215c9d u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xbddcfb8 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:30:28.151   499   515 I ActivityTaskManager: Displayed com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity for user 0: +57ms
+12-31 08:30:28.152   499   515 V WindowManager: Sent Transition #33 createdAt=12-31 08:30:28.069 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW_DOWNLOADS flg=0x10080000 cmp=com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity } baseActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.files.FilesActivity} topActivity=ComponentInfo{com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult} origActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity} realActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.files.FilesActivity} numActivities=3 lastActiveTime=406283 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{22afe4e Task{589347f #9 type=standard A=10098:com.google.android.documentsui}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{13f2758 com.android.packageinstaller.DeleteStagedFileOnResult} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 08:30:28.152   499   515 V WindowManager:     info={id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{f5c9e09 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x89f635 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{6603337 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xa35706c sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{c215c9d u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xd53b239 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:30:28.176   499   513 D CoreBackPreview: Window{e068d36 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging}: Setting back callback null
+12-31 08:30:28.176   499   513 W InputManager-JNI: Input channel object 'e068d36 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging (client)' was disposed without first being removed with the input manager!
+12-31 08:30:33.817  8277  8277 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:30:37.246   990   990 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+12-31 08:30:37.251   965   965 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-31 08:30:37.251   965   965 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-31 08:30:37.297  1490  1490 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-31 08:30:37.298  1490  8251 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-31 08:30:37.760  5722  8313 I Fitness : (REDACTED) OnPackageChangedOperation got intent: %s
+12-31 08:30:37.783  5819  5819 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+12-31 08:30:38.883  8322  8322 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:30:43.914  8343  8343 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:30:48.942  8363  8363 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:30:53.985  8382  8382 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:30:55.355  5722  5722 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pseudonymous.service.START pkg=com.google.android.gms }
+12-31 08:30:55.960   499  1702 W ActivityTaskManager: callingPackage for (uid=2000, pid=8400) has no WPC
+12-31 08:30:55.965   499  1702 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW_DOWNLOADS flg=0x10000000 cmp=com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-31 08:30:55.972   797   827 V WindowManagerShell: onTransitionReady android.os.BinderProxy@ea8d5cd: {id=34 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{f5c9e09 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x67eddd0 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{6603337 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xa7a01c9 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:30:55.973   797   827 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=34 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{f5c9e09 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x67eddd0 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{6603337 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xa7a01c9 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:30:55.973   797   827 V WindowManagerShell: start default transition animation, info = {id=34 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{f5c9e09 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x67eddd0 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{6603337 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xa7a01c9 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:30:55.973   499   515 V WindowManager:     info={id=34 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{f5c9e09 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x89f635 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{6603337 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xa35706c sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:30:55.988   499  1915 W InputManager-JNI: Input channel object '1f3803c com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult (client)' was disposed without first being removed with the input manager!
+12-31 08:30:55.988   499  2516 D CoreBackPreview: Window{1f3803c u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult EXITING}: Setting back callback null
+12-31 08:30:56.038   499  3189 D CoreBackPreview: Window{a7d0541 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback null
+12-31 08:30:56.038   499  2932 W InputManager-JNI: Input channel object 'a7d0541 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (client)' was disposed without first being removed with the input manager!
+12-31 08:30:56.039   499  3189 W InputManager-JNI: Input channel object 'fd01f72 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (client)' was disposed without first being removed with the input manager!
+12-31 08:30:56.039   499  2932 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.google.android.packageinstaller
+12-31 08:30:57.647   499   720 E WifiStaIfaceAidlImpl: installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-31 08:30:59.047  8413  8413 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:31:01.051   499  1702 I ActivityTaskManager: START u0 {act=android.provider.action.MANAGE_DOCUMENT dat=content://com.android.providers.downloads.documents/... cmp=com.android.providers.downloads.ui/.TrampolineActivity} with LAUNCH_MULTIPLE from uid 10098 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:31:01.061   499  1702 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=content://com.android.providers.downloads.documents/... typ=application/vnd.android.package-archive flg=0x3 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallStart (has extras)} with LAUNCH_MULTIPLE from uid 10082 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:31:01.074   499  1702 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=content://com.android.providers.downloads.documents/... typ=application/vnd.android.package-archive flg=0x2000001 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging (has extras)} with LAUNCH_MULTIPLE from uid 10084 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:31:01.086  1484  4851 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic.apk. Uid: 10082
+12-31 08:31:01.093  1484  4851 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic.apk. Uid: 10082
+12-31 08:31:01.103  1484  4851 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic.apk. Uid: 10082
+12-31 08:31:01.106  1484  4851 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/nihonic.apk. Uid: 10082
+12-31 08:31:01.117   499  3189 D CoreBackPreview: Window{9864494 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@52cb5df, mPriority=0, mIsAnimationCallback=false}
+12-31 08:31:01.126   797   827 V WindowManagerShell: onTransitionReady android.os.BinderProxy@5d43b92: {id=35 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{a2dc085 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0x81b7e19 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1}]}
+12-31 08:31:01.126   797   827 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=35 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{a2dc085 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0x81b7e19 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1}]}
+12-31 08:31:01.127   797   827 V WindowManagerShell: start default transition animation, info = {id=35 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{a2dc085 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0x81b7e19 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1}]}
+12-31 08:31:01.128   499   515 I ActivityTaskManager: Displayed com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging for user 0: +76ms
+12-31 08:31:01.128   499   515 V WindowManager:     info={id=35 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{a2dc085 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xced922c sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1}]}
+12-31 08:31:01.318   797   827 V WindowManagerShell: Transition requested: android.os.BinderProxy@65ce2d5 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW_DOWNLOADS flg=0x10080000 cmp=com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity } baseActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.files.FilesActivity} topActivity=ComponentInfo{com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult} origActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity} realActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.files.FilesActivity} numActivities=3 lastActiveTime=439527 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@867aaea} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{53341db com.android.packageinstaller.DeleteStagedFileOnResult} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 08:31:01.319   499  3238 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x2010001 cmp=com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult (has extras)} with LAUNCH_MULTIPLE from uid 10084 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:31:01.327   499  1706 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x10000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10084 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 08:31:01.335   499  1706 D CoreBackPreview: Window{e6a8448 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6afa806, mPriority=0, mIsAnimationCallback=false}
+12-31 08:31:01.340  4155  4155 I PackageInstaller: Multiple packages found for source uid 10082
+12-31 08:31:01.341  4155  4155 W PackageParser: Unknown element under <manifest>: queries at /data/app/vmdl1711712615.tmp/PackageInstaller Binary XML file line #22
+12-31 08:31:01.355   499  3189 D CoreBackPreview: Window{b885c1d u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f35968c, mPriority=0, mIsAnimationCallback=false}
+12-31 08:31:01.369   499  1706 D CoreBackPreview: Window{44db1de u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9f7f1d5, mPriority=0, mIsAnimationCallback=false}
+12-31 08:31:01.374   499   515 I ActivityTaskManager: Displayed com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity for user 0: +50ms
+12-31 08:31:01.375   499   515 V WindowManager: Sent Transition #36 createdAt=12-31 08:31:01.313 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW_DOWNLOADS flg=0x10080000 cmp=com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity } baseActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.files.FilesActivity} topActivity=ComponentInfo{com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult} origActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity} realActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.files.FilesActivity} numActivities=3 lastActiveTime=439527 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{22afe4e Task{589347f #9 type=standard A=10098:com.google.android.documentsui}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{984b7b7 com.android.packageinstaller.DeleteStagedFileOnResult} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 08:31:01.375   499   515 V WindowManager:     info={id=36 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{729e565 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0x1d2d651 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{879d8e2 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xdeb8f78 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{a2dc085 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0xced922c sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:31:01.375   797   827 V WindowManagerShell: onTransitionReady android.os.BinderProxy@65ce2d5: {id=36 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{729e565 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0xf45f478 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{879d8e2 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xe15d751 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{a2dc085 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0x8d8bb6 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:31:01.376   797   827 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=36 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{729e565 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0xf45f478 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{879d8e2 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xe15d751 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{a2dc085 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0x8d8bb6 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:31:01.376   797   827 V WindowManagerShell: start default transition animation, info = {id=36 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{729e565 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity)/@0xf45f478 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=OPEN f=TRANSLUCENT|FILLS_TASK|NO_ANIMATION leash=Surface(name=ActivityRecord{879d8e2 u0 com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult)/@0xe15d751 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 320, 640) d=-1->0 r=-1->0:-1},{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{a2dc085 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging)/@0x8d8bb6 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-31 08:31:01.406   499  1702 D CoreBackPreview: Window{9864494 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging}: Setting back callback null
+12-31 08:31:01.406   499  1702 W InputManager-JNI: Input channel object '9864494 com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging (client)' was disposed without first being removed with the input manager!
+12-31 08:31:07.128  8452  8452 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:31:12.167  8472  8472 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 08:31:17.205  8491  8491 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
