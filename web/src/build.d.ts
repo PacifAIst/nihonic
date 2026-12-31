@@ -4,3 +4,5 @@
 declare var APP: boolean;
 declare var PC: boolean;
 declare var PLAY: boolean;
+/** TinyASR for the website: its files, their size, and a name that changes with them. */
+declare var TINY: { version: string; files: string[]; size: number };

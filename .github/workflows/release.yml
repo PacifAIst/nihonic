@@ -6,7 +6,7 @@ name: release
 # With the secrets KEYSTORE_BASE64, STORE_PASS and KEY_ALIAS, the app is signed with that key and is called
 # io.github.pacifaist.nihonic. Without them it gets the public test key and stays io.github.pacifaist.kaiwa.
 on:
-  workflow_dispatch: { inputs: { version: { description: "Version", default: v1.0, required: true } } }
+  workflow_dispatch: { inputs: { version: { description: "Version", default: v1.1, required: true } } }
   push: { tags: ["v*"], branches: [main], paths: [".github/workflows/release.yml"] }
 
 permissions: { contents: write }
@@ -25,8 +25,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/cache@v4
-        with: { path: parts, key: "parts-${{ hashFiles('android/fetch.sh') }}" }
-      - run: android/fetch.sh "$PWD/parts"
+        with: { path: parts, key: "ears-${{ hashFiles('android/fetch.sh', 'ears/**') }}" }
+      - run: |
+          rustup update stable --no-self-update; rustup default stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          [ -f parts/jniLibs/armeabi-v7a/libears.so ] || android/fetch.sh parts
       - run: npm ci && npm test && node web/build.mjs --app
       - name: Build and sign
         env:
@@ -37,7 +40,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' > /dev/null
           T=$ANDROID_HOME/build-tools/36.0.0; export PATH="$T:$PATH"
           export ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar R8_JAR=$T/lib/d8.jar
-          export SHERPA=$PWD/parts/sherpa JNILIBS=$PWD/parts/jniLibs MODELS=$PWD/parts/models
+          export JNILIBS=$PWD/parts/jniLibs MODELS=$PWD/parts/models
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             export KEYSTORE="$RUNNER_TEMP/release.jks" ID=io.github.pacifaist.nihonic

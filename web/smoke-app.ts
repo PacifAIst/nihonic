@@ -66,7 +66,13 @@ await p.goto('http://localhost:8791/');
 const answers = (n: number) => p.waitForFunction(k => document.querySelectorAll('.answer').length === k, n);
 const calls = (name: string) => p.evaluate(n => (window as any).calls.filter((c: [string]) => c[0] === n).map((c: [string, unknown]) => c[1]), name) as Promise<any[]>;
 const shot = (name: string) => p.screenshot({ path: `${OUT}/app-${name}.png` });
-await p.waitForSelector('.starter');
+// The first page. Android's back button closes it.
+await p.waitForSelector('.splash .hero');
+await shot('splash');
+assert.match(await p.locator('.ears').innerText(), /TinyASR, en tu móvil/);
+await p.locator('.splash .check').click();
+await p.evaluate(() => (window as any).nihonic('back'));
+await p.waitForSelector('.splash', { state: 'hidden' });
 assert.deepEqual([(await calls('ready')).length, await calls('arm')], [1, ['tap']]);
 
 // Tap: press, talk, press. The free AI answers through the website, and the phone reads it aloud.

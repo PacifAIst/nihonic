@@ -4,7 +4,7 @@
    Never what people write. */
 const NAME = 'nihonic-' + 'VERSION', DICT = 'dict-' + 'DICT', FILES = ['FILES'];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES))); });
-addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n !== NAME && n !== DICT).map(n => caches.delete(n)))).then(() => clients.claim())));
+addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n !== NAME && n !== DICT && !n.startsWith('tiny-')).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
   const u = new URL(e.request.url), dict = u.pathname.startsWith('/dict/');
   if (e.request.method !== 'GET' || u.origin !== location.origin || !dict && !u.pathname.startsWith('/lang/') && !FILES.includes(u.pathname)) return;

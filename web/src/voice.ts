@@ -2,6 +2,7 @@
 
 /** Ears and mouth: those of the browser, or those of the Android app, which also work with the screen off. */
 import { call, inApp, on, onPc, pc } from './native.ts';
+import { Mic } from './mic.ts';
 import { play, quiet } from './speaker.ts';
 
 /** think is hands-free too. Only the page knows that it asks something when it stays quiet. */
@@ -45,32 +46,20 @@ export interface Talker {
 
 interface Result { isFinal: boolean; 0: { transcript: string } }
 interface Recognizer {
-  lang: string; interimResults: boolean; continuous: boolean; processLocally?: boolean;
+  lang: string; interimResults: boolean; continuous: boolean;
   onresult: ((e: { results: ArrayLike<Result> }) => void) | null;
   onspeechstart: (() => void) | null; onspeechend: (() => void) | null;
   onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null;
   start(): void; stop(): void; abort(): void;
 }
-type Where = { langs: string[]; processLocally: boolean };
-interface RecognizerClass { new(): Recognizer; available?(o: Where): Promise<string>; install?(o: Where): Promise<boolean> }
+interface RecognizerClass { new(): Recognizer }
 const w = globalThis as unknown as { SpeechRecognition?: RecognizerClass; webkitSpeechRecognition?: RecognizerClass };
 const Class = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-const JAPANESE: Where = { langs: ['ja-JP'], processLocally: true };
-
-/** Whether this browser can write down Japanese without sending the sound away: yes, after a download, or no. */
-export async function local(): Promise<'yes' | 'download' | 'no'> {
-  // Only the two browsers that have it. In others, and in those made from Android's WebView, the mere question can end the page:
-  // nobody answers it, and Chromium takes that for an attack.
-  const brands = (navigator as { userAgentData?: { mobile: boolean; brands: { brand: string }[] } }).userAgentData;
-  if (inApp || onPc || !brands || brands.mobile || !brands.brands.some(b => /Google Chrome|Microsoft Edge/.test(b.brand))) return 'no';
-  try {
-    const s = await Class?.available?.(JAPANESE);
-    return s === 'available' ? 'yes' : s === 'downloadable' || s === 'downloading' ? 'download' : 'no';
-  } catch {
-    return 'no';
-  }
-}
-export const install = async () => { try { return await Class!.install!(JAPANESE); } catch { return false; } };
+const canListen = () => !!navigator.mediaDevices && 'AudioWorkletNode' in window;
+/** Whether this browser could run TinyASR. */
+export const tinyFits = () => !inApp && !onPc && canListen() && 'DecompressionStream' in window && 'caches' in window && typeof WebAssembly === 'object';
+/** Whether it is already on this device. */
+export const tinyHere = async () => { try { return tinyFits() && (await caches.keys()).includes(`tiny-${globalThis.TINY.version}`); } catch { return false; } };
 
 /** Some phones repeat in every result what the one before already said. */
 export function joined(results: ArrayLike<Result>): string {
@@ -86,7 +75,10 @@ export function joined(results: ArrayLike<Result>): string {
 const mouth = globalThis.speechSynthesis as SpeechSynthesis | undefined;
 
 class Browser implements Talker {
-  can = !!Class;
+  get can() { return !!Class || this.here(); }
+  /** TinyASR, if the person chose it. */
+  private mic: Mic | null = null;
+  private wants = 0;
   private ear: Recognizer | null = null;
   private silences = 0;
   private readonly to: Events;
@@ -97,7 +89,17 @@ class Browser implements Talker {
     mouth?.addEventListener?.('voiceschanged', () => to.voices());
   }
 
-  start(mode: Mode) { this.silences = 0; this.listen(mode); }
+  start(mode: Mode) {
+    this.silences = 0;
+    if (!this.here()) return this.listen(mode);
+    this.hush();
+    this.finish = () => this.mic?.finish();
+    if (this.mic) return void this.mic.start(mode);
+    const mine = ++this.wants;
+    this.to.state('loading');
+    // Its code comes only for those who use it.
+    void import('./tiny.ts').then(x => { this.mic = x.listener(this.to); if (mine === this.wants) void this.mic.start(mode); }, () => { this.to.state('idle'); this.to.trouble('service'); });
+  }
 
   private listen(mode: Mode) {
     if (this.ear || !Class) return;
@@ -119,7 +121,6 @@ class Browser implements Talker {
     r.lang = 'ja-JP';
     r.interimResults = true;
     r.continuous = ears(mode) !== 'free';
-    if (this.here()) r.processLocally = true;
     r.onresult = e => { if (this.ear === r) to.words(text = joined(e.results)); };
     r.onspeechstart = () => { if (this.ear === r) to.state('hearing'); };
     r.onspeechend = () => { if (this.ear === r) to.state('listening'); };
@@ -139,12 +140,14 @@ class Browser implements Talker {
   finish() { /* Set by listen(). */ }
 
   cancel() {
+    this.wants++;
+    if (this.mic?.on) return this.mic.cancel();
     const r = this.ear;
     this.ear = null;
     try { r?.abort(); } catch { /* It never started. */ }
-    if (r) this.to.state('idle');
+    if (r || this.here()) this.to.state('idle');
   }
-  pause() { this.cancel(); }
+  pause() { if (this.mic?.on) this.mic.pause(); else this.cancel(); }
 
   voices(): VoiceInfo[] {
     return (mouth?.getVoices() ?? []).filter(v => /^ja([-_]|$)/i.test(v.lang)).map(v => ({ id: v.voiceURI || v.name, name: v.name, local: v.localService }))
@@ -224,108 +227,25 @@ class App implements Talker {
 
 // ---- The offline package for PCs ----
 
-type Slice = Float32Array<ArrayBuffer>;
 /** The browser only lends its microphone. The launcher understands and speaks, without the internet. */
 class Pc implements Talker {
-  can = !!navigator.mediaDevices && 'AudioWorkletNode' in window;
+  can = canListen();
   private readonly to: Events;
+  private readonly mic: Mic;
   private list: VoiceInfo[] = [];
-  private mic: { close(): void } | null = null;
-  private later = 0;
-  private turn = 0;
   private speaking = 0;
-  /** What to do with the next tenth of a second, or null while nobody listens. */
-  private use: ((pcm: Slice) => void) | null = null;
-  private take: Slice[] = [];
   constructor(to: Events) {
     this.to = to;
+    this.mic = new Mic(to, { fresh: () => pc('fresh'), listen: x => pc('listen', x).then(r => r.json()), hear: x => pc('hear', x).then(r => r.json()).then((o: { text: string }) => o.text) });
     void pc('state').then(r => r.json()).then((o: { voices: number }) => {
       this.list = Array.from({ length: o.voices }, (_, i) => ({ id: String(i), name: `${i % 5 + 1} ${i < 5 ? '♀' : '♂'}`, local: true, quality: 1, engine: 'Supertonic' }));
       to.voices();
     }).catch(() => {});
   }
-
-  private async open() {
-    clearTimeout(this.later);
-    if (this.mic) return;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    const context = new AudioContext(), close = () => { for (const t of stream.getTracks()) t.stop(); void context.close().catch(() => {}); };
-    try {
-      await context.audioWorklet.addModule('/ears.js');
-      const node = new AudioWorkletNode(context, 'ears', { numberOfOutputs: 0 });
-      node.port.onmessage = e => this.use?.(e.data as Slice);
-      context.createMediaStreamSource(stream).connect(node);
-      if (context.state !== 'running') await context.resume();
-    } catch (e) {
-      close();
-      throw e;
-    }
-    this.mic = { close };
-  }
-  /** The microphone stays on for a minute, so that the next first syllable isn't lost. */
-  private rest() {
-    this.use = null;
-    clearTimeout(this.later);
-    this.later = setTimeout(() => this.close(), 60_000) as unknown as number;
-  }
-  private close() { clearTimeout(this.later); this.mic?.close(); this.mic = null; }
-
-  async start(mode: Mode) {
-    const mine = ++this.turn, free = ears(mode) === 'free', to = this.to, loud = (x: Slice) => to.level(Math.min(1, x.reduce((a, v) => Math.max(a, Math.abs(v)), 0) * 2));
-    this.hush();
-    this.take = [];
-    to.state('loading');
-    const fail = (e: unknown) => {
-      if (mine !== this.turn) return;
-      this.cancel();
-      to.trouble(/NotAllowed|NotFound|NotReadable|Security/.test((e as Error).name) ? 'blocked' : 'service');
-    };
-    try {
-      await Promise.all([this.open(), pc('fresh')]);
-    } catch (e) {
-      return fail(e);
-    }
-    if (mine !== this.turn) return this.use ? undefined : this.rest();
-    if (!free) {
-      to.state('hearing');
-      // Half a minute is enough for a sentence.
-      this.use = x => { loud(x); this.take.push(x); if (this.take.length > 300) this.finish(); };
-      return;
-    }
-    to.state('listening');
-    let hearing = false, busy = false, last = Date.now(), waiting: Slice[] = [];
-    this.use = x => {
-      loud(x);
-      waiting.push(x);
-      if (busy) return;
-      busy = true;
-      const all = new Blob(waiting);
-      waiting = [];
-      pc('listen', all).then(r => r.json()).then((o: { hearing: boolean; text?: string }) => {
-        busy = false;
-        if (mine !== this.turn) return;
-        if (o.text) { this.rest(); to.state('idle'); return to.heard(o.text); }
-        if (o.hearing) last = Date.now();
-        if (o.hearing !== hearing) { hearing = o.hearing; to.state(hearing ? 'hearing' : 'listening'); }
-        if (mode === 'free' && Date.now() - last > 300_000) { this.cancel(); to.trouble('silence'); }
-      }, fail);
-    };
-  }
-
-  finish() {
-    const mine = this.turn, to = this.to, pcm = new Blob(this.take);
-    // Let go before the microphone was ready.
-    if (!this.take.length) { this.cancel(); return to.trouble('nothing'); }
-    this.rest();
-    to.state('writing');
-    pc('hear', pcm).then(r => r.json()).then((o: { text: string }) => {
-      if (mine !== this.turn) return;
-      to.state('idle');
-      if (o.text) to.heard(o.text); else to.trouble('nothing');
-    }, () => { if (mine === this.turn) { this.cancel(); to.trouble('service'); } });
-  }
-  cancel() { this.turn++; this.use = null; this.close(); this.to.state('idle'); }
-  pause() { this.turn++; this.rest(); this.to.state('idle'); }
+  start(mode: Mode) { this.hush(); void this.mic.start(mode); }
+  finish() { this.mic.finish(); }
+  cancel() { this.mic.cancel(); }
+  pause() { this.mic.pause(); }
 
   say(text: string, voice: string, rate: number) {
     const mine = ++this.speaking;

@@ -1,7 +1,7 @@
 name: android
 
 on:
-  push: { branches: [main], paths: ["android/**", "web/src/**", "web/static/**", ".github/workflows/android.yml", ".github/androids.json"] }
+  push: { branches: [main, "v*"], paths: ["android/**", "ears/**", "web/src/**", "web/static/**", ".github/workflows/android.yml", ".github/androids.json"] }
   workflow_dispatch:
 
 permissions: { contents: read }
@@ -18,17 +18,23 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: actions/cache@v4
-        with: { path: parts, key: "parts-${{ hashFiles('android/fetch.sh') }}" }
-      - run: android/fetch.sh "$PWD/parts"
+        with: { path: parts, key: "ears-${{ hashFiles('android/fetch.sh', 'ears/**') }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
+      - name: TinyASR for phones
+        run: |
+          rustup update stable --no-self-update; rustup default stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          [ -f parts/jniLibs/x86_64/libears.so ] || android/fetch.sh parts
+      - uses: actions/upload-artifact@v4
+        with: { name: ears, path: parts/jniLibs }
       - run: npm ci && node web/build.mjs --app
       - name: Build with Google's own tools
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' > /dev/null
           T=$ANDROID_HOME/build-tools/36.0.0; export PATH="$T:$PATH"
           export ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar R8_JAR=$T/lib/d8.jar
-          export SHERPA=$PWD/parts/sherpa JNILIBS=$PWD/parts/jniLibs MODELS=$PWD/parts/models
+          export JNILIBS=$PWD/parts/jniLibs MODELS=$PWD/parts/models
           android/build.sh
           DEBUG=1 ABIS=x86_64 OUT=out/emulator.apk android/build.sh
           for a in android/out/*.apk; do apksigner verify -v "$a"; aapt2 dump badging "$a" | grep -E "^package|native-code"; done

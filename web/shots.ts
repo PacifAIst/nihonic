@@ -39,6 +39,7 @@ for (const lang of ['en', 'es']) {
   const context = await chrome.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, locale: lang === 'es' ? 'es-ES' : 'en-US', hasTouch: true, isMobile: true });
   const p: Page = await context.newPage();
   p.on('pageerror', e => { throw e; });
+  await p.addInitScript(() => { if (!localStorage.nihonic) localStorage.nihonic = '{"calm":true}'; });
   await p.addInitScript(android, lang);
   await p.goto('http://localhost:8792/');
   await p.waitForSelector('.starter');

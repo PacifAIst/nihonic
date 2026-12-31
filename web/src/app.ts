@@ -4,11 +4,12 @@ import { inline, plain, ruby as asHtml, type Level, type Tone } from '../../brai
 import { answer, dollars, hasKey, HOUSE, KINDS, mcpAt, models, OPENROUTER, place, providers, Refused, setKey, spent, SITE, type Choice, type Kind } from './brain.ts';
 import { filename, fresh, markdown, ordered, soundname, turns, type Chat, type Line } from './chats.ts';
 import { Dictionary, kind, type Entry } from './dict.ts';
-import { $, box, button, h, icon, japanese, label, pop, put, ruby, tool, unpop, why } from './dom.ts';
+import { $, box, button, h, icon, japanese, label, pop, put, ruby, tool, unpop, why, type Child } from './dom.ts';
 import type { Icon } from './icons.ts';
 import { call, inApp, nativeFetch, on, onPc } from './native.ts';
 import { isMp3, play, quiet, SPEAKERS, speechModels, synth, unlock, voicesOf, type Speaker, type SpeakerChoice } from './speaker.ts';
-import { arm, install, local, record, talker, type Mode, type State, type Trouble } from './voice.ts';
+import type { Tongue } from './splash.ts';
+import { arm, record, talker, tinyFits, tinyHere, type Mode, type State, type Trouble } from './voice.ts';
 import { fill, LANGUAGES, STARTERS, words, type Words } from './words.ts';
 
 const DONATE = 'https://whydonate.com/fundraising/support-100-free-open-source-github-repositories';
@@ -23,6 +24,8 @@ const FACE: Record<Mode, Icon> = { free: 'ear', hold: 'hand', tap: 'pointer', th
 interface Prefs extends Choice, SpeakerChoice {
   language: string; level: Level; tone: Tone; mode: Mode; dark: boolean; readings: boolean; aloud: boolean;
   voice: string; rate: number; keep: boolean; local: boolean; side: boolean; saw: Mode[];
+  /** No splash at the start any more. */
+  calm: boolean;
 }
 function stored<X>(where: () => Storage, key: string): X | null {
   try { return JSON.parse(where().getItem(key) ?? 'null') as X | null; } catch { return null; }
@@ -35,7 +38,7 @@ const settings = () => localStorage, shelf = () => inApp || onPc ? localStorage 
 const mine = (navigator.language || 'en').toLowerCase().split('-')[0]!.replace(/^tl$/, 'fil');
 const prefs: Prefs = {
   language: LANGUAGES.some(([code]) => code === mine) ? mine : 'en', level: 'beginner', tone: 'formal', mode: 'tap', dark: matchMedia('(prefers-color-scheme: dark)').matches,
-  readings: true, aloud: true, voice: '', rate: 0.9, keep: false, local: false, side: true, saw: [],
+  readings: true, aloud: true, voice: '', rate: 0.9, keep: false, local: false, side: true, saw: [], calm: false,
   brain: onPc ? 'local' : 'free', model: 'deepseek/deepseek-v4.1-flash-1214', provider: '', limit: 5, apiUrl: '', apiModel: '', localUrl: onPc ? 'http://localhost:1234' : '', localModel: '', mcpUrl: '', mcpTool: '',
   speaker: 'device', sayModel: 'hexgrad/kokoro-82m', sayVoice: 'jf_alpha', sayApiUrl: '', sayApiModel: '', sayApiVoice: '', sayLocalUrl: '', sayLocalModel: '', sayLocalVoice: '', sayMcpUrl: '', sayMcpTool: '', ...stored<Partial<Prefs>>(settings, 'nihonic'),
 };
@@ -353,6 +356,7 @@ function stop() {
   if (state !== 'idle' || inApp) talk.cancel();
   face();
 }
+const going = () => recording() || state === 'writing' || speaking || !!waiting;
 const recording = () => state === 'hearing' || state === 'loading' || (state === 'listening' && (handsFree() ? live : !inApp));
 
 /** What a press means depends on what is going on. */
@@ -361,7 +365,7 @@ function press() {
   if (speaking) return stop();
   if (recording() || state === 'writing') return handsFree() || state === 'writing' ? stop() : talk.finish();
   if (text.value.trim()) { spoke = false; return void send(text.value); }
-  if (!talk.can) return note(t.noEars);
+  if (!talk.can) return box(mic, 0, h('p', {}, t.noEars), ...offerTiny());
   live = handsFree();
   asked = 0;
   unpop();
@@ -408,8 +412,8 @@ modeButton.addEventListener('click', () => {
 
 /** Shows what the button does now, and what the app is doing. */
 function face() {
-  const written = !!text.value.trim(), going = recording() || state === 'writing' || speaking || !!waiting;
-  const [name, title]: [Icon, string] = going ? ['stop', t.stop] : written ? ['send', t.send] : ['mic', t.record];
+  const written = !!text.value.trim();
+  const [name, title]: [Icon, string] = going() ? ['stop', t.stop] : written ? ['send', t.send] : ['mic', t.record];
   label(mic, title, icon(name));
   mic.classList.toggle('live', recording() && state !== 'loading');
   if (!recording()) mic.style.removeProperty('--loud');
@@ -558,7 +562,7 @@ function open(is: string, title: string, extra: Node | null, ...children: (Node 
 }
 function closePanel() { unpop(); if ('close' in panel) panel.close(); else (panel as HTMLElement).toggleAttribute('open', false); }
 panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });
-panel.addEventListener('close', () => { unpop(); if (speaking && !live) stop(); });
+panel.addEventListener('close', () => { unpop(); if (panel.dataset.is === 'splash') put(panel); if (speaking && !live) stop(); });
 
 // ---- The drawer ----
 
@@ -654,7 +658,7 @@ function drawDrawer() {
     h('div', { class: 'foot' },
     button('gear', t.settings, openSettings, 'full'),
     !globalThis.PLAY && link(DONATE, h('span', { class: 'heart' }, icon('heart')), document.createTextNode(t.donate)),
-    h('p', { class: 'links' }, h('a', { href: inApp || onPc ? 'https://nihonic.pages.dev/privacy' : '/privacy', onclick: (e: Event) => { if (inApp) { e.preventDefault(); call('open', 'https://nihonic.pages.dev/privacy'); } } }, t.privacy), link(CODE, document.createTextNode(t.code)), !inApp && !onPc && link(`${DOWNLOAD}/nihonic.apk`, document.createTextNode(t.getApp)), !inApp && !onPc && forPc())));
+    h('p', { class: 'links' }, h('button', { type: 'button', class: 'plain', onclick: () => { wants = true; void openSplash(undefined, true); } }, 'FAQ'), h('a', { href: inApp || onPc ? 'https://nihonic.pages.dev/privacy' : '/privacy', onclick: (e: Event) => { if (inApp) { e.preventDefault(); call('open', 'https://nihonic.pages.dev/privacy'); } } }, t.privacy), link(CODE, document.createTextNode(t.code)), !inApp && !onPc && link(`${DOWNLOAD}/nihonic.apk`, document.createTextNode(t.getApp)), !inApp && !onPc && forPc())));
   drawChats();
 }
 
@@ -689,18 +693,43 @@ brainButton.addEventListener('click', () => {
 
 // ---- Settings ----
 
-let onDevice: 'yes' | 'download' | 'no' = 'no';
+/** Website: whether TinyASR is on this device already. */
+let onDevice = false;
+const asTiny = () => void tinyHere().then(yes => {
+  if (yes === onDevice && (yes || !prefs.local)) return;
+  onDevice = yes;
+  if (!yes && prefs.local) save({ local: false });
+  if (panel.open && panel.dataset.is === 'settings') drawSettings();
+});
+if (!inApp && !onPc) asTiny();
+let coming = '';
+/** The way to it, if this browser can run it. */
+function offerTiny(): Child[] {
+  if (!tinyFits() || onDevice) return [];
+  const face = () => coming || `${t.download} (${Math.round(globalThis.TINY.size / 1e6)} MB)`;
+  const get = button('save', '', async () => {
+    const show = () => { const b = document.querySelector('[data-tiny]'); if (b) b.lastChild!.textContent = face(); };
+    if (coming) return;
+    coming = t.downloading;
+    show();
+    try {
+      await (await import('./tiny.ts')).get(x => { coming = `${t.downloading} ${Math.round(x * 100)}%`; show(); });
+      onDevice = true;
+      save({ local: true });
+    } catch { /* No network, no space, or too old a browser. */ }
+    coming = '';
+    if (panel.open && panel.dataset.is === 'settings') drawSettings(); else unpop();
+    note(onDevice ? t.earHere : t.failed, panel.open ? panel : mic);
+  });
+  get.append(face());
+  get.dataset.tiny = '';
+  return [h('p', {}, h('b', {}, `${t.here}: TinyASR`)), h('p', {}, t.hereNote), get];
+}
 function openSettings() {
   if (drawer.classList.contains('open')) openDrawer(false);
   panel.dataset.is = 'settings';
   drawSettings();
-  // Asked only now, because this question has made some browsers crash.
-  void local().then(s => {
-    if (s === onDevice) return;
-    onDevice = s;
-    if (s !== 'yes' && prefs.local) save({ local: false });
-    if (panel.open && panel.dataset.is === 'settings') drawSettings();
-  });
+  if (!inApp && !onPc) asTiny();
 }
 const TEST = 'こんにちは。今日はいい天気ですね。';
 
@@ -837,15 +866,6 @@ function drawSettings() {
   const tick = (title: string, help: string | null, checked: boolean, f: (on: boolean) => void) => h('label', { class: 'check' },
     h('input', { type: 'checkbox', checked, onchange: (e: Event) => f((e.target as HTMLInputElement).checked) }), h('span', {}, title), help && why(title, help));
   const speed = h('output', {}, `${prefs.rate}×`);
-  const get = button('save', t.download, async () => {
-    get.disabled = true;
-    get.textContent = t.downloading;
-    const ok = await install();
-    onDevice = ok ? 'yes' : 'no';
-    save({ local: ok });
-    drawSettings();
-    if (!ok) note(t.failed, panel);
-  });
   open('settings', t.settings, null, ...brainFields(),
     ...speakerFields(),
     h('label', { class: 'field' }, h('span', {}, t.speed, speed), h('input', { type: 'range', min: 0.5, max: 1.3, step: 0.1, value: String(prefs.rate), oninput: (e: Event) => {
@@ -854,9 +874,29 @@ function drawSettings() {
     } })),
     tick(t.aloud, null, prefs.aloud, x => save({ aloud: x })),
     tick(t.readings, null, prefs.readings, x => { save({ readings: x }); draw(); }),
-    onDevice === 'yes' ? tick(t.here, t.earHere, prefs.local, x => save({ local: x })) : onDevice === 'download' && h('div', { class: 'row' }, h('span', {}, t.here, why(t.here, t.hereNote)), get),
+    onDevice ? tick(`${t.here} (TinyASR)`, t.earHere, prefs.local, x => save({ local: x })) : tinyFits() && h('div', { class: 'tiny' }, ...offerTiny()),
     !inApp && !onPc && tick(t.keep, t.keepNote, prefs.keep, x => save({ keep: x })),
     button('save', t.exportAll, e => { if (!chats.length) return note(t.nothing, e.currentTarget as Element); download('nihonic-chats.md', ordered(chats).map(markdown).join('\n\n')); }, 'full'));
+}
+
+// ---- The first page, and the questions ----
+
+let wants = true;
+async function openSplash(l?: Tongue, faq = false) {
+  const { splash, tongue } = await import('./splash.ts').catch(() => ({ splash: null, tongue: null }));
+  if (!splash || !wants) return;
+  if (drawer.classList.contains('open')) openDrawer(false);
+  const questions = () => !!panel.querySelector('.all[open]');
+  const now = l ?? tongue(prefs.language), top = panel.open && panel.dataset.is === 'splash' ? panel.scrollTop : 0;
+  const { bar, body } = splash({
+    in: now, faq, off: prefs.calm, donate: globalThis.PLAY ? null : DONATE, link, again: off => save({ calm: off }),
+    go: () => { closePanel(); if (!going() && !text.value.trim()) press(); },
+    // Whoever uses the page in another language only reads this in English.
+    to: x => { if (tongue(prefs.language) === prefs.language) void change({ language: x }).then(() => openSplash(x, questions())); else void openSplash(x, questions()); },
+  });
+  open('splash', 'Nihonic', bar, ...body);
+  panel.scrollTop = faq && !l ? panel.scrollHeight : top;
+  if (l) panel.querySelector<HTMLElement>(`.tongues [lang=${l}]`)?.focus(); else if (!top) (document.activeElement as HTMLElement | null)?.blur();
 }
 
 // ---- Everything ----
@@ -893,12 +933,13 @@ if (inApp) on('back', () => {
 });
 // The app can bring a sentence along, from the menu for selected text in any other app.
 if (inApp) on('saved', (name: string) => name ? note(fill(t.saved, { name })) : note(t.failed));
-if (inApp) on('open', (s: string) => { begin(fresh(prefs)); spoke = false; void send(s.slice(0, 500)); });
+if (inApp) on('open', (s: string) => { wants = false; if (panel.open) closePanel(); begin(fresh(prefs)); spoke = false; void send(s.slice(0, 500)); });
 
 void words(prefs.language).then(w => {
   t = w;
   everything();
   if (inApp) { call('ready'); arm(prefs.mode); }
+  if (!prefs.calm) void openSplash();
 });
 if (onPc && prefs.brain === 'local') void find();
 if (!inApp && !onPc && 'serviceWorker' in navigator && location.protocol === 'https:') void navigator.serviceWorker.register('/sw.js').catch(() => {});

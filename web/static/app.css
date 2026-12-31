@@ -124,6 +124,7 @@ select, input[type=text], input[type=search], input[type=password], input[type=n
 .check { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; }
 .check input { margin: 0 .125rem; flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--ink); }
 .check span small { display: block; }
+.tiny { margin-top: .5rem; font-size: .875rem; } .tiny .button { margin-top: .375rem; }
 .row { display: flex; align-items: center; gap: .5rem; } .row > :first-child { flex: 1; min-width: 0; }
 .list { margin: .25rem 0 0; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: 4px; max-height: 15rem; overflow-y: auto; }
 .list li { display: flex; align-items: center; padding-left: .625rem; } .list li + li { border-top: 1px solid var(--shade); }
@@ -138,12 +139,66 @@ output { font-size: .875rem; }
 .word ol { margin: 0; padding-left: 1.25rem; font-size: .9375rem; } .word li:only-child { list-style: none; margin-left: -1.25rem; }
 .word .icon { width: 2.25rem; height: 2.25rem; }
 
+/* The first page: the red sun of the logo behind a real correction. All of it fits on one screen; only the open questions need more. */
+.panel.splash { display: flex; flex-direction: column; width: min(60rem, 100vw); height: fit-content; max-height: 100%; padding: 0 .75rem; scrollbar-width: none; }
+.panel.splash:not([open]) { display: none; }
+.splash::-webkit-scrollbar { display: none; }
+.splash > * { flex: none; }
+.splash .head { top: 0; margin-top: 0; z-index: 2; }
+.splash h2 { display: none; }
+.tongues { display: flex; }
+.tongues button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 .625rem; font-size: .9375rem; border-bottom: 3px solid transparent; }
+.tongues [aria-pressed=true] { border-color: var(--red); font-weight: 700; }
+.hero { position: relative; overflow: hidden; margin: 0 -.75rem; padding: .375rem .75rem 0; }
+.pitch { position: relative; z-index: 1; }
+.splash h1 { margin: 0; font-size: clamp(1.625rem, 7.2vw, 3rem); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; }
+.splash h1 span { display: block; }
+.splash h1:lang(zh) { letter-spacing: 0; line-height: 1.2; }
+.lead { margin-top: .375rem; font-size: .9375rem; }
+.ears { display: flex; align-items: center; gap: .375rem; font-size: .875rem; font-weight: 700; } .ears a { padding: .375rem 0; } .ears svg { width: 1.125rem; height: 1.125rem; }
+.sun { position: relative; display: grid; justify-items: end; padding: .5rem 0; }
+.sun::before { content: ""; position: absolute; right: -3rem; top: 50%; width: 13rem; height: 13rem; margin-top: -6.5rem; border-radius: 50%; background: var(--red); }
+.sheet { position: relative; width: min(100%, 24rem); padding: .5rem .75rem; background: var(--paper); border: 3px solid var(--ink); border-radius: 1.125rem; }
+.sheet .mine { margin-top: 0; } .sheet .fix { max-width: 100%; } .sheet .why { font-size: .8125rem; white-space: nowrap; max-width: none; } .sheet .ja { cursor: auto; font-size: 1.0625rem; margin-top: .125rem; }
+.sheet .mic { position: absolute; right: .625rem; bottom: .5rem; width: 2.5rem; height: 2.5rem; } .sheet .mic svg { width: 1.25rem; height: 1.25rem; }
+/* It happens once, in the order of a real conversation. */
+.sheet > .fix, .sheet > .why, .sheet > .ja, .sheet > .tr { animation: come .45s both; }
+.sheet > .fix { animation-delay: .7s; } .sheet > .why { animation-delay: 1s; } .sheet > .ja { animation-delay: 1.7s; } .sheet > .tr { animation-delay: 2.1s; }
+@keyframes come { from { opacity: 0; } }
+.splash h3 { margin: .5rem 0 .25rem; font-size: 1rem; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: n; font-size: .9375rem; line-height: 1.3; }
+.steps li { position: relative; padding: .125rem 0 .125rem 1.5rem; counter-increment: n; } .steps li::before { content: counter(n); position: absolute; left: .125rem; font-weight: 800; color: var(--pen); }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; padding: 1px; list-style: none; background: var(--rule); }
+.ways li { display: grid; grid-template-columns: auto 1fr; align-content: start; column-gap: .5rem; padding: .375rem .5rem; background: var(--paper); font-size: .8125rem; line-height: 1.25; }
+.ways svg { grid-row: span 2; } .ways b { font-size: .9375rem; } .ways span { grid-column: 2; }
+details { border-bottom: 1px solid var(--rule); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; cursor: pointer; font-weight: 700; font-size: .9375rem; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 1.375rem; font-weight: 400; } [open] > summary::after { content: "\2212"; }
+details p { padding-bottom: .625rem; }
+.all { border: 0; } .all > div { border-top: 1px solid var(--rule); } .all details:last-child { border: 0; }
+.go { position: sticky; z-index: 2; bottom: 0; display: flex; align-items: center; gap: .375rem; margin: auto -.75rem 0; padding: .375rem .75rem max(.375rem, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+.go .check { flex: 1 1 0; min-width: 0; font-size: .875rem; line-height: 1.2; } .go .button { flex: none; width: auto; margin: 0; white-space: nowrap; } .go .solid { font-weight: 700; }
+@media (max-width: 30rem) { .word-only { display: none; } .go .button { padding: 0 .625rem; } }
+/* Low screens: the reply in the example goes first. */
+@media (max-width: 47.99rem) and (max-height: 49rem) { .sheet .ja, .sheet .tr, .sheet .mic { display: none; } .sun::before { width: 10rem; height: 10rem; margin-top: -5rem; } }
+@media (max-width: 47.99rem) and (max-height: 42rem) { .splash .lead { display: none; } .splash h3 { margin-top: .25rem; } }
+@media (max-width: 22rem) { .sheet .why { white-space: normal; } .go .solid svg { display: none; } .go .check { font-size: .75rem; } .tongues button { padding: 0 .5rem; } }
+@media (min-width: 48rem) {
+  .panel.splash { padding: 0 1.5rem; }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1.5rem; margin: 0 -1.5rem; padding: 0 1.5rem; }
+  .splash h1 { font-size: 2.5rem; } .lead { font-size: 1.0625rem; } .sun { padding: 1.75rem 0; } .sun::before { right: -1.5rem; width: 17rem; height: 17rem; margin-top: -8.5rem; } .sheet .why { font-size: .875rem; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .ways { grid-template-columns: repeat(4, 1fr); } .ways li { font-size: .875rem; padding: .5rem .625rem; } .all > div { columns: 2; column-gap: 2rem; } .all details { break-inside: avoid; }
+  .go { margin: auto -1.5rem 0; padding-left: 1.5rem; padding-right: 1.5rem; } .go .solid { min-width: 14rem; }
+}
+@media (min-width: 48rem) and (min-height: 48rem) { .sun { padding: 2.5rem 0; } .sun::before { width: 20rem; height: 20rem; margin-top: -10rem; } .splash h3 { margin-top: 1rem; } }
+
 @media (min-width: 64rem) {
   body.side { padding-left: 17rem; }
   .side .drawer { transform: none; visibility: visible; }
 }
 @media (max-width: 22rem) { .brand span { display: none; } }
-@media (max-width: 40rem) { .panel { margin: 0; width: 100vw; max-height: 100%; height: 100%; border: 0; border-radius: 0; } .panel.dict { height: 100%; } }
+@media (max-width: 40rem) { .panel { margin: 0; width: 100vw; max-height: 100%; height: 100%; border: 0; border-radius: 0; } .panel.dict, .panel.splash { height: 100%; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } .wait i { opacity: .6; } }
 
 /* Plain pages, such as the privacy page. */

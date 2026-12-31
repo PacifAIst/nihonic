@@ -2,7 +2,7 @@ name: pc
 
 # The offline package: built on Windows, macOS and Linux, unpacked again, and tried out on each of them.
 on:
-  push: { branches: [main], paths: ["pc/**", "web/src/**", "web/lang/**", "web/static/**", ".github/workflows/pc.yml"] }
+  push: { branches: [main, "v*"], paths: ["pc/**", "ears/**", "web/src/**", "web/lang/**", "web/static/**", ".github/workflows/pc.yml"] }
   workflow_dispatch:
   workflow_call:
 
@@ -28,10 +28,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci && node web/build.mjs --pc
       - uses: actions/cache@v4
-        with: { path: parts, key: "pc-${{ matrix.system }}-${{ hashFiles('pc/pack.py') }}" }
+        with: { path: parts, key: "pc-${{ matrix.system }}-${{ hashFiles('pc/pack.py', 'ears/fetch.mjs') }}" }
       - run: python3 pc/pack.py parts parts || python pc/pack.py parts parts
       - uses: actions/cache@v4
-        with: { path: pc/target, key: "pc-target-${{ matrix.system }}-${{ hashFiles('pc/Cargo.lock', 'pc/src/**') }}", restore-keys: "pc-target-${{ matrix.system }}-" }
+        with: { path: pc/target, key: "pc-target-${{ matrix.system }}-${{ hashFiles('pc/Cargo.lock', 'pc/src/**', 'ears/**') }}", restore-keys: "pc-target-${{ matrix.system }}-" }
       - name: Build
         working-directory: pc
         run: |

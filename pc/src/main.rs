@@ -6,7 +6,8 @@
 mod check;
 mod ear;
 
-use ear::{speech_in, Ear, Speech};
+use ear::Speech;
+use ears::Ear;
 use serde_json::{json, Value};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -22,7 +23,7 @@ pub struct Pc {
     port: u16,
     data: PathBuf,
     speech: OnceLock<Option<Speech>>,
-    ear: Mutex<Option<Ear>>,
+    ear: Mutex<Ear>,
     net: ureq::Agent,
 }
 
@@ -52,7 +53,7 @@ fn sound(b: &[u8]) -> Vec<f32> {
 impl Pc {
     pub fn new(data: PathBuf, port: u16) -> Arc<Self> {
         let net = ureq::Agent::config_builder().http_status_as_error(false).timeout_connect(Some(Duration::from_secs(5))).timeout_global(Some(Duration::from_secs(600))).build().into();
-        let pc = Arc::new(Pc { port, data, speech: OnceLock::new(), ear: Mutex::new(None), net });
+        let pc = Arc::new(Pc { port, data, speech: OnceLock::new(), ear: Mutex::default(), net });
         // The page is there at once. The models need a few seconds.
         let other = pc.clone();
         std::thread::spawn(move || other.speech().is_some());
@@ -101,31 +102,24 @@ impl Pc {
         match what {
             "state" => answer(json!({ "nihonic": env!("CARGO_PKG_VERSION"), "voices": self.speech().map_or(0, |s| s.voices()) })),
             "fresh" => {
-                let mut ear = self.ear.lock().unwrap_or_else(|e| e.into_inner());
-                if ear.is_none() {
-                    *ear = Ear::new(&self.models());
-                }
-                if let Some(e) = ear.as_mut() {
-                    e.reset();
-                }
-                let ok = self.speech().is_some() && ear.is_some();
-                reply(if ok { 200 } else { 500 }, "application/json", "{}")
+                *self.ear.lock().unwrap_or_else(|e| e.into_inner()) = Ear::default();
+                reply(if self.speech().is_some() { 200 } else { 500 }, "application/json", "{}")
             }
             "listen" => {
+                let Some(s) = self.speech() else { return reply(500, "text/plain", "no models") };
                 let (done, hearing) = {
                     let mut ear = self.ear.lock().unwrap_or_else(|e| e.into_inner());
-                    let Some(e) = ear.as_mut() else { return reply(409, "text/plain", "ask for a fresh ear first") };
-                    (e.feed(&sound(&b)), e.hearing)
+                    (ear.feed(s.ears.vad(), &sound(&b)), ear.hearing)
                 };
-                match (done, self.speech()) {
-                    (Some(pcm), Some(s)) => answer(json!({ "hearing": false, "text": s.write(&pcm) })),
-                    _ => answer(json!({ "hearing": hearing })),
+                match done {
+                    Some(pcm) => answer(json!({ "hearing": false, "text": s.ears.write(&pcm) })),
+                    None => answer(json!({ "hearing": hearing })),
                 }
             }
             "hear" => {
                 let pcm = sound(&b);
                 match self.speech() {
-                    Some(s) => answer(json!({ "text": if speech_in(&self.models(), &pcm) { s.write(&pcm) } else { String::new() } })),
+                    Some(s) => answer(json!({ "text": if s.ears.speech_in(&pcm) { s.ears.write(&pcm) } else { String::new() } })),
                     None => reply(500, "text/plain", "no models"),
                 }
             }

@@ -63,15 +63,4 @@ final class Loudness {
     float shown() {
         return voice || shown > 0.15f ? shown : 0;
     }
-
-    /** A whole recording at once, so that nothing pumps up and down in it. */
-    static float[] whole(float[] pcm) {
-        float peak = 0;
-        for (float v : pcm) peak = Math.max(peak, Math.abs(v));
-        if (peak >= TARGET || peak < NOTHING) return pcm;
-        float t = Math.min(MOST, TARGET / peak);
-        float[] out = new float[pcm.length];
-        for (int i = 0; i < pcm.length; i++) out[i] = pcm[i] * t;
-        return out;
-    }
 }

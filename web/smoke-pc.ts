@@ -38,7 +38,9 @@ try {
   const p = await (await chrome.newContext({ viewport: { width: 900, height: 700 }, locale: 'en-US', permissions: ['microphone'] })).newPage();
   p.on('pageerror', e => { throw e; });
   await p.goto(AT);
-  await p.waitForSelector('.starter');
+  await p.waitForSelector('.splash .hero');
+  await p.locator('.splash .check').click();
+  await p.keyboard.press('Escape');
   // Nobody answers yet, and the page says what to do.
   await p.waitForFunction(() => /install LM Studio/.test(document.querySelector('.limit')?.textContent ?? ''));
   await p.screenshot({ path: `${OUT}/pc-start.png` });

@@ -1,0 +1,25 @@
+[package]
+name = "nihonic-ears"
+version = "1.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+description = "Nihonic's ears: TinyASR and what makes it fit for conversations. For Android, PCs and browsers."
+
+[lib]
+name = "ears"
+crate-type = ["rlib", "cdylib"]
+
+[features]
+# What Speech.java calls.
+java = ["dep:jni-sys"]
+
+[dependencies]
+tinyasr = { path = "tinyasr" }
+jni-sys = { version = "0.3", optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true

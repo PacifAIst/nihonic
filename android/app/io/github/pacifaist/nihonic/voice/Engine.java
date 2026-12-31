@@ -61,7 +61,7 @@ final class Engine {
         if (speech != null) return speech;
         try {
             Models.unpack(app);
-            speech = new Speech(Models.dir(app), Speech.ACCURATE, 2, 0.7f);
+            speech = new Speech(Models.dir(app), 2);
         } catch (Exception | LinkageError e) {
             Log.e("Nihonic", "loading the engine", e);
         }

@@ -1,7 +1,7 @@
 name: check
 
 on:
-  push: { branches: [main] }
+  push: { branches: [main, "v*"] }
   pull_request:
 
 permissions: { contents: read }
@@ -17,6 +17,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run check
+      - run: cargo test --manifest-path ears/Cargo.toml
       - run: npm test
       - run: npm run smoke
       - run: node web/build.mjs --app && node web/smoke-app.ts

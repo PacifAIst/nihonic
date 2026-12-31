@@ -5,14 +5,15 @@
  */
 package io.github.pacifaist.nihonic.voice;
 
-import com.k2fsa.sherpa.onnx.WaveReader;
-
 import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** Runs the engine of the app on a PC: java ... CoreTest [models] [folder with 1.wav, 2.wav... at 16 kHz]. */
+/** Runs the engine of the app on a PC: java -Djava.library.path=ears/target/release ... CoreTest [models] [folder with 1.wav, 2.wav... at 16 kHz]. */
 public final class CoreTest {
 
     static int checks;
@@ -27,9 +28,9 @@ public final class CoreTest {
         manual();
         free();
         if (a.length == 2) {
-            real(new File(a[0]), new File(a[1]), Speech.ACCURATE, 0);
+            real(new File(a[0]), new File(a[1]), 0);
             // What a real phone gives to speech apps: a loudest value of 2 % for a normal voice, less from farther away.
-            for (float peak : new float[]{0.02f, 0.004f}) real(new File(a[0]), new File(a[1]), Speech.ACCURATE, peak);
+            for (float peak : new float[]{0.02f, 0.004f}) real(new File(a[0]), new File(a[1]), peak);
         }
         System.out.println(checks + " checks passed");
     }
@@ -123,15 +124,24 @@ public final class CoreTest {
         check(h.all.size() == 3, "silence ends a sentence even if the detector misses it");
     }
 
-    static void real(File models, File wavs, String model, float peak) {
-        System.out.println("== " + model + (peak > 0 ? ", loudest value " + peak : ""));
-        Speech speech = new Speech(models, model, 2, 0.7f);
+    /** 16 kHz, mono, 16 bits, with the plain header of 44 bytes. */
+    static float[] wav(File f) throws java.io.IOException {
+        ByteBuffer b = ByteBuffer.wrap(Files.readAllBytes(f.toPath())).order(ByteOrder.LITTLE_ENDIAN);
+        check(b.getInt(24) == Ear.RATE && b.getShort(22) == 1 && b.getShort(34) == 16, f + " at 16 kHz");
+        float[] out = new float[(b.limit() - 44) / 2];
+        for (int i = 0; i < out.length; i++) out[i] = b.getShort(44 + 2 * i) / 32768f;
+        return out;
+    }
+
+    static void real(File models, File wavs, float peak) throws java.io.IOException {
+        System.out.println("== TinyASR" + (peak > 0 ? ", loudest value " + peak : ""));
+        Speech speech = new Speech(models, 2);
         final Heard h = new Heard();
         Ear ear = new Ear(speech, true, h);
         int n = 0;
         java.util.Random r = new java.util.Random(1);
         for (int i = 1; new File(wavs, i + ".wav").exists(); i++) {
-            float[] w = new WaveReader(new File(wavs, i + ".wav").getPath()).getSamples();
+            float[] w = wav(new File(wavs, i + ".wav"));
             float[] s = new float[w.length + 3 * Ear.RATE];
             float top = 0;
             for (float v : w) top = Math.max(top, Math.abs(v));
@@ -153,15 +163,12 @@ public final class CoreTest {
             }
             check(h.all.size() > before, "heard sentence " + i);
             check(speech.speechIn(Arrays.copyOfRange(s, Ear.RATE / 2, s.length - Ear.RATE)), "Hold hears sentence " + i + " too");
-            // speechIn() used the detector.
-            ear.setOpen(false);
-            ear.setOpen(true);
         }
         float[] noise = new float[3 * Ear.RATE];
         for (int j = 0; j < noise.length; j++) noise[j] = (float) r.nextGaussian() * 0.01f;
         System.out.println("noise alone would give: " + speech.write(noise));
         check(!speech.speechIn(noise) && !speech.speechIn(new float[Ear.RATE]), "noise is not a sentence");
-        check(speech.speechIn(new WaveReader(new File(wavs, "1.wav").getPath()).getSamples()), "a voice is");
+        check(speech.speechIn(wav(new File(wavs, "1.wav"))), "a voice is");
         speech.release();
     }
 }

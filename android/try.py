@@ -167,7 +167,9 @@ def talk_to_it():
     p = look()
     if not check(p, "the page is there"): return
     say(p.js("navigator.userAgent"))
-    p.js("localStorage.setItem('nihonic', JSON.stringify({language: 'en', brain: 'local', localUrl: '10.0.2.2:8001', localModel: 'pretend-1', speaker: 'local', sayLocalUrl: '10.0.2.2:8001', mode: 'tap'})); location.reload(); 1")
+    check(p.until("/TinyASR/.test(document.querySelector('.splash .ears')?.innerText ?? '')", 15), "the first page"); time.sleep(3); shot("splash")
+    check(p.js("document.querySelector('.steps').getBoundingClientRect().bottom <= document.querySelector('.go').getBoundingClientRect().top"), "how it works is all there")
+    p.js("localStorage.setItem('nihonic', JSON.stringify({calm: true, language: 'en', brain: 'local', localUrl: '10.0.2.2:8001', localModel: 'pretend-1', speaker: 'local', sayLocalUrl: '10.0.2.2:8001', mode: 'tap'})); location.reload(); 1")
     time.sleep(3); p = look()
     answers, state = "document.querySelectorAll('.answer').length", "document.getElementById('text').placeholder"
     sound = base64.b64encode(wave.open(os.path.dirname(os.path.abspath(__file__)) + "/sample.wav").readframes(10 ** 7)).decode()
@@ -236,6 +238,8 @@ def talk_to_it():
 
 def touch_it():
     """The file that phones get can't be looked into, so this one uses the screen only."""
+    if not check(until("TinyASR", 60), "the first page is there"): say([x[0] for x in screen()]); return
+    shot("splash"); tap("^Close$", 2)
     if not check(until("answers: Free", 60), "the page is there"): say([x[0] for x in screen()]); return
     tap("^Dictionary$"); sh("input text taberu"); time.sleep(3); shot("dictionary")
     check(find("to eat"), "the dictionary works"); tap("^Close$"); tap("^Tap$"); shot("hands-free")
@@ -271,7 +275,7 @@ try:
 except Exception as e:
     import traceback
     say(traceback.format_exc()); check(False, "the test itself: " + str(e)[:200]); shot("broken")
-open(OUT + "/logcat.txt", "w").write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search("[Nn]ihonic|chromium|AndroidRuntime|sherpa|kaiwa|TextToSpeech", l))[-60000:])
+open(OUT + "/logcat.txt", "w").write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search("[Nn]ihonic|chromium|AndroidRuntime|kaiwa|DEBUG|TextToSpeech", l))[-60000:])
 crash = [l for l in adb("logcat", "-d", "-b", "crash").splitlines() if l and not l.startswith("---")]
 if crash: open(OUT + "/crash.txt", "w").write("\n".join(crash[-300:]))
 check(not any(APP in l for l in crash), "no crash of ours")

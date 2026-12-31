@@ -21,13 +21,16 @@ final class Models {
         return new File(c.getNoBackupFilesDir(), "models");
     }
 
-    /** Unpacks what is missing or has another size. Takes a few seconds, once. */
+    /** Unpacks what is missing or has another size. Takes a second or two, once. */
     static void unpack(Context c) throws IOException {
         AssetManager am = c.getAssets();
+        copy(am, "ja.tzf", dir(c));
         copy(am, "vad.onnx", dir(c));
-        String[] inside = am.list("models/" + Speech.ACCURATE);
-        if (inside == null || inside.length == 0) throw new IOException("no models inside");
-        for (String name : inside) copy(am, Speech.ACCURATE + "/" + name, dir(c));
+        // The recognizer of version 1.0, 153 MB.
+        File old = new File(dir(c), "accurate");
+        File[] files = old.listFiles();
+        if (files != null) for (File f : files) f.delete();
+        old.delete();
     }
 
     private static void copy(AssetManager am, String name, File dir) throws IOException {

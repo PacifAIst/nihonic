@@ -2,9 +2,9 @@
 
 /** Uses the website like a person would, in a real Chrome, with a pretend AI. node web/smoke.ts [folder for pictures] */
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname } from 'node:path';
+import { extname, resolve } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import type { Provider } from '../brain/client.ts';
 import { talk } from '../worker/api.ts';
@@ -21,7 +21,7 @@ const brain: Provider = { url: 'https://ai.test/v1', model: 'm', fetch: async (_
   return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(o) } }] }), { status });
 } };
 const TYPES: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.wasm': 'application/wasm' };
-const headers = Object.fromEntries(readFileSync('web/dist/_headers', 'utf8').split('\n').slice(1).filter(Boolean).map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }).filter(([k]) => !/Strict/.test(k!)));
+const headers = Object.fromEntries(readFileSync('web/dist/_headers', 'utf8').split('\n/tiny')[0]!.split('\n').slice(1).filter(Boolean).map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }).filter(([k]) => !/Strict/.test(k!)));
 const server = createServer(async (req, res) => {
   const url = `http://localhost:8790${req.url}`;
   if (req.url === '/api/talk') {
@@ -33,7 +33,7 @@ const server = createServer(async (req, res) => {
   const file = req.url === '/' ? '/index.html' : req.url === '/privacy' ? '/privacy.html' : req.url!;
   let body: Buffer;
   try { body = readFileSync('web/dist' + file); } catch { console.log('missing', file); return res.writeHead(404).end(); }
-  res.writeHead(200, { ...headers, 'content-type': TYPES[extname(file)]! }).end(body);
+  res.writeHead(200, { ...headers, 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
 }).listen(8790);
 
 const chrome = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
@@ -60,11 +60,12 @@ const pretend = () => {
     speak(u: any) { if (performance.now() - (w.cancelled ?? -999) < 100 || w.dumb) return; w.said.push(u.text); this.speaking = true; setTimeout(() => u.onstart?.(), 5); setTimeout(() => { this.speaking = false; u.onend?.(); }, 150); } } });
   w.SpeechSynthesisUtterance = class { text: string; constructor(t: string) { this.text = t; } };
 };
-async function open(width: number, height: number, more: object = {}, ears = true): Promise<Page> {
+async function open(width: number, height: number, more: object = {}, ears = true, calm = true): Promise<Page> {
   const context = await chrome.newContext({ viewport: { width, height }, locale: 'en-GB', permissions: ['clipboard-read', 'clipboard-write'], ...more });
   const p = await context.newPage();
   p.on('pageerror', e => { throw e; });
   p.on('console', m => { if (m.type() === 'error' && !/status of (404|429|501|503)/.test(m.text())) throw new Error(m.text()); });
+  if (calm) await p.addInitScript(() => { if (!localStorage.nihonic) localStorage.nihonic = '{"calm":true}'; });
   if (ears) await p.addInitScript(pretend); else await p.addInitScript(() => { delete (window as any).SpeechRecognition; delete (window as any).webkitSpeechRecognition; });
   await p.goto('http://localhost:8790/');
   return p;
@@ -82,8 +83,45 @@ const last = (p: Page) => p.locator('.mine').last().innerText();
 const popup = (p: Page) => p.locator('#pop').innerText();
 
 
+// ---- The first page: three languages, questions, and never again if somebody says so ----
+let p = await open(320, 640, {}, true, false);
+await p.waitForSelector('.splash .hero');
+for (const [name, says] of [['Español', /Te corrige al instante/], ['中文', /马上得到纠正/], ['English', /Get corrected instantly/]] as const) {
+  await p.locator('.tongues').getByText(name).click();
+  await p.waitForFunction(x => new RegExp(x).test(document.querySelector('.splash h1')?.textContent ?? ''), says.source);
+  assert.match(await p.locator('.ears').innerText(), /TinyASR/);
+  assert.equal(await p.locator('.all details').count(), 6);
+  await fits(p, `splash, ${name}`);
+  assert.ok(await p.evaluate(() => { const d = document.getElementById('panel')!; return d.scrollWidth <= d.clientWidth; }), `${name}: the splash scrolls sideways`);
+}
+for (const [w, hgt] of [[360, 640], [412, 830], [1280, 640], [1440, 900]] as const) {
+  await p.setViewportSize({ width: w, height: hgt });
+  assert.ok(await p.evaluate(() => document.querySelector('.ways')!.getBoundingClientRect().bottom <= document.querySelector('.go')!.getBoundingClientRect().top), `${w}x${hgt}: how it works is cut off`);
+}
+await shot(p, 'splash-wide');
+await p.setViewportSize({ width: 375, height: 720 });
+await shot(p, 'splash-phone');
+await p.locator('.all > summary').click();
+await p.locator('.all details summary').first().click();
+assert.match(await p.locator('.all details[open]').innerText(), /open source/);
+await p.keyboard.press('Escape');
+await p.reload();
+await p.waitForSelector('.splash .hero');
+await p.locator('.splash .check').click();
+await p.locator('.splash .go .solid').click();
+assert.equal(await p.getAttribute('#text', 'placeholder'), 'Listening…', 'Start talking listens');
+await p.reload();
+await p.waitForSelector('.starter');
+await p.waitForTimeout(400);
+assert.equal(await p.locator('.splash').count(), 0, 'stays away');
+await p.locator('#menu').click();
+await p.getByRole('button', { name: 'FAQ' }).click();
+await p.waitForSelector('.splash .hero');
+assert.ok(await p.locator('.splash .check input').isChecked());
+
+
 // ---- Phone: write, get corrected ----
-let p = await open(375, 720);
+p = await open(375, 720);
 await p.waitForSelector('.starter');
 await fits(p, 'phone, first visit');
 await shot(p, 'phone-start');
@@ -424,5 +462,44 @@ for (const [w, hgt] of [[768, 1024], [1440, 900]] as const) {
   await shot(p, `size-${w}`);
 }
 await chrome.close();
+
+
+// ---- TinyASR in the page: download, then a real sentence in the microphone ----
+{
+  const said = readFileSync('android/sample.wav'), rate = said.readUInt32LE(24), all = Buffer.concat([said.subarray(0, 44), Buffer.alloc(rate * 3), said.subarray(44), Buffer.alloc(rate * 8)]);
+  all.writeUInt32LE(all.length - 8, 4);
+  all.writeUInt32LE(all.length - 44, 40);
+  const file = resolve(OUT, 'microphone.wav');
+  writeFileSync(file, all);
+  const c = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${file}`, '--autoplay-policy=no-user-gesture-required'] });
+  const x = await (await c.newContext({ viewport: { width: 375, height: 720 }, locale: 'en-GB', permissions: ['microphone'] })).newPage();
+  x.on('pageerror', e => { throw e; });
+  await x.addInitScript(() => { if (!localStorage.nihonic) localStorage.nihonic = '{"calm":true}'; });
+  await x.addInitScript(() => { delete (window as any).SpeechRecognition; delete (window as any).webkitSpeechRecognition; });
+  await x.goto('http://localhost:8790/');
+  await x.waitForSelector('.starter');
+  await x.locator('#mic').click();
+  assert.match(await x.locator('#pop').innerText(), /can't turn speech into text[^]*TinyASR[^]*Download \(41 MB\)/);
+  await shot(x, 'tiny-offer');
+  await x.locator('#pop [data-tiny]').click();
+  await x.waitForFunction(() => /stays on this device/.test(document.getElementById('pop')!.innerText), null, { timeout: 60_000 });
+  await x.keyboard.press('Escape');
+  await x.locator('#mode').click();
+  await x.keyboard.press('Escape');
+  await x.locator('#mic').click();
+  await x.waitForSelector('.answer', { timeout: 60_000 });
+  const heard = await x.locator('.mine').first().innerText();
+  console.log('TinyASR in Chrome heard:', heard);
+  assert.match(heard, /[\u4e00-\u9fff]/, 'with kanji');
+  await x.locator('#mic').click();
+  // The next visit finds it on the device.
+  await x.reload();
+  await x.waitForSelector('.starter');
+  await x.route('**/tiny/*', () => { throw new Error('downloaded again'); });
+  if (await x.locator('#mode').getAttribute('aria-label') !== 'Hands-free') throw new Error('mode forgotten');
+  await x.locator('#mic').click();
+  await x.waitForSelector('.answer', { timeout: 60_000 });
+  await c.close();
+}
 server.close();
 console.log('The website works.');
