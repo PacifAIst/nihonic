@@ -1,4 +1,4 @@
-**New in 1.1:** speech recognition with TinyASR, which makes the app less than a third as big and needs less memory. A first page in English, Spanish and Chinese shows how everything works, and "FAQ" in the menu brings it back.
+**New in 1.1:** speech recognition with TinyASR, which makes the app about a third as big (59 MB) and needs less memory. A first page in English, Spanish and Chinese shows how everything works, and "FAQ" in the menu brings it back.
 
 **Android 7 and newer:** [nihonic.apk](https://github.com/PacifAIst/nihonic/releases/latest/download/nihonic.apk). One file with everything inside. If Play Protect says that it doesn't know the developer, press the small line *Install anyway*. The big button cancels.
 

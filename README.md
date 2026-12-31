@@ -11,7 +11,7 @@ locked, and a fully offline package for PCs.
 
 ## Downloads
 
-Version 1.1 is lighter: the app went from 163 to about 45 MB. Older versions stay in the [list of releases](https://github.com/PacifAIst/nihonic/releases).
+Version 1.1 is lighter: the app went from 163 to 59 MB. Older versions stay in the [list of releases](https://github.com/PacifAIst/nihonic/releases).
 
 | Download | For |
 | --- | --- |
